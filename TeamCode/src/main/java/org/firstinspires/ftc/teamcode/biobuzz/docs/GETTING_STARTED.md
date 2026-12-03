@@ -48,6 +48,8 @@ Join the robot's Wi-Fi and open **http://192.168.43.1:8080/dash** in a browser:
 telemetry, the field view (robot, path, upward CELL on the BioBuzz field), graphs, and the
 **Configuration** tab where every `...Config` number can be changed live.
 **Live changes are lost when the app restarts**: type good values back into the file.
+You can also start any OpMode (every test and Field Check) from the Dashboard's **OpMode**
+box: see `DEBUGGING.md`, "Run tests from FTC Dashboard".
 
 ## 6. Robot configuration
 

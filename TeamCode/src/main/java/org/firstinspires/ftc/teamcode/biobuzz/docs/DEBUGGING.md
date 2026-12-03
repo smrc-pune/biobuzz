@@ -14,6 +14,38 @@
 6. **Is it a number?** Every tunable number is in `configurations/`. Change it live in the
    Dashboard (http://192.168.43.1:8080/dash); type good values back into the file.
 
+## Run tests from FTC Dashboard
+
+You can start any test from a laptop, not only from the Driver Station. This helps in the
+pits: one person watches the numbers and graphs on a big screen while another changes them.
+
+1. Join the robot's Wi-Fi and open **http://192.168.43.1:8080/dash**.
+2. In the **OpMode** box, pick the test from the list: `Robot Check`, `Test: Parts`,
+   `Test: Launcher`, `Field Check 05: Spin`, ... (the same names as on the Driver Station).
+3. Press **INIT**, then **START**. Press **STOP** to end it. Stop on the Driver Station
+   works too.
+4. Read the **Telemetry** box: it shows the same lines as the Driver Station.
+   The **Field** box draws the robot. The **Graph** box plots numbers (`launcher_rpm`,
+   `launcher_target_rpm`, `loop_ms`, `battery_v`).
+5. Change numbers in the **Configuration** box while the test runs (see `TUNING.md`,
+   "Mechanism tuning").
+
+**The gamepad.** Every test is driven with gamepad 1. Two ways:
+- Keep using the gamepad on the Driver Station. It works even when the Dashboard
+  started the test.
+- Or plug a gamepad into the laptop, and press **Start + A** on it (Start + B for gamepad 2).
+  Use only one of the two at a time. (Not tried on our robot yet: if it does not work,
+  use the Driver Station gamepad.)
+
+**Rules.**
+- Someone stands by the robot, ready to press STOP, every time. The laptop may be far away.
+- Only in the pits and at practice. In a match, the Driver Station runs the robot, and
+  no laptop joins the robot's Wi-Fi.
+- Live Configuration changes are lost when the app restarts. Type good values back into
+  the file.
+- `HardwareNames` is not in the Configuration box on purpose: names are `final`.
+  Change that file and deploy.
+
 ## ALERTs
 
 | ALERT | Means | Fix |

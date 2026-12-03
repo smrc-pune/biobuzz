@@ -491,6 +491,10 @@ at a time, to check a cable or a direction. **Log Viewer** shows the last 10 run
 long each ran, its ALERTs, the worst loop time, the lowest battery, and whether it ended
 cleanly.
 
+In the pits, you can also start any of these tests from a laptop, in FTC Dashboard's
+**OpMode** box, and watch its telemetry and graphs there. See `docs/DEBUGGING.md`,
+"Run tests from FTC Dashboard".
+
 1. **Read the telemetry first.** The header line shows alliance, time left, loop time,
    battery voltage, drive mode, heading and "S1 only" or "S2 ready". Any ALERT is right
    under it. A full battery reads about 13 V at rest; it drops while the motors work hard.
