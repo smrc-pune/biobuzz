@@ -57,10 +57,10 @@ public class HardwareNames {
     // ==================== DRIVETRAIN (used by Pedro in pedro/Constants.java) ====================
     // The drive motors go on the Control Hub: it answers faster than the Expansion Hub.
     // TODO(BioBuzz): confirm every name and port against the BioBuzz configuration.
-    public static final String MOTOR_DRIVE_LEFT_FRONT = "left_front_drive";     // Control Hub, motor port 0
-    public static final String MOTOR_DRIVE_RIGHT_FRONT = "right_front_drive";   // Control Hub, motor port 1
-    public static final String MOTOR_DRIVE_LEFT_BACK = "left_back_drive";       // Control Hub, motor port 2
-    public static final String MOTOR_DRIVE_RIGHT_BACK = "right_back_drive";     // Control Hub, motor port 3
+    public static final String MOTOR_DRIVE_LEFT_FRONT = "leftfront";     // Control Hub, motor port 0
+    public static final String MOTOR_DRIVE_RIGHT_FRONT = "rightfront";   // Control Hub, motor port 2
+    public static final String MOTOR_DRIVE_LEFT_BACK = "leftback";       // Control Hub, motor port 1
+    public static final String MOTOR_DRIVE_RIGHT_BACK = "rightback";     // Control Hub, motor port 3
 
     // Left side reversed, as in goBILDA's example.
     // TODO(BioBuzz): confirm the directions with Pedro's MecanumTuner at drive tuning.
@@ -80,23 +80,23 @@ public class HardwareNames {
     // TODO(BioBuzz): ports and directions are first guesses until checked on the built robot.
 
     // Intake: the roller that picks up the balls (7 grip wheels on one shaft)
-    public static final String MOTOR_INTAKE = "intake";                // Expansion Hub, motor port 0
+    public static final String MOTOR_INTAKE = "intakemotor";                // Expansion Hub, motor port 0
     public static final boolean MOTOR_INTAKE_REVERSED = false;
 
     // Intake side wheels: two continuous servos at the front corners that pull balls to
     // the middle. They turn opposite ways, so one is reversed (as in goBILDA's example).
-    public static final String SERVO_INTAKE_LEFT = "left_intake_servo";    // Expansion Hub, servo port 1
+    public static final String SERVO_INTAKE_LEFT = "FLservo";    // Expansion Hub, servo port 1
     public static final boolean SERVO_INTAKE_LEFT_REVERSED = false;
-    public static final String SERVO_INTAKE_RIGHT = "right_intake_servo";  // Expansion Hub, servo port 2
+    public static final String SERVO_INTAKE_RIGHT = "FRservo";  // Expansion Hub, servo port 0
     public static final boolean SERVO_INTAKE_RIGHT_REVERSED = true;
 
     // Launcher: the flywheel (a motor with an encoder, so we can control its speed)
-    public static final String MOTOR_LAUNCHER = "launcher";            // Expansion Hub, motor port 1
+    public static final String MOTOR_LAUNCHER = "shootermotor";            // Expansion Hub, motor port 1
     public static final boolean MOTOR_LAUNCHER_REVERSED = false;
 
     // Feeder: the 4-paddle windmill that pushes balls from the hopper into the flywheel.
     // A continuous servo (goBILDA's example reverses it).
-    public static final String SERVO_FEEDER = "windmillServo";         // Expansion Hub, servo port 0
+    public static final String SERVO_FEEDER = "windmillservo";         // Expansion Hub, servo port 2
     public static final boolean SERVO_FEEDER_REVERSED = true;
 
     // Cameras
