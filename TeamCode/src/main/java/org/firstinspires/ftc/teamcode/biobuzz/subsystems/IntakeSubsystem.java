@@ -20,6 +20,8 @@ public class IntakeSubsystem extends Subsystem {
     private final Intake intake;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
+        // super(...) runs the Subsystem constructor first and gives this subsystem its name.
+        // The name labels telemetry, match logs and fault messages. It must be the first line.
         super("intake");
         intake = new Intake(hardwareMap);
         addMechanism(intake);

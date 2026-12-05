@@ -334,7 +334,9 @@ At the end, Auto saves its pose, so TeleOp starts in S2.
 ## 7. Subsystems, mechanisms and state machines
 
 **A subsystem** is one file in `subsystems/` that `extends Subsystem`: one job of the
-robot. In its constructor it says what it OWNS, with `addMechanism(...)` and
+robot. Its constructor starts with `super("intake")`: that runs the `Subsystem` constructor
+and gives the subsystem the name you see in telemetry, logs and fault messages (it must be
+the first line). Then it says what it OWNS, with `addMechanism(...)` and
 `addStateMachine(...)`. Its public methods are the **menu** OpModes call
 (`robot.shooter.launch()`). `Subsystem` does the rest: every loop it updates its state
 machines, then its mechanisms; `stop()` cancels and stops them all; it shows and logs

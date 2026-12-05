@@ -32,6 +32,8 @@ public class ShooterSubsystem extends Subsystem {
     private final Drive drive;
 
     public ShooterSubsystem(HardwareMap hardwareMap, Drive drive) {
+        // super(...) runs the Subsystem constructor first and gives this subsystem its name.
+        // The name labels telemetry, match logs and fault messages. It must be the first line.
         super("shooter");
         this.drive = drive;
         feeder = new Feeder(hardwareMap);

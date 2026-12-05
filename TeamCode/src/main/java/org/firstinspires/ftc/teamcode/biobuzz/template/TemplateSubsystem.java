@@ -29,6 +29,8 @@ public class TemplateSubsystem extends Subsystem {
     private final TemplateStateMachine stateMachine;
 
     public TemplateSubsystem(HardwareMap hardwareMap) {
+        // super(...) runs the Subsystem constructor first and gives this subsystem its name.
+        // The name labels telemetry, match logs and fault messages. It must be the first line.
         super("template");
         mechanism = new TemplateMechanism(hardwareMap);
         stateMachine = new TemplateStateMachine(mechanism);

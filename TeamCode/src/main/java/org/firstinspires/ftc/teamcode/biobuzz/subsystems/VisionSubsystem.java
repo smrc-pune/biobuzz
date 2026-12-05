@@ -21,6 +21,8 @@ public class VisionSubsystem extends Subsystem {
     private final HiveCamera hiveCamera;
 
     public VisionSubsystem(HardwareMap hardwareMap) {
+        // super(...) runs the Subsystem constructor first and gives this subsystem its name.
+        // The name labels telemetry, match logs and fault messages. It must be the first line.
         super("vision");
         hiveCamera = new HiveCamera(hardwareMap);
         addMechanism(hiveCamera);
