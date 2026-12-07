@@ -28,7 +28,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  * RULES FOR EVERY MECHANISM: get devices in the constructor with hardwareMap.get(...) and
  * HardwareNames; never move anything in the constructor (rule G304.H: robots stay still
  * during INIT); no states and no timers (those go in a state machine); every number in a
- * ...Config file.
+ * ...Config file, read in update() every loop so a Dashboard edit is used at once.
  */
 public class Mechanism {
 

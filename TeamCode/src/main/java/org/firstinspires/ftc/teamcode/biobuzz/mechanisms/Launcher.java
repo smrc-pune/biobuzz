@@ -23,8 +23,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  *   isFastEnoughToFeed()    true while it is at least MIN_FEED_RPM (the windmill may turn)
  *
  * The speed is held by the motor controller itself (RUN_USING_ENCODER + setVelocity), with
- * the PIDF numbers in LauncherConfig. update() only reads the speed once per loop, and sends
- * new PIDF numbers if someone changed them in the Dashboard.
+ * the PIDF numbers in LauncherConfig. update() reads the speed once per loop, and sends a
+ * new target speed or new PIDF numbers if someone changed them in the Dashboard.
  *
  * TRACING A BUG: never "up to speed" -> compare RPM and target on telemetry. Far below: the
  * PIDF or TICKS_PER_REV is wrong, or the battery is low. Shots short or long: LAUNCH_RPM
@@ -33,8 +33,13 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
 public class Launcher extends Mechanism {
 
     private final DcMotorEx flywheel;
+    // What we were asked for. update() looks the speed up in LauncherConfig EVERY loop, so a
+    // speed changed in the Dashboard is used at once.
+    private boolean launchSpeedWanted = false;
+    private boolean idleSpeedWanted = false;
     private double targetRpm = 0;
     private double rpm = 0;                // measured in update(), once per loop
+    private double appliedTicksPerSecond = -1;   // the speed last sent to the motor
     private double appliedP = -1, appliedI = -1, appliedD = -1, appliedF = -1;
 
     public Launcher(HardwareMap hardwareMap) {
@@ -55,12 +60,16 @@ public class Launcher extends Mechanism {
 
     /** Spin at the launch speed (LauncherConfig.LAUNCH_RPM). */
     public void spinUp() {
-        setTargetRpm(LauncherConfig.LAUNCH_RPM);
+        launchSpeedWanted = true;
+        idleSpeedWanted = false;
+        applySpeed();
     }
 
     /** Spin at the idle speed between launches. */
     public void idle() {
-        setTargetRpm(LauncherConfig.IDLE_RPM);
+        launchSpeedWanted = false;
+        idleSpeedWanted = true;
+        applySpeed();
     }
 
     // ---- What you can ask it ----
@@ -81,15 +90,27 @@ public class Launcher extends Mechanism {
         return targetRpm;
     }
 
+    /** Look up the speed we were asked for in LauncherConfig, and send it. */
+    private void applySpeed() {
+        if (launchSpeedWanted) {
+            setTargetRpm(LauncherConfig.LAUNCH_RPM);
+        } else if (idleSpeedWanted) {
+            setTargetRpm(LauncherConfig.IDLE_RPM);
+        }
+    }
+
     private void setTargetRpm(double newTargetRpm) {
         if (isFaulted()) {
             return;
         }
-        if (newTargetRpm == targetRpm) {
+        targetRpm = newTargetRpm;
+        double ticksPerSecond = targetRpm * LauncherConfig.TICKS_PER_REV / 60.0;
+        // Send it only when it changed (a new RPM, or a new TICKS_PER_REV from the Dashboard).
+        if (ticksPerSecond == appliedTicksPerSecond) {
             return;
         }
-        targetRpm = newTargetRpm;
-        flywheel.setVelocity(targetRpm * LauncherConfig.TICKS_PER_REV / 60.0);   // ticks per second
+        appliedTicksPerSecond = ticksPerSecond;
+        flywheel.setVelocity(ticksPerSecond);
     }
 
     /** Send the PIDF numbers to the motor controller, only when they changed. */
@@ -110,11 +131,15 @@ public class Launcher extends Mechanism {
     protected void update() {
         rpm = flywheel.getVelocity() * 60.0 / LauncherConfig.TICKS_PER_REV;
         applySpeedControl();
+        applySpeed();   // a new LAUNCH_RPM, IDLE_RPM or TICKS_PER_REV from the Dashboard
     }
 
     @Override
     protected void stop() {
+        launchSpeedWanted = false;
+        idleSpeedWanted = false;
         targetRpm = 0;
+        appliedTicksPerSecond = -1;   // so the next spinUp() is sent again
         flywheel.setPower(0);
     }
 

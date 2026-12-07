@@ -36,6 +36,10 @@ public class Intake extends Mechanism {
     private final DcMotorEx roller;
     private final CRServo leftWheel;    // continuous servo, front left corner
     private final CRServo rightWheel;   // continuous servo, front right corner
+    // What we were asked to do. update() looks the powers up in IntakeConfig EVERY loop, so a
+    // power changed in the Dashboard is used at once.
+    private boolean collecting = false;
+    private boolean reversing = false;
     private double power = 0;           // roller power we asked for; kept so the log never reads hardware
     private double sidePower = 0;       // side wheel power we asked for
 
@@ -64,24 +68,37 @@ public class Intake extends Mechanism {
 
     // ---- What the intake can do ----
     public void collect() {
-        setPowers(IntakeConfig.COLLECT_POWER, IntakeConfig.SIDE_COLLECT_POWER);
+        collecting = true;
+        reversing = false;
+        applyPowers();
     }
 
     public void reverse() {
-        setPowers(IntakeConfig.REVERSE_POWER, IntakeConfig.SIDE_REVERSE_POWER);
+        collecting = false;
+        reversing = true;
+        applyPowers();
     }
 
     // ---- What you can ask it ----
     public boolean isCollecting() {
-        return power > 0;
+        return collecting;
     }
 
     public boolean isReversing() {
-        return power < 0;
+        return reversing;
     }
 
     public double getPower() {
         return power;
+    }
+
+    /** Look up the powers for what we were asked to do in IntakeConfig, and send them. */
+    private void applyPowers() {
+        if (collecting) {
+            setPowers(IntakeConfig.COLLECT_POWER, IntakeConfig.SIDE_COLLECT_POWER);
+        } else if (reversing) {
+            setPowers(IntakeConfig.REVERSE_POWER, IntakeConfig.SIDE_REVERSE_POWER);
+        }
     }
 
     /** The roller and both side wheels together. */
@@ -89,9 +106,10 @@ public class Intake extends Mechanism {
         if (isFaulted()) {
             return;
         }
-        if (newPower != power || newSidePower != sidePower) {
-            MatchLogger.event("INTAKE", String.format("power %.2f, side wheels %.2f", newPower, newSidePower));
+        if (newPower == power && newSidePower == sidePower) {
+            return;   // a power command is a hub write: only send changes
         }
+        MatchLogger.event("INTAKE", String.format("power %.2f, side wheels %.2f", newPower, newSidePower));
         power = newPower;
         sidePower = newSidePower;
         roller.setPower(power);
@@ -101,10 +119,17 @@ public class Intake extends Mechanism {
 
     // ---- Filled in for Mechanism ----
     @Override
+    protected void update() {
+        applyPowers();   // a power changed in the Dashboard is used at once
+    }
+
+    @Override
     protected void stop() {
         if (power != 0) {
             MatchLogger.event("INTAKE", "off");
         }
+        collecting = false;
+        reversing = false;
         power = 0;
         sidePower = 0;
         roller.setPower(0);

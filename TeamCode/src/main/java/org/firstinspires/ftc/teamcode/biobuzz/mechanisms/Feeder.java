@@ -32,6 +32,10 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
 public class Feeder extends Mechanism {
 
     private final CRServo windmill;
+    // What we were asked to do. update() looks the power up in FeederConfig EVERY loop, so a
+    // power changed in the Dashboard is used at once.
+    private boolean feeding = false;
+    private boolean unjamming = false;
     private double power = 0;    // what we asked for; kept so the log never reads hardware
 
     public Feeder(HardwareMap hardwareMap) {
@@ -47,24 +51,41 @@ public class Feeder extends Mechanism {
 
     // ---- What the feeder can do ----
     public void feed() {
-        setPower(FeederConfig.FEED_POWER);
+        feeding = true;
+        unjamming = false;
+        applyPower();
     }
 
     public void hold() {
-        setPower(0);
+        feeding = false;
+        unjamming = false;
+        applyPower();
     }
 
     public void unjam() {
-        setPower(FeederConfig.UNJAM_POWER);
+        feeding = false;
+        unjamming = true;
+        applyPower();
     }
 
     // ---- What you can ask it ----
     public boolean isFeeding() {
-        return power > 0;
+        return feeding;
     }
 
     public double getPower() {
         return power;
+    }
+
+    /** Look up the power for what we were asked to do in FeederConfig, and send it. */
+    private void applyPower() {
+        if (feeding) {
+            setPower(FeederConfig.FEED_POWER);
+        } else if (unjamming) {
+            setPower(FeederConfig.UNJAM_POWER);
+        } else {
+            setPower(0);
+        }
     }
 
     private void setPower(double newPower) {
@@ -81,10 +102,17 @@ public class Feeder extends Mechanism {
 
     // ---- Filled in for Mechanism ----
     @Override
+    protected void update() {
+        applyPower();   // a power changed in the Dashboard is used at once
+    }
+
+    @Override
     protected void stop() {
         if (power != 0) {
             MatchLogger.event("FEEDER", "off");
         }
+        feeding = false;
+        unjamming = false;
         power = 0;
         windmill.setPower(0);
     }

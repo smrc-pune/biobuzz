@@ -296,7 +296,7 @@ public class Mechanism {
 
 - The constructor gets its devices with `hardwareMap.get(...)` and `HardwareNames`, sets directions and modes, and **never moves an actuator** (G304.H, G403).
 - Public methods are verbs (`collect()`, `feed()`) and questions (`isUpToSpeed()`, `isOn()`). No states, no timers, no knowledge of other mechanisms.
-- Every number comes from its `*Config`.
+- Every number comes from its `*Config`, looked up in `update()` every loop: a verb only records what was asked (`collecting = true`), so a Dashboard edit is used at once, in every OpMode. Hardware is written only when the value changed.
 - A faulted mechanism ignores its verbs (each verb starts with `if (isFaulted()) return;`).
 
 ---

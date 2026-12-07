@@ -352,7 +352,10 @@ cancels the state machine first (only that one file has to know).
 
 **A mechanism** is one file in `mechanisms/` that `extends Mechanism`. It has action
 words and questions, and fills in up to three methods: `update()` (every loop),
-`stop()` (safe state) and `addDetails(t)` (telemetry). If it hits an error, it is marked
+`stop()` (safe state) and `addDetails(t)` (telemetry). A verb like `collect()` only
+remembers what was asked; `update()` looks the power or speed up in its Config file EVERY
+loop and sends it if it changed. That way a number changed in the Dashboard is used at once,
+not only the next time a button is pressed. If it hits an error, it is marked
 **FAULTED** and stops, and the rest of the robot keeps running.
 
 **A state machine** is one file in `statemachines/` for a job that takes time. It
@@ -496,6 +499,9 @@ cleanly.
 In the pits, you can also start any of these tests from a laptop, in FTC Dashboard's
 **OpMode** box, and watch its telemetry and graphs there. See `docs/DEBUGGING.md`,
 "Run tests from FTC Dashboard".
+
+A number you change in the Dashboard's **Config** box is used at once, in every OpMode:
+each mechanism looks its numbers up again in `update()`, every loop (see section 7).
 
 1. **Read the telemetry first.** The header line shows alliance, time left, loop time,
    battery voltage, drive mode, heading and "S1 only" or "S2 ready". Any ALERT is right

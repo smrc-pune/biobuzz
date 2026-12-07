@@ -25,10 +25,12 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Mechanism;
  *
  * RULES: verbs (run(), stop()) and questions (isRunning()). No states, no timers: a job that
  * takes time goes in a state machine. Nothing moves in the constructor (rule G304.H).
+ * Read ...Config numbers in update(), not only in a verb, so Dashboard edits count at once.
  */
 public class TemplateMechanism extends Mechanism {
 
     private final DcMotorEx motor;
+    private boolean running = false;   // what we were asked to do: the verbs set it, update() keeps it going
     private double power = 0;          // kept in a field so addLogValues() never reads hardware
 
     public TemplateMechanism(HardwareMap hardwareMap) {
@@ -39,21 +41,43 @@ public class TemplateMechanism extends Mechanism {
 
     // ---- What it can do (verbs). A FAULTED mechanism ignores them. ----
     public void run() {
-        if (isFaulted()) {
-            return;
-        }
-        power = TemplateConfig.RUN_POWER;
-        motor.setPower(power);
+        running = true;
+        applyPower();
     }
 
     // ---- What you can ask it (questions) ----
     public boolean isRunning() {
-        return power != 0;
+        return running;
+    }
+
+    /**
+     * Look up the power in TemplateConfig and send it, only when it changed. update() calls
+     * this EVERY loop, so a number changed in the Dashboard is used at once.
+     */
+    private void applyPower() {
+        if (isFaulted()) {
+            return;
+        }
+        double newPower = 0;
+        if (running) {
+            newPower = TemplateConfig.RUN_POWER;
+        }
+        if (newPower == power) {
+            return;   // a power command is a hub write: only send changes
+        }
+        power = newPower;
+        motor.setPower(power);
     }
 
     // ---- Filled in for Mechanism ----
     @Override
+    protected void update() {
+        applyPower();
+    }
+
+    @Override
     protected void stop() {
+        running = false;
         power = 0;
         motor.setPower(0);
     }
