@@ -59,7 +59,7 @@ Every pass of the loop does three things, always in this order:
        v                v                          ..............................
   state machines --> mechanisms                    : Pedro Pathing (off the     :
   (jobs that take    (Intake, Feeder, Launcher,    : shelf: we never edit it)   :
-   time)              HiveCamera)                  :............................:
+   time)              HiveCamera, ObjectCamera)    :............................:
                          |
                          v
   ........................................................
@@ -112,7 +112,8 @@ teamcode/
       IntakeConfig.java       intake powers
       FeederConfig.java       the windmill's powers (feed, unjam)
       LauncherConfig.java     flywheel speed control, the launch speed, launch timing, aim offset
-      CameraConfig.java       the HIVE camera (HuskyLens): the CELL AprilTag numbers, its learned tag ids
+      CameraConfig.java       both cameras: the webcam's size, exposure, mount position; the CELL AprilTag
+                              numbers; the HuskyLens's learned colour ids
       LogConfig.java          match log on/off, rows per second, how many files to keep
       TelemetryConfig.java    what shows on screen
       TemplateConfig.java     numbers for the templates (copy it with them)
@@ -125,13 +126,14 @@ teamcode/
       Subsystem.java          what every subsystem has in common (updates, stops, shows, logs its parts)
       IntakeSubsystem.java    owns Intake: toggle(), collect(), reverse(), stop()
       ShooterSubsystem.java   owns Feeder + Launcher + LaunchStateMachine: launch(), spinUp(), aim
-      VisionSubsystem.java    owns HiveCamera, our one camera (answers questions only)
+      VisionSubsystem.java    owns HiveCamera and ObjectCamera, each optional (answers questions only)
     mechanisms/
       Mechanism.java          what every mechanism has in common (FAULTED safety)
       Intake.java             the roller + 2 side wheels that pick up balls
       Feeder.java             the windmill that pushes balls into the flywheel
       Launcher.java           the flywheel: spins up to the one launch speed
-      HiveCamera.java         HuskyLens looking up at the CELL tags (answers questions only)
+      HiveCamera.java         USB webcam looking up at the CELL tags: where the robot is (answers only)
+      ObjectCamera.java       HuskyLens: red NECTAR, blue NECTAR, POLLEN by colour (answers only)
     statemachines/
       StateMachine.java       what every state machine has in common (base class, like Mechanism)
       LaunchStateMachine.java "launch": spin up, feed while fast enough, until empty
@@ -369,7 +371,13 @@ telemetry). It waits with a `StateTimer` (`timer.isTimeUp(500)`), never by sleep
 every waiting state has a timeout.
 
 **Today's robot:** three subsystems. `intake` owns Intake; `shooter` owns Feeder, Launcher
-and `LaunchStateMachine` (the one state machine); `vision` owns HiveCamera (the HuskyLens, our one camera). Each has its own test OpMode in `testing/`.
+and `LaunchStateMachine` (the one state machine); `vision` owns up to two cameras: HiveCamera
+(a USB webcam looking up at the CELL tags) and ObjectCamera (the HuskyLens, NECTAR and POLLEN
+colours). Each has its own test OpMode in `testing/` (both cameras: Test: Camera).
+**Each camera is optional:** while its switch in `HardwareNames` (`USE_HIVE_WEBCAM`,
+`USE_OBJECT_HUSKYLENS`) is `false`, the code never looks for it, so every OpMode runs without it.
+When it is `true` but the camera is missing or not answering at INIT, it is marked FAULTED and
+the robot still runs. Setting them up: `docs/CAMERA_GUIDE.md`.
 Each mechanism's telemetry has an on/off switch in `TelemetryConfig` (its `isTelemetryOn()`).
 **Which CELL is up:** `MatchInfo` remembers it; the operator's left bumper flips it at each
 TIP. The aim button follows the upward CELL. The launcher has ONE speed
@@ -452,6 +460,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | 13 | Simpler (Requirements v2.12): ONE camera, the HuskyLens looking up at the CELL tags (the webcam is gone: BIOBUZZ has tags only under the CELLS); Auto has one plan (leave, launch 4, park); fewer telemetry lines at first (intake, feeder, camera and history off) | Done |
 | 14 | Easier to start (Requirements v2.13): a "Start here" reading order at the top of this guide; "Start here: the first numbers" in `docs/TUNING.md`; the design documents marked **For mentors**; `HealthConfig` and `LogConfig` moved to the mentor zone | Done |
 | 15 | CELL AprilTags (Requirements v2.14): the manual's numbers in `CameraConfig` (red 30–33 / 34–37, blue 38–41 / 42–45), which tag to train as each HuskyLens ID, and Test: Camera names the CELL it sees | Done |
+| 17 | Two cameras, each optional (Requirements v2.16, `docs/DESIGN-REVIEW.md` section 15): the HIVE camera is a USB webcam (ours: Arducam OV9281) reading the CELL tag groups with the SDK, answering where the robot is under our upward CELL; the HuskyLens becomes the object camera (red NECTAR, blue NECTAR, POLLEN); a switch for each in `HardwareNames`; Test: Camera and Field Checks 01 and 12 cover both. **Robot configuration: `hiveCamera` is now a Webcam, the HuskyLens is `objectCamera`** | Done (not yet run on the robot; both switched off until fitted). Next: the camera position fix (GR14) |
 | 16 | The real robot (Requirements v2.15): the goBILDA StarterBot with mecanum wheels. goBILDA's device names; intake side wheels; the windmill feeder on a continuous servo, so `robot.shooter.launch(4)` becomes `robot.shooter.launch()`; Pinpoint + pods being added (`docs/DESIGN-REVIEW.md`, section 14) | In progress: design decided; `HardwareNames` has goBILDA's names and the 3 continuous servos; Test: Parts spins continuous servos (left stick); the intake runs its two side wheels with the roller (`IntakeConfig.SIDE_*`); the feeder is the windmill on a continuous servo, `robot.shooter.launch()` feeds while the flywheel is fast enough for `FEED_TOTAL_MS`, launcher numbers from goBILDA; Field Check 11 also runs a launch (the windmill turns); all guides updated. Next: on the robot (`NEW_ROBOT_CHECKLIST.md`) |
 
 **Releases** (tags on `master`; how they are made: Requirements, "Branches and releases")
@@ -477,8 +486,9 @@ true only on the one loop when the button goes from up to down. Read each button
 > from the wiring list to a match-ready robot, and says which step clears each `TODO(BioBuzz)`.
 >
 > **Also:** BioBuzz TeleOp (and every OpMode that builds `Robot`) now needs EVERY device
-> in `HardwareNames`, including the mechanisms and the HuskyLens. A missing one stops INIT
-> with "Unable to find a hardware device...". Until the mechanisms are built and in the
+> in `HardwareNames`, including the mechanisms. A missing one stops INIT
+> with "Unable to find a hardware device...". The cameras are the exception: each has an
+> on/off switch, and a missing one is only FAULTED (`docs/CAMERA_GUIDE.md`). Until the mechanisms are built and in the
 > robot configuration, drive with "Test: Drive".
 
 ---
@@ -574,7 +584,7 @@ each mechanism looks its numbers up again in `update()`, every loop (see section
 | `MATCH_LOGS.md` | copy and read match logs; use Log Viewer and `tools/plot_match.py` |
 | `DEBUGGING.md` | find out what is wrong: the 6 questions, every ALERT, a symptom table |
 | `TROUBLESHOOTING.md` | see the four troubleshooting stages on one page |
-| `CAMERA_GUIDE.md` | mount and train the HuskyLens |
+| `CAMERA_GUIDE.md` | switch on, mount and check each camera: calibrate the webcam, train the HuskyLens |
 | `GLOSSARY.md` | look up a word (code words, design patterns, game words) |
 
 **For mentors** (the design, and keeping the project up to date)

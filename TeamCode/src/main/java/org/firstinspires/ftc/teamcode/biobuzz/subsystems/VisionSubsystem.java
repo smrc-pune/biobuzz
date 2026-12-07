@@ -3,22 +3,26 @@ package org.firstinspires.ftc.teamcode.biobuzz.subsystems;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.HiveCamera;
+import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.ObjectCamera;
 
 /**
  * STUDENTS: you will change this file.
  *
- * VisionSubsystem.java  -  our one camera.                                    ROLE: subsystem
+ * VisionSubsystem.java  -  our cameras.                                       ROLE: subsystem
  *
- * Owns: HiveCamera (HuskyLens, looks UP at the AprilTags under the CELLS). BIOBUZZ has
- * AprilTags ONLY under the CELLS (none on the walls), so this is the only camera we need.
- * It only answers questions and never moves anything.
- * Today nothing outside asks it yet: Robot updates it, shows its telemetry and logs it.
- * ADD A QUESTION HERE when an OpMode needs one, for example
- *     public boolean seesTag(int learnedId) { return hiveCamera.seesTag(learnedId); }
+ * Owns up to two cameras. Each is OPTIONAL: switched on or off in HardwareNames, and a missing
+ * one is FAULTED without stopping the robot (docs/CAMERA_GUIDE.md).
+ *   HiveCamera    a USB webcam looking UP at the AprilTags under the CELLS: where the robot is
+ *   ObjectCamera  the HuskyLens: red NECTAR, blue NECTAR, POLLEN, by colour
+ * They only answer questions and never move anything. Robot updates them, shows their
+ * telemetry and logs them.
+ * ADD A QUESTION HERE when an OpMode or Robot needs one, for example
+ *     public boolean seesPollen() { return objectCamera.seesPollen(); }
  */
 public class VisionSubsystem extends Subsystem {
 
     private final HiveCamera hiveCamera;
+    private final ObjectCamera objectCamera;
 
     public VisionSubsystem(HardwareMap hardwareMap) {
         // super(...) runs the Subsystem constructor first and gives this subsystem its name.
@@ -26,5 +30,26 @@ public class VisionSubsystem extends Subsystem {
         super("vision");
         hiveCamera = new HiveCamera(hardwareMap);
         addMechanism(hiveCamera);
+        objectCamera = new ObjectCamera(hardwareMap);
+        addMechanism(objectCamera);
+    }
+
+    // ---- HIVE camera ----
+    /** Is our upward CELL in view of the HIVE camera? */
+    public boolean seesUpCell() {
+        return hiveCamera.seesUpCell();
+    }
+
+    // ---- Object camera ----
+    public boolean seesOurNectar() {
+        return objectCamera.seesOurNectar();
+    }
+
+    public boolean seesOpponentNectar() {
+        return objectCamera.seesOpponentNectar();
+    }
+
+    public boolean seesPollen() {
+        return objectCamera.seesPollen();
     }
 }

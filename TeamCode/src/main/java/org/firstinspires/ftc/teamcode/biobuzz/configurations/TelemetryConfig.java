@@ -24,7 +24,8 @@ public class TelemetryConfig {
     public static boolean INTAKE = false;              // intake power
     public static boolean FEEDER = false;              // windmill power
     public static boolean LAUNCHER = true;             // flywheel speed and target
-    public static boolean CAMERAS = false;             // what the HIVE camera sees
+    public static boolean HIVE_CAMERA = false;         // what the HIVE camera (webcam) sees: CELL, tags, where we are
+    public static boolean OBJECT_CAMERA = false;       // what the object camera (HuskyLens) sees: NECTAR, POLLEN
     public static boolean LAUNCH = true;               // LaunchStateMachine: state, launched count, history
 
     // ---- Extra detail ----

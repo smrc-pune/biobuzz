@@ -174,7 +174,9 @@ public class PartsTest extends OpMode {
         t.addLine("--- D-pad up/down picks a device ---");
         for (int i = 0; i < names.length; i++) {
             String kind = "MISSING";
-            if (motors[i] != null) {
+            if (HardwareNames.isSwitchedOff(names[i])) {
+                kind = "switched off";
+            } else if (motors[i] != null) {
                 kind = "motor";
             } else if (spinners[i] != null) {
                 kind = "continuous servo";

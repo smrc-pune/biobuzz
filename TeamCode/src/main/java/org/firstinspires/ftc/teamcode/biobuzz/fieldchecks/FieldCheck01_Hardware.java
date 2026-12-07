@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.FieldCheckConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.HardwareNames;
@@ -22,8 +23,10 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * FieldCheck01_Hardware.java  -  is every device there and answering?         ROLE: OpMode (field check)
  *
  * The robot does NOTHING. PASS when: every name in HardwareNames.ALL_DEVICES is found
- * (each missing one is listed), both hubs answer, the Pinpoint is READY and the HuskyLens
- * answers. It uses hardwareMap.tryGet(...), so a missing device is listed, not a crash.
+ * (each missing one is listed), both hubs answer, the Pinpoint is READY and the object camera
+ * (HuskyLens) answers. A camera switched off in HardwareNames (USE_...) is not checked: it
+ * shows "off". The webcam is only looked for here (Test: Camera shows it working).
+ * It uses hardwareMap.tryGet(...), so a missing device is listed, not a crash.
  * Press PLAY and wait 2 seconds.
  */
 @TeleOp(name = "Field Check 01: Hardware", group = "Field Checks")
@@ -71,7 +74,7 @@ public class FieldCheck01_Hardware extends OpMode {
     private void check() {
         String missing = "";
         for (String name : HardwareNames.ALL_DEVICES) {
-            if (hardwareMap.tryGet(HardwareDevice.class, name) == null) {
+            if (!HardwareNames.isSwitchedOff(name) && hardwareMap.tryGet(HardwareDevice.class, name) == null) {
                 missing += name + " ";
             }
         }
@@ -85,17 +88,29 @@ public class FieldCheck01_Hardware extends OpMode {
         if (pinpoint != null) {
             pinpointStatus = pinpoint.getDeviceStatus().toString();
         }
-        HuskyLens huskyLens = hardwareMap.tryGet(HuskyLens.class, HardwareNames.HUSKYLENS_HIVE);
-        boolean huskyLensAnswers = huskyLens != null && huskyLens.knock();
+        boolean huskyLensOk = true;   // a camera that is switched off is not checked
+        String huskyLensText = "off";
+        if (HardwareNames.USE_OBJECT_HUSKYLENS) {
+            HuskyLens huskyLens = hardwareMap.tryGet(HuskyLens.class, HardwareNames.HUSKYLENS_OBJECT);
+            huskyLensOk = huskyLens != null && huskyLens.knock();
+            huskyLensText = "NO ANSWER";
+            if (huskyLensOk) {
+                huskyLensText = "answers";
+            }
+        }
 
         boolean pass = missing.isEmpty() && hubsAnswering >= FieldCheckConfig.EXPECTED_HUBS
-                && pinpointStatus.equals("READY") && huskyLensAnswers;
-        String huskyLensText = "NO ANSWER";
-        if (huskyLensAnswers) {
-            huskyLensText = "answers";
+                && pinpointStatus.equals("READY") && huskyLensOk;
+        String webcamText = "off";
+        if (HardwareNames.USE_HIVE_WEBCAM) {
+            webcamText = "MISSING";
+            if (hardwareMap.tryGet(WebcamName.class, HardwareNames.WEBCAM_HIVE) != null) {
+                webcamText = "found";
+            }
         }
         String text = "hubs " + hubsAnswering + " of " + FieldCheckConfig.EXPECTED_HUBS
-                + ", Pinpoint " + pinpointStatus + ", HuskyLens " + huskyLensText;
+                + ", Pinpoint " + pinpointStatus + ", object camera " + huskyLensText
+                + ", HIVE webcam " + webcamText;
         if (!missing.isEmpty()) {
             text = "MISSING: " + missing + "; " + text;
         }

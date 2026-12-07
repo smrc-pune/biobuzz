@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VisionSubsystem;
  *            ---> driveToSpot   DriveToSpot (S2: the robot drives itself to a spot)
  *            ---> intake        IntakeSubsystem    (Intake)
  *            ---> shooter       ShooterSubsystem   (Feeder, Launcher, LaunchStateMachine)
- *            ---> vision        VisionSubsystem    (HiveCamera)
+ *            ---> vision        VisionSubsystem    (HiveCamera, ObjectCamera)
  *
  * WHAT ROBOT DOES: builds everything; runs update() once per loop in a fixed order; watches
  * the robot's health; writes the match log; shows the telemetry header.
@@ -87,10 +87,13 @@ public class Robot {
         MatchLogger.start(opModeName, battery.getVoltage(), logHeader);
     }
 
-    /** STOP: every subsystem to its safe state, then close the match log. */
+    /** STOP: every subsystem to its safe state, then close the cameras and the match log. */
     public void endMatch() {
         stopMechanisms();
         update();                // push the "off" state to the motors
+        for (Subsystem subsystem : subsystems) {
+            subsystem.close();   // hand the webcam back, ready for the next OpMode
+        }
         MatchLogger.stop(health.getSummary());
     }
 

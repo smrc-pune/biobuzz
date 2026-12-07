@@ -76,12 +76,35 @@ public class FieldPaths {
                 FieldConfig.START_NEAR_GARDEN_HEADING_DEG, isRed);
     }
 
-    /** The CELL that faces up now (MatchInfo knows which), turned for BLUE. Heading is not used. */
+    /**
+     * The CELL that faces up now (MatchInfo knows which), turned for BLUE. Its heading is the
+     * way its tag strip runs (FieldConfig.CELL_A_FACING_DEG): the HIVE camera needs it; the
+     * aim does not.
+     */
     public static Pose upCellPose(boolean isRed) {
         if (MatchInfo.isCellAUp()) {
-            return place(FieldConfig.CELL_A_X_IN, FieldConfig.CELL_A_Y_IN, 0, isRed);
+            return place(FieldConfig.CELL_A_X_IN, FieldConfig.CELL_A_Y_IN, FieldConfig.CELL_A_FACING_DEG, isRed);
         }
-        return place(FieldConfig.CELL_B_X_IN, FieldConfig.CELL_B_Y_IN, 0, isRed);
+        return place(FieldConfig.CELL_B_X_IN, FieldConfig.CELL_B_Y_IN, FieldConfig.CELL_B_FACING_DEG, isRed);
+    }
+
+    /**
+     * Where the robot is on the field, from where the HIVE camera says it is under the upward
+     * CELL (HiveCamera.getRobotXInCellIn() and the two after it). The CELL's own place and
+     * direction come from upCellPose(...): turn the robot's spot by the CELL's direction, then
+     * add the CELL's place. Wrong FieldConfig CELL numbers make this wrong.
+     */
+    public static Pose fieldPoseFromUpCell(double xInCellIn, double yInCellIn, double forwardInCellDeg, boolean isRed) {
+        Pose cell = upCellPose(isRed);
+        double turn = cell.heading();
+        double x = cell.x() + xInCellIn * Math.cos(turn) - yInCellIn * Math.sin(turn);
+        double y = cell.y() + xInCellIn * Math.sin(turn) + yInCellIn * Math.cos(turn);
+        return new Pose(x, y, turn + Math.toRadians(forwardInCellDeg));
+    }
+
+    /** Straight-line distance between two places, in inches. */
+    public static double distanceIn(Pose a, Pose b) {
+        return Math.hypot(a.x() - b.x(), a.y() - b.y());
     }
 
     /** The heading (degrees) that points the launcher at the upward CELL from this spot. */

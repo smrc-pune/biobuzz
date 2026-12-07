@@ -88,6 +88,13 @@ public class Subsystem {
         }
     }
 
+    /** The OpMode is ending: every mechanism lets go of what it holds (a camera's stream). */
+    public final void close() {
+        for (Mechanism mechanism : mechanisms) {
+            mechanism.runClose();
+        }
+    }
+
     public final void addTelemetry(Telemetry t) {
         for (StateMachine stateMachine : stateMachines) {
             stateMachine.addTelemetry(t);

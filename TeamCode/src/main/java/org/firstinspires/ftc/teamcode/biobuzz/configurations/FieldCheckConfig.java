@@ -61,6 +61,9 @@ public class FieldCheckConfig {
     // ---- 10 Wall ----
     public static double WALL_MAX_DEG = 3;
 
-    // ---- 12 Camera: robot on our launch spot, facing the upward CELL ----
+    // ---- 12 Camera: part 1 HIVE camera (robot on our launch spot, facing the upward CELL);
+    //      part 2 object camera (the crew shows it each ball colour) ----
     public static double CAMERA_SEEN_FRACTION = 0.8;     // PASS: the tag seen on at least this share of reads
+    public static double CAMERA_POSE_TOLERANCE_IN = 4;   // PASS: the camera's position within this of the launch spot
+    public static double OBJECT_COLOUR_WAIT_S = 3;       // object camera part: how long A waits for the colour
 }

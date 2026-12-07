@@ -76,11 +76,18 @@ public class FieldConfig {
     //      tips over, so one CELL faces up at a time; MatchInfo knows which (operator's TIP button).
     //      Measured from field-biobuzz.png: CELL A is the one nearer the audience (lower y).
     //      For BLUE (turned half a turn) CELL A is the blue CELL OPPOSITE the audience.
-    //      The AprilTag numbers under each CELL are in CameraConfig. ----
+    //      The AprilTag numbers under each CELL are in CameraConfig. The HIVE camera's position
+    //      fix depends on these numbers: measure them on a real field. ----
     public static double CELL_A_X_IN = 59;
     public static double CELL_A_Y_IN = 61;
     public static double CELL_B_X_IN = 59;
     public static double CELL_B_Y_IN = 88;
+    // Which way each CELL's tag strip runs on the field (RED; BLUE is turned). The HIVE camera
+    // uses it to turn "where am I from the CELL" into a field position. 0 = the strip's first
+    // tag (34 for CELL A) to its last (37) points along +x. TODO(BioBuzz): check on a real field
+    // with Test: Camera (docs/CAMERA_GUIDE.md, "Check the CELL directions").
+    public static double CELL_A_FACING_DEG = 0;
+    public static double CELL_B_FACING_DEG = 0;
     public static boolean START_CELL_A_UP = true;   // which CELL faces up when the match starts (field setup)
 
     // ---- The HIVE in the middle, made bigger by half a robot, so the robot's CENTRE must stay

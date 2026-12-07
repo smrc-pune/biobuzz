@@ -3,7 +3,7 @@
 > **For mentors.** Students: you do not need this file to get started. Begin with the
 > student guide, `biobuzz/README.md` ("Start here").
 
-Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code (steps 1–13 built), except section 8: the two cameras are agreed (Requirements v2.16, `DESIGN-REVIEW.md` section 15) but not built yet** · goes with Requirements v2.16 and `LLD.md`
+Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code (steps 1–13 built, and the two cameras), except the camera position fix in section 8: agreed (Requirements v2.16, `DESIGN-REVIEW.md` section 15), not built yet** · goes with Requirements v2.16 and `LLD.md`
 
 This document explains how the BioBuzz robot software fits together. It is written for our team: 7th graders who are new to Java. Read it once from top to bottom. Use `LLD.md` when you need the details of one file.
 
@@ -277,7 +277,7 @@ Every position is written once, **for RED**, in `FieldConfig`. For BLUE, `FieldP
 
 ## 8. Vision (two cameras, each optional)
 
-> Agreed in Requirements v2.16 (`DESIGN-REVIEW.md`, section 15); not built yet.
+> Agreed in Requirements v2.16 (`DESIGN-REVIEW.md`, section 15). Both cameras are built; the position fix is not built yet.
 
 The AprilTags are only under the CELLS, facing down; there are none on the walls. So the camera that finds the robot's position looks **up**. A second camera, the HuskyLens, recognises balls by colour. The team decides, by strategy, whether to fit none, one or both: each has an on/off switch in `HardwareNames`.
 
@@ -289,11 +289,6 @@ The AprilTags are only under the CELLS, facing down; there are none on the walls
 Each camera is a mechanism. It only answers questions; Robot decides what to do with the answers. Robot uses one answer: when the robot is nearly still and the HIVE camera sees our upward CELL clearly, it corrects the robot's x and y (never the heading: the Pinpoint's is better). The aim button and the drive-to-spot buttons already work from the position, so they get more accurate with no change. The fix is careful on purpose: a wrong fix is worse than none, so it has limits (`CameraConfig`), each fix is logged, and one switch turns it off.
 
 A camera that is switched off is never looked for. A camera that is switched on but missing or unplugged is FAULTED, and everything else keeps working.
-
---- | --- | --- | --- |
-| HIVE camera (looks up) | HuskyLens | CELL tags: learned id, left/right offset, box size | Checking which CELL is up (the operator's TIP button comes first); aiming at the upward CELL |
-
-The camera is a mechanism (`HiveCamera`). It only answers questions; Robot decides what to do with the answers. The HuskyLens gives 2D boxes, not distances, so it cannot fix the robot's x/y; "set pose here" fixes a lost position.
 
 ---
 

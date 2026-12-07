@@ -1,55 +1,143 @@
-# Camera guide – the HIVE camera
+# Camera guide – the HIVE camera and the object camera
 
-BIOBUZZ has AprilTags **only under the CELLS**, facing down; there are none on the walls. So
-the robot has **one camera**, a HuskyLens looking up at those tags. It only answers questions
-(what do I see?); it does not change the robot's position. Check it with **Test: Camera**
-(it works in INIT) and, at each field, **Field Check 12**.
+The robot can have **two cameras**. Each one is **optional**: the team decides, by strategy,
+whether to fit none, one or both. Check them with **Test: Camera** (it works in INIT) and, at
+each field, **Field Check 12**.
 
-| Camera | File | Device | Sees |
-| --- | --- | --- | --- |
-| HIVE camera | `mechanisms/HiveCamera.java` | DFRobot HuskyLens, I2C | The AprilTags under the CELLS (looking up) |
+| Camera | File | Device | Sees | Used for |
+| --- | --- | --- | --- | --- |
+| HIVE camera | `mechanisms/HiveCamera.java` | A USB webcam (ours: Arducam OV9281). Any webcam works: the code just says "webcam" | The AprilTags under the CELLS (looking up) | Where the robot is on the field, to correct its position before launching (the position fix is not built yet) |
+| Object camera | `mechanisms/ObjectCamera.java` | DFRobot HuskyLens, I2C | Red NECTAR, blue NECTAR, yellow POLLEN, by colour | Telemetry and the match log for now; nothing acts on it yet |
 
-**What it can and cannot tell us.** The HuskyLens reports each tag it learned as a box in its
-picture: an id, where the box is (left or right of the middle) and how big it is. So it can say
-**which CELL is up** and **how far left or right it is**. It does not measure distance, so it
-cannot fix the robot's x/y; the box size gives only a rough "closer / farther".
+BIOBUZZ has AprilTags **only under the CELLS**, facing down; there are none on the walls. So the
+camera that finds the robot's position looks **up**.
 
-## HIVE camera (HuskyLens)
+## Switching a camera on or off
 
-**Mounting:** on the robot, pointing **up** at the underside of the HIVE (the CELL tags face
-down). Plug it into a Control Hub I2C port and add it to the robot configuration as
-"HuskyLens" with the name in `HardwareNames.HUSKYLENS_HIVE` (`hiveCamera`), on the bus in the
-comment.
+Each camera has a switch in `configurations/HardwareNames.java`:
+
+| Switch | Camera | While it is `false` |
+| --- | --- | --- |
+| `USE_HIVE_WEBCAM` | HIVE camera (webcam, `hiveCamera`) | The code never looks for it: every OpMode runs without it, telemetry shows "OFF", Field Check 01 skips it, Field Check 12 WARNs "off" |
+| `USE_OBJECT_HUSKYLENS` | Object camera (HuskyLens, `objectCamera`) | The same |
+
+Set a switch to `true` once that camera is mounted and in the robot configuration, then deploy.
+When a camera is switched on but **not in the configuration** or **not answering** (cable), the
+OpMode still starts: that camera is marked FAULTED ("hiveCamera FAULTED: not found ...") with an
+ALERT, and everything else works.
+
+**Changed on 2026-12-07:** the name `hiveCamera` used to be the HuskyLens. Now it is the webcam.
+In the Robot Controller's configuration: change `hiveCamera`'s type to **Webcam**, and add the
+HuskyLens again as **HuskyLens** named `objectCamera`.
+
+---
+
+## HIVE camera (USB webcam)
+
+Do these in order. Each step says how you know it worked.
+
+**1. Plug it in and add it.** USB cable into the Control Hub's USB port (strain-relieve the
+cable: a loose USB plug is the most common camera failure). In Configure Robot, under the
+Control Hub's USB devices, the webcam appears: name it `hiveCamera` (type Webcam).
+*Worked when:* the configuration saves with it.
+
+**2. Check it sees the tags, before our code.** Run the SDK's sample OpMode **Concept: AprilTag**
+(copy it from `FtcRobotController/.../external/samples/ConceptAprilTag.java` into TeamCode, set
+its webcam name to `hiveCamera`, remove its `@Disabled`). Hold a printed CELL tag (or stand under
+a field CELL). *Worked when:* it lists tag ids 30–45.
+
+**3. Pick the picture size.** `CameraConfig.WEBCAM_WIDTH_PX` × `WEBCAM_HEIGHT_PX` MUST be a size
+the camera offers, or it stops with "camera ERROR" (FAULTED). The OV9281's sensor is 1280 × 800;
+start with 640 × 400 (faster for the Control Hub). If it says ERROR, look for the camera's error
+in the Robot Controller log (it may list the sizes it offers), or try 1280 × 800. Smaller is faster
+but sees tags from less far away.
+
+**4. Mount it, pointing straight up** at the underside of the HIVE, where nothing blocks its view
+when the robot is on the launch spot. Then **measure where it sits** and write it in `CameraConfig`:
+`WEBCAM_RIGHT_IN` (+ right of the robot's centre), `WEBCAM_FORWARD_IN` (+ in front),
+`WEBCAM_UP_IN` (lens height above the floor). Pointing straight up, the angles are all 0 and the
+**bottom** of its picture points to the robot's front; if you mount it turned, set
+`WEBCAM_YAW_DEG` (turned left = +). Press INIT again after changing these.
+
+**5. Calibrate the lens.** The camera's lens bends the picture a little; the SDK needs the lens
+numbers to measure distances. The SDK already has them for the Logitech C270, C310 and C920, but
+**not for the Arducam**. Once per camera and per picture size:
+- First **lock the focus**: turn the lens until tags are sharp at 2–4 ft, then a drop of glue.
+  If the lens turns later, calibrate again.
+- Take calibration pictures **at the picture size from step 3** and work out the numbers with a
+  calibration program (the ones named at the top of `TeamCode/src/main/res/xml/teamwebcamcalibrations.xml`).
+- Add one entry to that file, with the camera's USB IDs (vid, pid) and the numbers, like the
+  commented-out examples there. Calibrate every picture size you use: once a camera has any
+  calibration, the SDK only offers sizes of the same shape.
+- Set `CameraConfig.WEBCAM_CALIBRATED = true`.
+*Worked when:* Test: Camera no longer says "Not calibrated", and the range to a tag matches a tape
+measure within an inch or two.
+
+**6. Exposure and gain** (under the lights you will play in). With automatic exposure
+(`WEBCAM_EXPOSURE_MS = 0`) moving tags blur. The OV9281 has a **global shutter**: it takes the whole
+picture at once, so a short exposure gives sharp tags even while driving. Try `WEBCAM_EXPOSURE_MS`
+2–5 and raise `WEBCAM_GAIN` until the tags are seen again. The SDK sample **Concept: AprilTag
+Optimize Exposure** helps find good values. The OV9281 is black and white: it cannot see colours,
+which is fine (the HuskyLens does colours). A webcam without manual exposure keeps automatic, with
+a WARNING.
+
+**7. Check the position it gives.** Test: Camera, robot under our upward CELL (gamepad 1 D-pad
+picks the alliance, B flips which CELL is up). "On the field" is where the camera thinks the robot
+is. Put the robot on a known spot (tile seams are every 24 in; the launch spot is in `FieldConfig`)
+and compare.
+- Wrong by the same amount everywhere: the mount numbers (step 4), or the CELL's place
+  (`FieldConfig.CELL_A_X_IN` …, measured on a real field).
+- Moving the robot right makes "On the field" go the wrong way, or the heading is off by a fixed
+  angle: the CELL's direction, `FieldConfig.CELL_A_FACING_DEG` / `CELL_B_FACING_DEG`
+  (the way its tag strip runs, first tag to last), or flip `CameraConfig.CELL_FRAME_MIRRORED`.
+- *Worked when:* it is within 2 in of the real spot, from the launch spot and from two other places.
 
 **The CELL tags** (Competition Manual TU06, section 9.9). Each CELL has one sticker with four
-AprilTags (36h11 family, 3.25 in), facing down at the tiles:
+AprilTags (36h11 family, 3.25 in), facing down at the tiles. The SDK knows each four as one group
+(a "cluster"), so seeing 2 of the 4 is enough, and more tags give a steadier answer:
 
-| Our name | Where on the field | AprilTags | Train this one |
+| Our name | Where on the field | AprilTags | SDK name |
 | --- | --- | --- | --- |
-| RED CELL A | red CELL, audience side | 34, 35, 36, 37 | 34 → learned ID 1 |
-| RED CELL B | red CELL, opposite the audience | 30, 31, 32, 33 | 30 → learned ID 2 |
-| BLUE CELL A | blue CELL, opposite the audience | 42, 43, 44, 45 | 42 → learned ID 3 |
-| BLUE CELL B | blue CELL, audience side | 38, 39, 40, 41 | 38 → learned ID 4 |
+| RED CELL A | red CELL, audience side | 34, 35, 36, 37 | RED AUDIENCE |
+| RED CELL B | red CELL, opposite the audience | 30, 31, 32, 33 | RED SCORING |
+| BLUE CELL A | blue CELL, opposite the audience | 42, 43, 44, 45 | BLUE SCORING |
+| BLUE CELL B | blue CELL, audience side | 38, 39, 40, 41 | BLUE AUDIENCE |
 
 BLUE CELL A is the one **opposite** the audience: every BLUE place is the RED place turned half
-a turn around the field centre (`FieldConfig`), and that turns the red audience-side CELL into
-the blue far-side CELL. The same numbers are in `CameraConfig`.
+a turn around the field centre (`FieldConfig`). The camera only uses **our upward CELL** (the one
+`MatchInfo` says is up: the operator's TIP button). Another CELL in view is shown as "Other CELL".
 
-**Training** (on the HuskyLens itself, once per HuskyLens). The HuskyLens does not read the
-AprilTag number; it gives each tag it learns its own ID, 1, 2, 3... in the order you teach them.
-Print the four tags from FIRST's AprilTag images (the Playing Field Resources page), or use a field.
-1. Turn the function dial to **Tag Recognition**. (The code also selects it at INIT.)
+---
+
+## Object camera (HuskyLens)
+
+**Mounting:** where it sees balls in front of the intake. Plug it into a Control Hub I2C port and
+add it to the robot configuration as "HuskyLens" named `objectCamera` (`HardwareNames.HUSKYLENS_OBJECT`),
+on the bus in the comment. Then set `USE_OBJECT_HUSKYLENS = true` and deploy.
+
+**Training** (on the HuskyLens itself, once per HuskyLens, under lights like the field's). The
+HuskyLens gives each colour it learns its own ID, 1, 2, 3, in the order you teach them.
+1. Turn the function dial to **Color Recognition**. (The code also selects it at INIT.)
 2. Long-press the function button → enable "Learn Multiple".
-3. Point it at AprilTag **34** and press the learn button: it becomes ID 1. Then **30** → 2,
-   **42** → 3, **38** → 4 (the "Train this one" column).
-4. Learned them in another order? Change `RED_CELL_A_TAG_ID` ... in `CameraConfig` to match.
+3. Point it at a **red NECTAR** and press the learn button: it becomes ID 1. Then a **blue NECTAR**
+   → 2, then a **POLLEN** (yellow) → 3.
+4. Taught them in another order? Change `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` in `CameraConfig`.
 
-**Check:** Test: Camera, hold a tag above the camera. "First tag" shows its learned id and
-"Which CELL" names its CELL (for example "RED CELL A (AprilTags 34-37, audience side)"); the
-offset is near 0 when the tag is in the middle of the picture (+ = right). Values are read
-every `CameraConfig.HIVE_SAMPLE_MS` (100 ms).
+**Check:** Test: Camera, hold each ball in front of it: only its own line should say `true`; the
+offset is near 0 when the ball is in the middle of the picture (+ = right). Values are read every
+`CameraConfig.OBJECT_SAMPLE_MS` (100 ms). Red seen as blue, or nothing seen: teach it again under
+better light.
 
-**Field Check 12** (at each field, under its lights): robot on our launch spot facing the
-upward CELL. PASS when the HuskyLens sees that CELL's tag on at least 80% of its reads
-(`FieldCheckConfig.CAMERA_SEEN_FRACTION`). If not: the HuskyLens screen, its training, the
-learned ids in `CameraConfig`, and the lighting.
+---
+
+## Field Check 12 (at each field, under its lights)
+
+Set the alliance and the upward CELL as in the match, then PLAY.
+- **Part 1, HIVE camera:** robot on our launch spot, facing the upward CELL. PASS when it sees that
+  CELL on at least 80% of its pictures (`FieldCheckConfig.CAMERA_SEEN_FRACTION`) and, once
+  calibrated, its position is within `CAMERA_POSE_TOLERANCE_IN` (4 in) of the launch spot.
+- **Part 2, object camera:** hold a red NECTAR in front of it and press A, then a blue NECTAR, then
+  a POLLEN. Each must be seen within `OBJECT_COLOUR_WAIT_S` (3 s).
+
+If it fails: HIVE camera not seeing the CELL → exposure, gain and the lights (step 6). Seen but in
+the wrong place → steps 4, 5 and 7. Object camera → its training and the lights.

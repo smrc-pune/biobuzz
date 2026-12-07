@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  *       @Override protected void addLogValues() { ... }          // match-log columns (optional)
  *       @Override protected boolean isTelemetryOn() { return TelemetryConfig.INTAKE; }  // its switch
  *   }
+ * A camera also fills in close() (let go of the camera when the OpMode ends); most mechanisms don't.
  *
  * Its subsystem calls runUpdate(), runStop(), addTelemetry() and addLogData() on every
  * mechanism it owns (see subsystems/Subsystem.java).
@@ -66,6 +67,15 @@ public class Mechanism {
         // empty here: your mechanism fills it in with @Override
     }
 
+    /**
+     * The OpMode is ending: let go of anything that must be handed back (a webcam's stream).
+     * NOT the same as stop(): stop() also runs on the STOP ALL button, mid-match, and must
+     * leave a camera running.
+     */
+    protected void close() {
+        // empty here: only a mechanism that holds a camera fills it in
+    }
+
     /** Your switch in TelemetryConfig, so a student can hide these lines. A FAULTED line always shows. */
     protected boolean isTelemetryOn() {
         return true;
@@ -90,6 +100,11 @@ public class Mechanism {
         } catch (RuntimeException e) {
             markFaulted("stop error: " + e.getMessage());
         }
+    }
+
+    /** Its subsystem calls this once, when the OpMode ends (Robot.endMatch()). Runs even when FAULTED. */
+    public final void runClose() {
+        close();
     }
 
     public final void addTelemetry(Telemetry t) {

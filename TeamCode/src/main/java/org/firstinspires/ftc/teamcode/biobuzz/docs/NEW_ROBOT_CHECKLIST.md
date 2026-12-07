@@ -39,8 +39,9 @@ Open `configurations/HardwareNames.java`. It is the wiring sheet.
 
 - [ ] Driver Station: ⋮ → **Configure Robot** → a new configuration named `BioBuzz`.
 - [ ] Every device on the hub and port from step 1, with **exactly** the same name
-      (capital letters count). The Pinpoint (goBILDA Pinpoint) on an I2C bus **other than 0** (Pedro needs this); the HuskyLens
-      as "HuskyLens" (our only camera). The windmill and both intake side-wheel servos as
+      (capital letters count). The Pinpoint (goBILDA Pinpoint) on an I2C bus **other than 0** (Pedro needs this); each camera
+      you fit: the webcam as a **Webcam** named `hiveCamera` (USB), the HuskyLens as
+      **HuskyLens** named `objectCamera` (both optional, `CAMERA_GUIDE.md`). The windmill and both intake side-wheel servos as
       **Continuous Rotation Servo** (they are set to continuous mode with the goBILDA servo
       programmer before they are mounted).
 - [ ] Optional first check: goBILDA's example TeleOp for the StarterBot uses the same names,
@@ -142,9 +143,16 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
 
 Follow `CAMERA_GUIDE.md`, then check with **Test: Camera** (it works in INIT).
 
-- [ ] HuskyLens mounted pointing up, trained on the four CELL tags, IDs in `CameraConfig`.
+Each camera is optional: do only the ones the team fits.
 
-**Done when:** Test: Camera shows the right learned id for each CELL tag you hold above it.
+- [ ] HIVE camera (webcam): steps 1–7 of `CAMERA_GUIDE.md` (plugged in, the SDK sample sees the
+      tags, picture size, mounted pointing up and measured, lens calibrated, exposure, position
+      checked), then `HardwareNames.USE_HIVE_WEBCAM = true`.
+- [ ] Object camera (HuskyLens): mounted where it sees balls in front of the intake, trained on
+      red NECTAR, blue NECTAR, POLLEN, then `HardwareNames.USE_OBJECT_HUSKYLENS = true`.
+
+**Done when:** Test: Camera shows "On the field" within 2 in of where the robot really is under
+our upward CELL, and each ball colour as itself.
 
 ## Step 10 – The buttons
 
@@ -213,7 +221,8 @@ is done, delete the TODO line it answers.
 | `configurations/HardwareNames.java` | names, ports, directions, the localizer | 1, 4, 6 (kit Stage 1) |
 | `configurations/FeederConfig.java`, `mechanisms/Feeder.java` | windmill powers (`FEED_POWER`, `UNJAM_POWER`) | 4, 8 |
 | `configurations/LauncherConfig.java` | the launch speed (`LAUNCH_RPM`) | 8 |
-| `configurations/CameraConfig.java` | the HuskyLens's learned tag IDs | 9 |
+| `configurations/CameraConfig.java`, `HardwareNames` (`USE_*`), `res/xml/teamwebcamcalibrations.xml` | the webcam's size, mount position, calibration, exposure; the HuskyLens's colour ids; switching each camera on | 9 |
+| `configurations/FieldConfig.java` (`CELL_*`) | the CELL places and directions, measured on a real field (the HIVE camera needs them) | 9, 11 |
 | `configurations/ControlsConfig.java`, `teleop/BioBuzzTeleOp.java` | the gamepad 2 map | 10 |
 | `configurations/FieldConfig.java` | every field place | 11 |
 | `configurations/FieldCheckConfig.java`, `fieldchecks/FieldCheck11_Mechanisms.java` | the baseline; the camera check place; a check per mechanism | 13 |

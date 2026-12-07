@@ -5,40 +5,80 @@ import com.acmerobotics.dashboard.config.Config;
 /**
  * STUDENTS: you will change this file.
  *
- * CameraConfig.java  -  numbers for the HIVE camera (HuskyLens, our only camera).   ROLE: config
- * Used by mechanisms/HiveCamera.java.
- * How to set them: docs/CAMERA_GUIDE.md. Check them with "Test: Camera".
+ * CameraConfig.java  -  numbers for our two cameras.                           ROLE: config
+ * Used by mechanisms/HiveCamera.java (the webcam) and mechanisms/ObjectCamera.java (the HuskyLens).
+ * Each camera is switched on or off in HardwareNames (USE_HIVE_WEBCAM, USE_OBJECT_HUSKYLENS).
+ * How to set them: docs/CAMERA_GUIDE.md. Check them with "Test: Camera" and Field Check 12.
  *
  * Live edits in FTC Dashboard are LOST when the app restarts; type good values back in here.
+ * The webcam's size, mount position and decimation are read once, when it starts: after a
+ * change, press INIT again.
  */
 @Config
 public class CameraConfig {
-    // ==================== HIVE camera (HuskyLens, looks UP at the CELL tags) ====================
-    public static double HIVE_SAMPLE_MS = 100;    // read the HuskyLens at most this often (each read takes a few ms)
-    public static int HIVE_IMAGE_WIDTH_PX = 320;  // HuskyLens picture width; the middle is at half of it
+    // ==================== HIVE camera (USB webcam, looks UP at the CELL tags) ====================
+    // Picture size. It MUST be a size the camera offers, or the camera stops with ERROR.
+    // Smaller = faster (less work for the Control Hub), but tags must be closer to be read.
+    // TODO(BioBuzz): pick from the sizes the Arducam OV9281 lists (docs/CAMERA_GUIDE.md).
+    public static int WEBCAM_WIDTH_PX = 640;
+    public static int WEBCAM_HEIGHT_PX = 400;
+    // Exposure: how long each picture collects light. Short = sharp tags while the robot moves
+    // (the OV9281 has a global shutter, made for this) but darker, so add gain.
+    // 0 = let the camera choose (automatic). Set on the robot under the field lights.
+    public static double WEBCAM_EXPOSURE_MS = 0;
+    public static int WEBCAM_GAIN = 0;            // used only with a manual exposure; kept inside the camera's limits
+    public static double WEBCAM_DECIMATION = 2;   // higher = faster tag finding, shorter range (1, 2 or 3)
+
+    // Where the webcam sits on the robot, from the robot's centre, at floor level. In inches
+    // and degrees. Pointing straight UP = yaw 0, pitch 0, roll 0 (the SDK's way of saying it).
+    // Looking up with yaw 0, the BOTTOM of its picture points to the robot's front (worked
+    // out from the SDK's axes; Test: Camera confirms it). Measure it: docs/CAMERA_GUIDE.md.
+    // TODO(BioBuzz): measure on the robot once the webcam is mounted.
+    public static double WEBCAM_RIGHT_IN = 0;     // + = right of the centre, - = left
+    public static double WEBCAM_FORWARD_IN = 0;   // + = in front of the centre, - = behind
+    public static double WEBCAM_UP_IN = 10;       // height of the lens above the floor
+    public static double WEBCAM_YAW_DEG = 0;
+    public static double WEBCAM_PITCH_DEG = 0;
+    public static double WEBCAM_ROLL_DEG = 0;
+
+    // Has this webcam's lens been calibrated, with its entry added to
+    // TeamCode/src/main/res/xml/teamwebcamcalibrations.xml? Without one, distances are only
+    // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
+    // A Logitech C270, C310 or C920 is already calibrated by the SDK: true is fine for those.
+    public static boolean WEBCAM_CALIBRATED = false;
+
+    // The CELL frame may come out mirrored (left and right swapped) from the way the tags face
+    // down. Test: Camera shows it: walk the robot to the right, and its x across the field
+    // must go the same way as on the field. TODO(BioBuzz): check on a real field.
+    public static boolean CELL_FRAME_MIRRORED = false;
 
     // ---- The AprilTags under the CELLS (Competition Manual TU06, section 9.9) ----
-    // Each CELL has one sticker with FOUR AprilTags (36h11 family, 3.25 in), facing down:
-    //   RED  CELL on the audience side:        34, 35, 36, 37   = our RED CELL A
-    //   RED  CELL opposite the audience:       30, 31, 32, 33   = our RED CELL B
-    //   BLUE CELL opposite the audience:       42, 43, 44, 45   = our BLUE CELL A
-    //   BLUE CELL on the audience side:        38, 39, 40, 41   = our BLUE CELL B
+    // Each CELL has one sticker with FOUR AprilTags (36h11 family, 3.25 in), facing down. The
+    // SDK knows each four as one group (a "cluster") and gives it one name:
+    //   RED  CELL on the audience side:        34, 35, 36, 37   = our RED CELL A   "RED AUDIENCE"
+    //   RED  CELL opposite the audience:       30, 31, 32, 33   = our RED CELL B   "RED SCORING"
+    //   BLUE CELL opposite the audience:       42, 43, 44, 45   = our BLUE CELL A  "BLUE SCORING"
+    //   BLUE CELL on the audience side:        38, 39, 40, 41   = our BLUE CELL B  "BLUE AUDIENCE"
     // BLUE CELL A is the one OPPOSITE the audience because BLUE places are RED places turned
-    // half a turn around the field centre (FieldConfig). These numbers come from the manual:
-    // do not change them, unless a Team Update changes the manual.
+    // half a turn around the field centre (FieldConfig). These numbers and names come from
+    // the manual and the SDK: do not change them, unless a Team Update or a new SDK does.
     public static final int RED_CELL_A_FIRST_APRILTAG = 34;
     public static final int RED_CELL_B_FIRST_APRILTAG = 30;
     public static final int BLUE_CELL_A_FIRST_APRILTAG = 42;
     public static final int BLUE_CELL_B_FIRST_APRILTAG = 38;
+    public static final String RED_CELL_A_SDK_NAME = "RED AUDIENCE";
+    public static final String RED_CELL_B_SDK_NAME = "RED SCORING";
+    public static final String BLUE_CELL_A_SDK_NAME = "BLUE SCORING";
+    public static final String BLUE_CELL_B_SDK_NAME = "BLUE AUDIENCE";
 
-    // ---- What the HuskyLens calls them ----
-    // The HuskyLens does NOT report the AprilTag number: it gives each tag it LEARNED its own ID
-    // (1, 2, 3...). Teach it the FIRST AprilTag of each CELL, in this order (docs/CAMERA_GUIDE.md):
-    //   learned 1 = AprilTag 34,  2 = AprilTag 30,  3 = AprilTag 42,  4 = AprilTag 38.
-    // Learned them in another order? Change these four numbers to match.
-    // TODO(BioBuzz): train the HuskyLens, then check each CELL with "Test: Camera".
-    public static int RED_CELL_A_TAG_ID = 1;    // AprilTag 34 (RED, audience side)
-    public static int RED_CELL_B_TAG_ID = 2;    // AprilTag 30 (RED, opposite the audience)
-    public static int BLUE_CELL_A_TAG_ID = 3;   // AprilTag 42 (BLUE, opposite the audience)
-    public static int BLUE_CELL_B_TAG_ID = 4;   // AprilTag 38 (BLUE, audience side)
+    // ==================== Object camera (HuskyLens, colour recognition) ====================
+    public static double OBJECT_SAMPLE_MS = 100;    // read the HuskyLens at most this often (each read takes a few ms)
+    public static int OBJECT_IMAGE_WIDTH_PX = 320;  // HuskyLens picture width; the middle is at half of it
+
+    // The HuskyLens gives each colour it LEARNED its own ID (1, 2, 3), in the order you teach
+    // them (docs/CAMERA_GUIDE.md). Taught them in another order? Change these to match.
+    // TODO(BioBuzz): train the HuskyLens, then check each colour with "Test: Camera".
+    public static int RED_NECTAR_ID = 1;
+    public static int BLUE_NECTAR_ID = 2;
+    public static int POLLEN_ID = 3;                // yellow
 }

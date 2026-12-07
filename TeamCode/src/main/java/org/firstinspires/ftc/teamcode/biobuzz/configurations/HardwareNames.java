@@ -99,8 +99,19 @@ public class HardwareNames {
     public static final String SERVO_FEEDER = "windmillservo";         // Expansion Hub, servo port 2
     public static final boolean SERVO_FEEDER_REVERSED = false;
 
-    // Cameras
-    public static final String HUSKYLENS_HIVE = "hiveCamera";          // Control Hub, I2C bus 2 (looks UP at the HIVE)
+    // Cameras: up to two, each OPTIONAL (docs/CAMERA_GUIDE.md). Each has a USE_ switch:
+    //   false = the code never looks for it: every OpMode runs without it, and the checks show "off".
+    //   true  = it is used. Missing or not answering at INIT? It is marked FAULTED; the rest still runs.
+    // HIVE camera: a USB webcam looking UP at the CELL tags (ours: Arducam OV9281; any webcam works).
+    // In the robot configuration it is a "Webcam" (it was a HuskyLens before 2026-12-07: change its type).
+    public static final String WEBCAM_HIVE = "hiveCamera";             // Control Hub, USB port
+    // TODO(BioBuzz): true once the webcam is mounted and in the robot configuration.
+    public static final boolean USE_HIVE_WEBCAM = false;
+    // Object camera: the HuskyLens, recognising NECTAR and POLLEN by colour.
+    // In the robot configuration it is a "HuskyLens" named "objectCamera" (it was "hiveCamera").
+    public static final String HUSKYLENS_OBJECT = "objectCamera";      // Control Hub, I2C bus 2
+    // TODO(BioBuzz): true once the HuskyLens is mounted, renamed and trained (docs/CAMERA_GUIDE.md).
+    public static final boolean USE_OBJECT_HUSKYLENS = false;
 
     // ==================== TEMPLATE (template/ only, never on the robot) ====================
     public static final String MOTOR_TEMPLATE = "templateMotor";     // rename when you copy the template
@@ -119,7 +130,8 @@ public class HardwareNames {
             SERVO_INTAKE_RIGHT,
             MOTOR_LAUNCHER,
             SERVO_FEEDER,
-            HUSKYLENS_HIVE,
+            WEBCAM_HIVE,
+            HUSKYLENS_OBJECT,
     };
 
     // The four drive motors, for Robot Check (it spins each one, one at a time).
@@ -129,4 +141,15 @@ public class HardwareNames {
             MOTOR_DRIVE_LEFT_BACK,
             MOTOR_DRIVE_RIGHT_BACK,
     };
+
+    /** True for a camera whose USE_ switch is false: the checks skip it and show "off". */
+    public static boolean isSwitchedOff(String name) {
+        if (name.equals(WEBCAM_HIVE)) {
+            return !USE_HIVE_WEBCAM;
+        }
+        if (name.equals(HUSKYLENS_OBJECT)) {
+            return !USE_OBJECT_HUSKYLENS;
+        }
+        return false;
+    }
 }
