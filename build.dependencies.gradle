@@ -23,9 +23,12 @@ dependencies {
 // Team additions to this Quickstart file live ONLY in this block, so a Quickstart merge
 // conflicts here at most. Every change is recorded in UPSTREAM.md.
 repositories {
-    maven { url = 'https://maven.brott.dev/' } // FTC Dashboard
+    maven { url = 'https://repo.dairy.foundation/releases/' } // Slothboard (also used by Pedro tuning)
 }
 
 dependencies {
-    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'   // FTC Dashboard
+    // FTC Dashboard, Sloth build ("Slothboard": Dashboard 0.6.0 for Sloth 0.3.2). Pedro tuning
+    // brings in Sloth, which loads TeamCode a second time; the plain Dashboard then edits Config
+    // values that no OpMode reads. Keep the "+0.6.0" and the Sloth version in step with Pedro's.
+    implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
 }

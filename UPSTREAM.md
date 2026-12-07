@@ -12,7 +12,7 @@ Git remote for the Quickstart: **`pedro`** → `https://github.com/Pedro-Pathing
 
 | File | What changed | Why |
 | --- | --- | --- |
-| `build.dependencies.gradle` | One block at the end, `// ---- BioBuzz additions ----`: the `https://maven.brott.dev/` repository and `com.acmerobotics.dashboard:dashboard:0.6.0` | FTC Dashboard (telemetry, live config, field view) |
+| `build.dependencies.gradle` | One block at the end, `// ---- BioBuzz additions ----`: the `https://repo.dairy.foundation/releases/` repository and `com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0` | FTC Dashboard (telemetry, live config, field view). The Sloth build of it: Pedro `tuning` brings in Sloth 0.3.2, which loads TeamCode a second time, so the plain `com.acmerobotics.dashboard` edited Config values no OpMode read (found 2026-12-07). On a Quickstart merge that changes Pedro's Sloth version, pick the Slothboard built for it |
 | `.gitignore` | One block at the end, `# ---- BioBuzz additions ----`: `BIOBUZZ_Competition_Manual_*.pdf` | The game manual is downloaded from FIRST, not committed |
 | `.github/README.md` | New file (the Quickstart has none). GitHub shows it at the top of the repository page in place of the SDK's `README.md` | Our own front page, without editing the SDK's `README.md` (FIRST rewrites it every SDK release, so edits would conflict). Update its **Status** line at each release |
 | `TeamCode/src/main/assets/images/field-biobuzz.png` | New file (the Quickstart has no `assets/images/`) | BioBuzz field picture for the Dashboard field view |
