@@ -467,10 +467,11 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.1.6` | 2026-10-26 | The CELL AprilTag numbers from the manual (TU06, 9.9) in `CameraConfig`, which tag to train as each HuskyLens ID, and Test: Camera names the CELL it sees (Requirements v2.14). Not run on the robot yet |
 | `v0.1.7` | 2026-11-16 | Quickstart update: Pedro's tuning library 1.0.1 → 1.0.3 (the Tuning OpModes); Pedro stays 3.0.2. No team code changed. Not run on the robot yet |
 | `v0.2` | 2026-11-16 | The real robot: the goBILDA StarterBot with mecanum wheels (Requirements v2.15, design review section 14). goBILDA's device names; the intake's two side wheels; the windmill feeder on a continuous servo, so `robot.shooter.launch(4)` is now `robot.shooter.launch()`, which feeds while the flywheel is fast enough; launcher numbers from goBILDA; Test: Parts spins continuous servos; Field Check 11 runs a launch. **Configure the 3 servos as Continuous Rotation Servo.** Not run on the robot yet |
+| `v0.2.1` | 2026-12-07 | First robot tests. **Live tuning works:** numbers changed in FTC Dashboard's Configuration panel are used at once (the Dashboard is now Slothboard, because Pedro's tuning library brings in Sloth; mechanisms read their Config every loop, so you don't press the button again). Pedro's drive numbers from the first calibration in `pedro/Constants.java`; device names from our Driver Station configuration in `HardwareNames`; the trialbot folder removed (it did not compile). **Pull, build once with internet, then deploy** |
 
-> **Important:** Pedro's `pedro/Constants.java` is still the empty Quickstart file.
-> Until it is filled in at drive tuning, every BioBuzz OpMode that drives stops at INIT
-> with the message "DRIVE NOT SET UP". That is expected.
+> **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
+> (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
+> `Constants.create()` is returning null again: see `docs/DEBUGGING.md`.
 >
 > **The robot is built? Start with `docs/NEW_ROBOT_CHECKLIST.md`.** It goes step by step
 > from the wiring list to a match-ready robot, and says which step clears each `TODO(BioBuzz)`.
