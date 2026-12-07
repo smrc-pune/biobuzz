@@ -3,9 +3,9 @@
 > **For mentors.** Students: you do not need this file to get started. Begin with the
 > student guide, `biobuzz/README.md` ("Start here").
 
-Nov 16, 2026 · @Girish
+Dec 7, 2026 · @Girish
 
-**Version 2.15**
+**Version 2.16**
 
 ## Contents
 
@@ -277,7 +277,7 @@ The design is explained in `docs/HLD.md` (why) and `docs/LLD.md` (each class). T
          v                                        |
   ..................................................................
   : FTC SDK (off the shelf): hardwareMap, motors, servos, sensors,  :
-  : HuskyLens driver  ->  Control Hub + Expansion Hub              :
+  : HuskyLens driver, VisionPortal  ->  Control Hub + Expansion Hub :
   :.................................................................:
 
   ...... dotted boxes = libraries we use as they come; we never edit them
@@ -345,7 +345,8 @@ These come from the BIOBUZZ Competition Manual TU05. Rule numbers (G…, R…) a
 | GR10 | Poses are written for RED, the default alliance. BLUE poses MUST be the RED pose turned 180° about the field centre (72, 72), because the field is rotationally symmetric (agreed, Q7). `FieldPaths.place(...)` (named `forAlliance` in earlier versions) does it by chaining both reflections: `PoseFactory` `mirrorX(72.0).mirrorY(72.0)` | 9.3 |
 | GR11 | TeleOp MUST rumble both gamepads at 1:00 left (NECTAR may be entered, FLOWERS open) and gamepad 1 at 0:20 left (time to PARK). The header shows how many NECTAR the human player may enter (one per TIP before 1:00 left) | G410, G426 |
 | GR12 | The robot MUST stay within 8 motors and 8 servos, one Control Hub and at most one Expansion Hub. `HardwareNames` keeps the count in its header. The StarterBot uses 6 motors (so the Expansion Hub is needed) and 3 servos | R503, R701 |
-| GR13 | ONE camera. BIOBUZZ has AprilTags only under the CELLS, facing down (none on the walls), so the robot needs only a camera that looks up at them: the **HIVE camera**, a HuskyLens (I2C): which CELL is up, and the aim offset. It is read no more often than `CameraConfig.HIVE_SAMPLE_MS`, and its learned IDs map to CELLS in `CameraConfig`, which also lists the manual's AprilTag numbers for each CELL (TU06, 9.9: red opposite the audience 30–33, red audience side 34–37, blue audience side 38–41, blue opposite the audience 42–45). The HuskyLens gives 2D boxes (id, position, size), not distances, so it does not set the Pedro pose; a camera pose fix is a future improvement | 9.9, R707, R708 |
+| GR13 | **Up to two cameras, each optional, one job each.** Each camera has its own on/off switch in `HardwareNames`, so a team connects and configures none, one or both. A camera that is switched off is never looked for. A camera that is switched on but missing or not answering at INIT is marked FAULTED, and the OpMode still runs. (1) The **HIVE camera** is a USB webcam (UVC), configured as "Webcam": the team's is an Arducam OV9281 global-shutter camera, but nothing in the code is specific to it, so another webcam (a Logitech C920, say) can replace it. It looks up at the CELL tags and reads them with the SDK's `VisionPortal` and `AprilTagProcessor`, using the SDK's BIOBUZZ tag library: each CELL's four tags are one **cluster** (TU06, 9.9: red opposite the audience 30–33, red audience side 34–37, blue audience side 38–41, blue opposite the audience 42–45), which gives one pose for the whole CELL. Its lens calibration lives in `TeamCode/src/main/res/xml/teamwebcamcalibrations.xml` (the SDK picks it by the camera's USB IDs and resolution), not in code. It answers which CELL it sees, its bearing and distance, and where that puts the robot on the field; it is the only source of the camera pose fix (GR14). (2) The **object camera** is a HuskyLens (I2C) in colour recognition, trained on three colours: red NECTAR, blue NECTAR and yellow POLLEN. It answers what it sees and where in its picture. Nothing uses its answers at first (telemetry and the match log only). The HuskyLens does not read CELL tags: it runs one algorithm at a time | 9.9, G408, R707, R708 |
+| GR14 | **Camera pose fix.** `Robot.update()` MAY correct the Pedro pose from the HIVE camera, and only when ALL of these hold: the HIVE camera is on, not FAULTED and calibrated (`CameraConfig.WEBCAM_CALIBRATED`, set by the team once its calibration entry exists); the cluster seen is our **upward** CELL (`MatchInfo`); at least `CameraConfig.FIX_MIN_TAGS` (2) of its 4 tags are seen; the detection is younger than `FIX_MAX_AGE_MS`; the CELL is nearer than `FIX_MAX_RANGE_IN`; the robot is nearly still (`Drive.getSpeedInPerS()` under `FIX_MAX_SPEED_IN_PER_S`); the camera's heading agrees with the Pinpoint heading within `FIX_MAX_HEADING_DIFF_DEG`. The fix changes **x and y only**; the heading stays the Pinpoint's. A fix that would move the pose more than `FIX_MAX_JUMP_IN` is not applied: it raises a WARNING and an EVENT. When the pose is not known (S1), a fix that passes makes it known, so the S2 assists work again. Every fix applied is an EVENT `POSE_FIX` with its size. Seeing the other CELL of ours while `MatchInfo` says this one is up is logged (`CELL_MISMATCH`) and not used: a missed TIP press shows up in the log. `CameraConfig.POSE_FIX_ON` turns the whole fix off | 9.9 |
 
 ## Driving (R1, R2)
 
@@ -441,7 +442,7 @@ Autonomous (stage S3) is a step list that drives the same `Robot` as teleop. It 
 - Auto has ONE plan: leave the wall, launch the 4 preloads from our launch spot, park (`LAUNCH_PARK`). A second plan that also collects our GARDEN and launches again (`LAUNCH_COLLECT_PARK`) is a future improvement, added with an `enum Routine` once the first plan works every time.
 - The INIT screen shows the alliance and, in Auto, the start and delay from `AutoConfig`, so the drive team can check them before PLAY. They are written to the match log header.
 
-**Vision** (one camera, GR13). `mechanisms/HiveCamera.java` (HuskyLens) answers questions only: which learned tags are in view, and where they are in the picture. Robot decides whether to use an answer. The camera does not correct the Pedro pose (see `docs/LLD.md`, Future improvements). `docs/CAMERA_GUIDE.md` explains mounting the HuskyLens and training it on the CELL tags.
+**Vision** (up to two cameras, GR13, GR14). `vision` owns both: `mechanisms/HiveCamera.java` (the webcam, looking up at the CELL tags) and `mechanisms/ObjectCamera.java` (the HuskyLens, colours of NECTAR and POLLEN). Each answers questions only. Robot decides whether to use an answer: today it uses one, the HIVE camera's pose fix (GR14). The aim button and the S2 assists then work from the corrected pose, unchanged. `docs/CAMERA_GUIDE.md` explains mounting and switching on each camera, calibrating the webcam and measuring where it sits on the robot, and training the HuskyLens.
 
 ## Telemetry and dashboard (R6)
 
@@ -490,7 +491,7 @@ A new field is a new robot: tile grip, tile wear and walls differ from our pract
 
 | # | OpMode | Robot does | PASS when (starting values) | Field-dependent? |
 | --- | --- | --- | --- | --- |
-| 01 | `FieldCheck01_Hardware` | Nothing | Every device in `HardwareNames.ALL_DEVICES` is found (`hardwareMap.tryGet`, so every missing one is listed), both hubs answer, Pinpoint is `READY`, the HuskyLens answers | No |
+| 01 | `FieldCheck01_Hardware` | Nothing | Every device in `HardwareNames.ALL_DEVICES` is found (`hardwareMap.tryGet`, so every missing one is listed), both hubs answer, Pinpoint is `READY`, each camera that is switched on answers (one that is off shows "off") | No |
 | 02 | `FieldCheck02_Battery` | Nothing, 2 s | Resting voltage at least 12.5 V. Also compared with the baseline battery voltage: more than 0.5 V apart marks tests 07 to 09 "battery differs from baseline" (at most WARN) | No, but it changes 07 to 09 |
 | 03 | `FieldCheck03_Still` | Nothing, 10 s, hands off | Heading creeps no more than 0.5°; Pinpoint stays `READY` | No |
 | 04 | `FieldCheck04_Push` | Crew pushes it 2 tiles (48 in) along a seam, then 2 tiles sideways | Distance within ±0.75 in, sideways drift within ±0.5 in | Mostly no |
@@ -501,7 +502,7 @@ A new field is a new robot: tile grip, tile wear and walls differ from our pract
 | 09 | `FieldCheck09_Square` | Pedro 48 in square, back to start | End error under 1.5 in and 3° | **Yes** |
 | 10 | `FieldCheck10_Wall` | Robot squared against a wall | Heading within 3° of the nearest 90° (snap-to-90° is a future improvement) | Partly |
 | 11 | `FieldCheck11_Mechanisms` | One bench check per mechanism, through the subsystem menus, no balls: the intake (roller and side wheels) runs 1 s; the flywheel reaches `LAUNCH_RPM` within `SPIN_UP_TIMEOUT_MS`; `robot.shooter.launch()` turns the windmill for `FEED_TOTAL_MS` and ends. The crew watches that the servos turn the right way (they have no sensors) | None FAULTED; up to speed in time; the launch feeds for `FEED_TOTAL_MS` and ends | No |
-| 12 | `FieldCheck12_Camera` | Robot on our launch spot, facing the upward CELL | The HuskyLens sees that CELL's tag on at least 80% of its reads. Event lighting is a common cause of failure | **Yes** |
+| 12 | `FieldCheck12_Camera` | Part 1, HIVE camera: robot on our launch spot, facing the upward CELL. Part 2, object camera: the crew holds a red NECTAR, a blue NECTAR and a POLLEN in front of it, one after another (A = next) | Part 1: the webcam sees that CELL's cluster on at least 80% of its reads, and its field position is within `FieldCheckConfig.CAMERA_POSE_TOLERANCE_IN` of the launch spot. Part 2: each colour is recognised as the right one. A camera that is switched off is a WARN ("off"). Event lighting is a common cause of failure | **Yes** |
 | 13 | `FieldCheck13_Summary` | Nothing | Shows every result, plus battery sag (resting from 02, lowest during 07 to 09) | – |
 
 **Rules**
@@ -521,7 +522,7 @@ A new field is a new robot: tile grip, tile wear and walls differ from our pract
 | 07 WARN or FAIL | Use the measured deceleration for this event, then re-run 08 |
 | 08 or 09 FAIL | Adjust auto end poses for this field, or re-run Pedro's tuners for the failing direction |
 | 07 to 09 "battery differs" | Re-run with a battery closer to the baseline voltage before changing any tuning |
-| 12 FAIL | Check the HuskyLens's screen, its training and the learned ids in `CameraConfig`, and the lighting |
+| 12 FAIL | HIVE camera not seeing the CELL: the exposure and gain in `CameraConfig` and the lighting. Seen but in the wrong place: the camera's mount position in `CameraConfig`, its calibration, and `FieldConfig`'s CELL positions; until fixed, set `CameraConfig.POSE_FIX_ON = false`. Object camera: the HuskyLens's screen, its colour training, the learned ids in `CameraConfig`, and the lighting |
 
 ### B. Before every match: Robot Check
 
@@ -751,7 +752,7 @@ The documents MUST be Markdown files in `docs/` in the repository, so they chang
     - **Pinpoint access.** Pedro's `PinpointLocalizer` keeps its `GoBildaPinpointDriver` private, but the safeguard needs `getDeviceStatus()`. `Drive` gets the device with `hardwareMap.get(GoBildaPinpointDriver.class, HardwareNames.PINPOINT)`, which returns the same object Pedro uses, and only reads its status (refreshed by Pedro's `update()`, no extra I2C read). Nothing else is written to it.
     - **Dashboard field background.** How the BioBuzz field image is loaded by the Dashboard canvas (from the app's assets or a URL), and its scale and origin in inches.
     - **Constants depends on team code.** `pedro/Constants.java` imports `HardwareNames`, and what that means for Quickstart merges.
-    - **HuskyLens**, **which CELL is up**, **detecting a disconnected device**, **arrays in `@Config`**, **Pedro 3 path headings** and **static state between OpModes**.
+    - **The HIVE camera's frames and the pose fix** (cluster frame to field frame, camera mount pose, latency, calibration), **the HuskyLens in colour mode**, **which CELL is up**, **detecting a disconnected device**, **arrays in `@Config`**, **Pedro 3 path headings** and **static state between OpModes**.
 14. **Future improvements**: optimizations left out on purpose to keep the code simple, each with what it gains, what it costs and when to do it. It MUST cover at least:
     - **Bulk reads.** Off for now: every sensor and encoder read is its own hub command (about 1–2 ms each, slower on the Expansion Hub). Turning on `LynxModule` bulk caching makes each hub answer all its motor, digital and analog values in one read per loop; I2C devices (Pinpoint, color sensors, HuskyLens) are never bulk-read. Options: `AUTO` (one loop in the `Robot` constructor, values can never go stale, an extra read when one value is read twice in a loop) or `MANUAL` (fastest, but the cache MUST be cleared once per loop at the top of `Robot.update()`, and a missed clear freezes sensor values with no error; it also needs a stored hub `List`, so it belongs in a small helper under R3). Do this when `HealthMonitor` (the `loop_ms` column or a SLOW LOOP ALERT) shows loop times near the Slow loop threshold. Record the measured loop time before and after.
     - **Step 4 items left out to keep it simple:** snap heading to 90° (right stick button), in-match gyro recalibrate (hold left stick button) and the INIT drift checks, gamepad-disconnect and pose-jump detection, motor-stall detection, gamepad LED colours, a background log writer thread, and a `*Config` snapshot in the log header.
@@ -776,7 +777,7 @@ The conflicts, misalignments and game gaps found when the design changed, how ea
 | `docs/TUNING.md` | What order do I tune in, and what does good look like? |
 | `docs/MATCH_DAY.md` | What do I check before and between matches, and what is the field check? |
 | `docs/MATCH_LOGS.md` | How do I get logs off the robot, read them, and find the cause of a bad match? |
-| `docs/CAMERA_GUIDE.md` | How do I mount the HuskyLens, train it on the CELL tags, and check it with `Test: Camera` and Field Check 12? |
+| `docs/CAMERA_GUIDE.md` | How do I switch each camera on, mount it, calibrate the webcam and measure where it sits, train the HuskyLens on NECTAR and POLLEN, and check both with `Test: Camera` and Field Check 12? |
 | `docs/GLOSSARY.md` | What do the words mean? Mechanism, state machine, state, hook, FAULTED, pose, pose known, field-centric, assist, S1/S2/S3, loop, deadband, PIDF, and each design pattern's name. The game words (POLLEN, NECTAR, CELL, TIP, …). |
 | `docs/UPDATING_PEDRO.md` | How do I merge a new Quickstart release, resolve a Constants.java conflict, test the result and record it in UPSTREAM.md? |
 
@@ -791,14 +792,15 @@ The team MUST give the AI the facts below before it writes BioBuzz-specific code
 - [x] BIOBUZZ game manual (TU05)
 - [x] BioBuzz field image (`TeamCode/src/main/assets/images/field-biobuzz.png`)
 - [x] Mechanism hardware: the goBILDA StarterBot with mecanum wheels (`3200-2627-0004`): intake roller + 2 continuous side-wheel servos, a windmill feeder on a continuous servo, a 1:1 flywheel launcher (`docs/DESIGN-REVIEW.md`, section 14). Storage sensing (counting balls, colour) is a future improvement (Q5)
-- [x] Robot configuration names: goBILDA's (section 14, H4); `pinpoint` and `hiveCamera` are ours
+- [x] Robot configuration names: goBILDA's (section 14, H4); `pinpoint`, `hiveCamera` (now a Webcam) and `objectCamera` (the HuskyLens) are ours (section 15)
 - [ ] From the built robot: the hub and port of each device; servo and motor directions; launch direction (`LauncherConfig.AIM_OFFSET_DEG`, 0 front or 180 back); robot length and width (start poses)
 - [ ] Does a NECTAR (3.6 in) pass the intake, hopper and windmill? goBILDA names only POLLEN. If not, GR5, GR7, GR11 and the B-button assist change
 - [ ] Does launching work without the intake running (section 14, H2)?
 - [x] Field frame, rotational symmetry and driver headings agreed (Q7, Q8)
 - [ ] Field poses (RED side): start positions, our launch spot, LOADING ZONE approach and park, GARDEN line, our reset corner (a field corner on our side)
 - [ ] Odometry: Pinpoint + 2 goBILDA 4-bar pods are being added (section 14, H3); mount, pod offsets and directions at drive tuning
-- [ ] Camera (Q9): HuskyLens mounting (looking up past the StarterBot's top plate) and learned CELL tag IDs
+- [ ] Cameras (section 15): which ones the team fits; the webcam working on the Control Hub (the SDK's ConceptAprilTag sample), its lens calibration, its mount position, exposure and gain; the HuskyLens's mounting and its three learned colours
+- [ ] `FieldConfig` CELL A / CELL B positions measured on a real field, and which way each CELL's tag strip faces (the pose fix depends on them, GR14)
 - [x] Which CELL is up: operator button first, camera may confirm later (Q2)
 - [ ] Gamepad 2 map confirmed, once the mechanisms are built
 - [x] Autonomous for the first competition: `LAUNCH_PARK` only (Q10, then v2.12; no launch zones)
@@ -820,6 +822,7 @@ The team MUST give the AI the facts below before it writes BioBuzz-specific code
 - [ ] The intake turns on and off from gamepad 2 A and reverses while B is held.
 - [ ] Telemetry shows on both the Driver Station and the Dashboard, with the match header line and the per-mechanism and per-state-machine switches. The Dashboard field view shows the robot pose on the BioBuzz field.
 - [ ] Every Field Check OpMode runs and writes its log, and `Field Check 13: Summary` shows all results against the home baseline. `Robot Check` ends with READY FOR MATCH.
+- [ ] Every OpMode runs with no camera, either camera or both; a camera switched on but unplugged is FAULTED, not a crash. A pose fix is applied only inside the GR14 limits and is logged as `POSE_FIX`.
 - [ ] Pulling a motor cable during teleop raises an ALERT, marks that mechanism FAULTED, and does not crash the OpMode.
 - [ ] A full teleop run writes a match log with DATA and EVENT rows and an END line. `Log Viewer` summarizes it.
 - [ ] Unplugging the Pinpoint while driving switches to robot-centric with a rumble and an ALERT, and Y returns to field-centric.
@@ -831,6 +834,7 @@ The team MUST give the AI the facts below before it writes BioBuzz-specific code
 ## Revision history
 
 | Version | Date | Changes |
+| 2.16 | 2026-12-07 | **Two cameras, each optional** (`docs/DESIGN-REVIEW.md`, section 15; replaces section 12, V1 and V2). **GR13:** a USB webcam is the HIVE camera (the team's Arducam OV9281, named generically so another webcam fits) and reads the CELL tag clusters with `VisionPortal`; the HuskyLens becomes the object camera (`ObjectCamera`), in colour recognition for red NECTAR, blue NECTAR and POLLEN, answers only at first. Each has its own switch in `HardwareNames`, and a missing one is FAULTED, not a crash. **GR14 (new): camera pose fix**, x/y only, only inside its limits, logged. Field Check 12 has a part for each camera. Open items: camera hardware facts and measured CELL positions. Robot configuration: `hiveCamera` becomes a Webcam, the HuskyLens is renamed `objectCamera`. The code follows (section 15, implementation order). |
 | --- | --- | --- |
 | 2.15 | 2026-11-16 | The real robot: the goBILDA StarterBot with mecanum wheels, mapped to the design (`docs/DESIGN-REVIEW.md`, section 14). **Feeder:** a windmill on a continuous servo that runs while the flywheel is at speed (`LauncherConfig.MIN_FEED_RPM`) for `FEED_TOTAL_MS` in total; `robot.shooter.launch(4)` becomes `robot.shooter.launch()` (GR7, gamepad 2 right trigger, Auto). **The shooter never runs the intake.** **Intake:** the roller plus 2 continuous side-wheel servos. **Odometry:** Pinpoint + 2 pods being added; the design is unchanged. **Device names:** goBILDA's. Launcher starting numbers from goBILDA (2680 RPM, PIDF 40 / 0 / 0 / 12.5). GR12: 6 motors and 3 servos. Open items updated (ports, launch direction, NECTAR fit, intake during launch). The code follows in the next commits (section 14, implementation order). |
 | 2.14 | 2026-10-26 | The CELL AprilTag numbers from Competition Manual TU06, section 9.9 (GR13): red CELL opposite the audience 30–33, red audience side 34–37, blue audience side 38–41, blue opposite the audience 42–45. Our CELL A / B names map onto them through the half-turn BLUE rule (BLUE CELL A is opposite the audience). `CameraConfig` holds them (`final`) and says which tag to train as each learned ID; Test: Camera names the CELL of the tag in view; `CAMERA_GUIDE.md` training uses the numbers. |

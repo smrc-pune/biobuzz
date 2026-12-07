@@ -3,7 +3,7 @@
 > **For mentors.** Students: you do not need this file to get started. Begin with the
 > student guide, `biobuzz/README.md` ("Start here").
 
-Oct 26, 2026 · **Matches the code (steps 1–13 built, not yet run on the robot)** · goes with Requirements v2.14 and `LLD.md`
+Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code (steps 1–13 built), except section 8: the two cameras are agreed (Requirements v2.16, `DESIGN-REVIEW.md` section 15) but not built yet** · goes with Requirements v2.16 and `LLD.md`
 
 This document explains how the BioBuzz robot software fits together. It is written for our team: 7th graders who are new to Java. Read it once from top to bottom. Use `LLD.md` when you need the details of one file.
 
@@ -53,7 +53,7 @@ Words in CAPITALS (POLLEN, CELL, …) are game words from the BIOBUZZ Competitio
 
 ## 2. The robot
 
-The robot is the goBILDA StarterBot with mecanum wheels (`3200-2627-0004`), plus a Pinpoint with 2 odometry pods and a HuskyLens added by the team (`DESIGN-REVIEW.md`, section 14). Device names are goBILDA's (`HardwareNames`).
+The robot is the goBILDA StarterBot with mecanum wheels (`3200-2627-0004`), plus a Pinpoint with 2 odometry pods added by the team (`DESIGN-REVIEW.md`, section 14), and up to two cameras, each optional (section 15). Device names are goBILDA's (`HardwareNames`).
 
 | Part of the robot | Job in the game | Hardware |
 | --- | --- | --- |
@@ -61,7 +61,8 @@ The robot is the goBILDA StarterBot with mecanum wheels (`3200-2627-0004`), plus
 | **Intake** | Picks up POLLEN from the tiles and the FLOWER Retrieval Opening, and NECTAR from the LOADING ZONE (TODO(BioBuzz): check that a NECTAR fits the StarterBot's intake and windmill) | One roller motor, 50.9:1 (Expansion Hub), and 2 continuous servos turning the side wheels at the front corners (Expansion Hub) |
 | **Feeder** | Pushes the balls from the hopper into the launcher, one after another, while the flywheel is fast enough | A 4-paddle windmill on one continuous servo (Expansion Hub) |
 | **Launcher** | Flywheel that launches POLLEN or NECTAR into the upward CELL | One flywheel motor with encoder, 1:1 (bare motor, 28 ticks per turn), 96 mm wheel and a curved hood (Expansion Hub) |
-| **HIVE camera** | Looks up at the AprilTags under the CELLS: which CELL is up, and where to aim | DFRobot HuskyLens, I2C |
+| **HIVE camera** (optional) | Looks up at the AprilTags under the CELLS: which CELL it sees and where the robot is, to correct the position before launching | A USB webcam (the team's: Arducam OV9281, global shutter) |
+| **Object camera** (optional) | Recognises NECTAR (red, blue) and POLLEN (yellow) by colour | DFRobot HuskyLens, I2C |
 
 The hopper (where up to 4 balls wait) has no sensors, so the robot does not know how many balls it holds or their colours. A Storage mechanism with sensors is a future improvement.
 
@@ -90,7 +91,8 @@ Limits (R503, R701): at most 8 motors and 8 servos, a Control Hub and at most on
    intake    IntakeSubsystem   owns Intake             Drive       (sticks, paths, pose)
    shooter   ShooterSubsystem  owns Feeder, Launcher,  DriveToSpot (S2: drive itself to a spot)
                                LaunchStateMachine      FieldPaths  (every path on the field)
-   vision    VisionSubsystem   owns HiveCamera               |
+   vision    VisionSubsystem   owns HiveCamera,              |
+                               ObjectCamera                  |
                                                              v
          | each loop: its state machines,       ..........................................
          | then its mechanisms                  : Pedro Pathing   (off the shelf)        :
@@ -182,7 +184,7 @@ public void launch(int count) {
 | --- | --- | --- |
 | `robot.intake` | Intake | `toggle()`, `collect()`, `reverse()`, `stop()`, `isOn()` |
 | `robot.shooter` | Feeder, Launcher, LaunchStateMachine | `launch()`, `cancelLaunch()`, `spinUp()`, `holdPreloads()`, `isLaunching()`, `getAimHeadingDeg()` |
-| `robot.vision` | HiveCamera | questions only, added when needed |
+| `robot.vision` | HiveCamera, ObjectCamera | questions only (which CELL is seen, where the robot is; which colours are seen) |
 
 Inside a subsystem, a mechanism is used by its name: `intake.collect()`.
 
@@ -273,12 +275,22 @@ Every position is written once, **for RED**, in `FieldConfig`. For BLUE, `FieldP
 
 ---
 
-## 8. Vision (one camera)
+## 8. Vision (two cameras, each optional)
 
-The AprilTags are only under the CELLS, facing down; there are none on the walls. So one camera, looking up, is all we need.
+> Agreed in Requirements v2.16 (`DESIGN-REVIEW.md`, section 15); not built yet.
+
+The AprilTags are only under the CELLS, facing down; there are none on the walls. So the camera that finds the robot's position looks **up**. A second camera, the HuskyLens, recognises balls by colour. The team decides, by strategy, whether to fit none, one or both: each has an on/off switch in `HardwareNames`.
 
 | Camera | Device | Sees | Used for |
 | --- | --- | --- | --- |
+| HIVE camera (looks up), `HiveCamera` | A USB webcam: the team's Arducam OV9281; any webcam works (the code says "webcam") | Each CELL's four tags as one group (a "cluster"): which CELL, its direction and distance | Correcting the robot's x/y on the field (the "pose fix") before launching |
+| Object camera, `ObjectCamera` | HuskyLens, in colour mode | Red NECTAR, blue NECTAR, yellow POLLEN: which, and where in its picture | Telemetry and the match log at first; nothing acts on it yet |
+
+Each camera is a mechanism. It only answers questions; Robot decides what to do with the answers. Robot uses one answer: when the robot is nearly still and the HIVE camera sees our upward CELL clearly, it corrects the robot's x and y (never the heading: the Pinpoint's is better). The aim button and the drive-to-spot buttons already work from the position, so they get more accurate with no change. The fix is careful on purpose: a wrong fix is worse than none, so it has limits (`CameraConfig`), each fix is logged, and one switch turns it off.
+
+A camera that is switched off is never looked for. A camera that is switched on but missing or unplugged is FAULTED, and everything else keeps working.
+
+--- | --- | --- | --- |
 | HIVE camera (looks up) | HuskyLens | CELL tags: learned id, left/right offset, box size | Checking which CELL is up (the operator's TIP button comes first); aiming at the upward CELL |
 
 The camera is a mechanism (`HiveCamera`). It only answers questions; Robot decides what to do with the answers. The HuskyLens gives 2D boxes, not distances, so it cannot fix the robot's x/y; "set pose here" fixes a lost position.
@@ -322,7 +334,9 @@ The first telemetry line always shows: alliance, time left, loop time, battery, 
 | --- | --- |
 | Odometry (Pinpoint) fails mid-match | Drive switches to robot-centric with a rumble and an ALERT; assists say "position unknown"; the driver drives as S1 |
 | Heading drifts | Y (facing away) on gamepad 1; a sudden jump switches to robot-centric with an ALERT |
-| Position lost after a restart | TeleOp starts as S1; "set pose here" in our reset corner brings S2 back |
+| Position lost after a restart | TeleOp starts as S1; "set pose here" in our reset corner, or the HIVE camera seeing our upward CELL while the robot is still, brings S2 back |
+| HIVE camera gives a wrong position (bad calibration, mount, CELL position or lighting) | The fix's limits refuse big jumps and log them; Field Check 12 finds it before matches; `CameraConfig.POSE_FIX_ON = false` turns the fix off |
+| A camera is unplugged | It is FAULTED with an ALERT; the robot plays without it (no pose fix, or no colours) |
 | A mechanism's cable comes out | That mechanism is FAULTED and stops; an ALERT names it; the rest keeps working |
 | Opponent NECTAR picked up | The operator holds B to push it back out (G408) |
 | Upward CELL wrong (TIP button missed) | The operator presses the TIP button again; the screen shows which CELL is up |
@@ -342,7 +356,7 @@ Professional programmers have names for designs that work well. You don't need t
 | **Game Loop** and **Update Method** | `loop()` → `robot.update()` → every `update()` | Every loop, everything takes one small step; nothing waits |
 | **Composition** | `Robot` has subsystems; `ShooterSubsystem` has a Feeder, a Launcher and a LaunchStateMachine | Build big things out of small parts, each in its own file |
 | **Facade** | each subsystem, `Drive` | One simple front for many parts behind it |
-| **Adapter** | `Intake`, `Launcher`, `HiveCamera`, `GamepadInput` | Turns device calls into game words |
+| **Adapter** | `Intake`, `Launcher`, `HiveCamera`, `ObjectCamera`, `GamepadInput` | Turns device calls into game words |
 | **Template Method** | `Mechanism.runUpdate()` calls your `update()`; `Subsystem.update()` runs your state machines, then your mechanisms; a subsystem runs any class that `extends StateMachine` | The base class fixes the order and the safety; you fill in the steps |
 | **State pattern** (enum + switch) | `LaunchStateMachine`, Auto's steps | The object behaves differently depending on its current state |
 | **Mediator** | A subsystem's menu methods cancel its state machine when they share a mechanism (`spinUp()` waits while launching) | Parts that could clash don't talk to each other; one coordinator does |
