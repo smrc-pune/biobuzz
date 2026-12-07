@@ -6,6 +6,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.ControlsConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.TelemetryConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.DriveToSpot;
+import org.firstinspires.ftc.teamcode.biobuzz.drive.CameraPoseFix;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.Drive;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.FieldPaths;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.Alerts;
@@ -31,6 +32,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VisionSubsystem;
  *        v
  *      Robot ---> drive         Drive (sticks, paths, pose)  ---> Pedro Pathing (off the shelf)
  *            ---> driveToSpot   DriveToSpot (S2: the robot drives itself to a spot)
+ *            ---> (its own)     CameraPoseFix (x/y from the HIVE camera, GR14)
  *            ---> intake        IntakeSubsystem    (Intake)
  *            ---> shooter       ShooterSubsystem   (Feeder, Launcher, LaunchStateMachine)
  *            ---> vision        VisionSubsystem    (HiveCamera, ObjectCamera)
@@ -56,6 +58,7 @@ public class Robot {
 
     // ---- Robot's own ----
     private final HealthMonitor health;     // loop time, battery, Pinpoint, heading jumps -> ALERTs
+    private final CameraPoseFix cameraPoseFix;   // corrects x and y from the HIVE camera (GR14)
     private final Subsystem[] subsystems;   // every subsystem, in update order
 
     public Robot(HardwareMap hardwareMap) {
@@ -70,6 +73,7 @@ public class Robot {
         vision = new VisionSubsystem(hardwareMap);
         // ADD A SUBSYSTEM HERE: a field above, build it here, and add it to this list.
         subsystems = new Subsystem[] { intake, shooter, vision };
+        cameraPoseFix = new CameraPoseFix(drive, vision);
     }
 
     // ==================== START AND END OF A RUN ====================
@@ -135,6 +139,10 @@ public class Robot {
         // 2. DRIVE: Pedro reads the Pinpoint and sets the drive motors.
         drive.update();
 
+        // 2b. CAMERA FIX: when the HIVE camera sees our upward CELL clearly and the robot is
+        //     nearly still, correct x and y (drive/CameraPoseFix.java has every limit).
+        cameraPoseFix.update();
+
         // 3. HEALTH: loop time, battery, Pinpoint, heading jumps. Raises ALERTs; never stops the robot.
         health.update();
 
@@ -148,6 +156,7 @@ public class Robot {
         MatchLogger.value("match_s_left", clock.secondsLeft());
         health.addLogData();
         drive.addLogData();
+        cameraPoseFix.addLogData();
         for (Subsystem subsystem : subsystems) {
             subsystem.addLogData();
         }
@@ -211,6 +220,9 @@ public class Robot {
         }
         for (Subsystem subsystem : subsystems) {
             subsystem.addTelemetry(t);   // each part checks its own TelemetryConfig switch
+        }
+        if (TelemetryConfig.HIVE_CAMERA) {
+            cameraPoseFix.addTelemetry(t);
         }
         drive.addDrawing();
         FieldDrawing.drawCell(FieldPaths.upCellPose(MatchInfo.isRed()));

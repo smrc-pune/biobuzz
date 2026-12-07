@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.biobuzz.mechanisms;
 import android.util.Size;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -69,6 +70,7 @@ public class HiveCamera extends Mechanism {
     private double robotForwardInCellDeg = 0;
     private String otherCellSeen = "";
     private long pictureNanoTime = System.nanoTime();   // when the picture behind the answers was taken
+    private final ElapsedTime sinceNewPicture = new ElapsedTime();   // any picture, with or without tags
 
     public HiveCamera(HardwareMap hardwareMap) {
         super("hiveCamera");
@@ -186,6 +188,20 @@ public class HiveCamera extends Mechanism {
         return CameraConfig.BLUE_CELL_B_SDK_NAME;
     }
 
+    /** The SDK name of our OTHER CELL (the one not up now): seeing it may mean a TIP was missed. */
+    public static String ourOtherCellSdkName() {
+        if (MatchInfo.isRed()) {
+            if (MatchInfo.isCellAUp()) {
+                return CameraConfig.RED_CELL_B_SDK_NAME;
+            }
+            return CameraConfig.RED_CELL_A_SDK_NAME;
+        }
+        if (MatchInfo.isCellAUp()) {
+            return CameraConfig.BLUE_CELL_B_SDK_NAME;
+        }
+        return CameraConfig.BLUE_CELL_A_SDK_NAME;
+    }
+
     // ---- Filled in for Mechanism ----
     @Override
     protected void update() {
@@ -198,14 +214,19 @@ public class HiveCamera extends Mechanism {
             return;
         }
         if (portal.getCameraState() != VisionPortal.CameraState.STREAMING) {
-            return;   // still starting: answers stay "not seen"
+            sinceNewPicture.reset();   // still starting: answers stay "not seen"
+            return;
         }
         setExposureOnce();
         // getFreshDetections() is null when no NEW picture came since the last loop: keep the last answers.
         ArrayList<AprilTagDetection> detections = tagFinder.getFreshDetections();
         if (detections == null) {
+            if (sinceNewPicture.milliseconds() > CameraConfig.WEBCAM_NO_PICTURE_MS) {
+                markFaulted("no pictures for " + (int) CameraConfig.WEBCAM_NO_PICTURE_MS + " ms: check the USB cable");
+            }
             return;
         }
+        sinceNewPicture.reset();
         copyAnswers(detections);
     }
 

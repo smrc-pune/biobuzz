@@ -6,7 +6,7 @@ each field, **Field Check 12**.
 
 | Camera | File | Device | Sees | Used for |
 | --- | --- | --- | --- | --- |
-| HIVE camera | `mechanisms/HiveCamera.java` | A USB webcam (ours: Arducam OV9281). Any webcam works: the code just says "webcam" | The AprilTags under the CELLS (looking up) | Where the robot is on the field, to correct its position before launching (the position fix is not built yet) |
+| HIVE camera | `mechanisms/HiveCamera.java` | A USB webcam (ours: Arducam OV9281). Any webcam works: the code just says "webcam" | The AprilTags under the CELLS (looking up) | Where the robot is on the field, to correct its position before launching (the position fix, below) |
 | Object camera | `mechanisms/ObjectCamera.java` | DFRobot HuskyLens, I2C | Red NECTAR, blue NECTAR, yellow POLLEN, by colour | Telemetry and the match log for now; nothing acts on it yet |
 
 BIOBUZZ has AprilTags **only under the CELLS**, facing down; there are none on the walls. So the
@@ -106,6 +106,19 @@ AprilTags (36h11 family, 3.25 in), facing down at the tiles. The SDK knows each 
 BLUE CELL A is the one **opposite** the audience: every BLUE place is the RED place turned half
 a turn around the field centre (`FieldConfig`). The camera only uses **our upward CELL** (the one
 `MatchInfo` says is up: the operator's TIP button). Another CELL in view is shown as "Other CELL".
+
+**8. The position fix** (`drive/CameraPoseFix.java`, Requirements GR14). In every OpMode that
+builds the Robot, when the robot is nearly still and the camera sees our upward CELL clearly, the
+robot's **x and y** are corrected from the camera (never the heading). The aim button and the A/B
+drive-to buttons then work from the corrected position. If the position was unknown (S1, no Auto
+before TeleOp), a good fix makes it known, so A and B work again without "set pose here".
+It is strict on purpose: it only fixes once the camera is calibrated (step 5), with the Pinpoint
+READY, 2 or more tags seen, a fresh picture, the CELL near, the camera's heading agreeing with the
+Pinpoint's, and a jump under 12 in. Each limit is a `FIX_*` number in `CameraConfig`.
+- Watch it: `TelemetryConfig.HIVE_CAMERA = true` shows "Camera fix: 3 fixes, last 1.2 in, 4 s ago;
+  refused: ...". The match log has a `POSE_FIX` event for each fix and `POSE_FIX_REFUSED` with why.
+- Something looks wrong? `CameraConfig.POSE_FIX_ON = false` turns the fix off (the camera keeps
+  answering), then fix step 7.
 
 ---
 

@@ -216,6 +216,11 @@ public class Drive {
         headingSetCount++;
     }
 
+    /** Move x and y only, keeping the heading (the camera position fix). The pose is then known. */
+    public void correctPosition(double xIn, double yIn, String reason) {
+        setPose(new Pose(xIn, yIn, follower.pose().heading()), reason);
+    }
+
     /** "Set pose here": the robot is sitting in our reset corner (FieldConfig.RESET_CORNER). */
     public void setPoseAtResetCorner() {
         setPose(FieldPaths.resetCorner(isRed), "set pose here");

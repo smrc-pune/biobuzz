@@ -55,6 +55,7 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 | `PINPOINT ...: robot-centric. Y when READY` | Pinpoint fault or restart | Cable and mount; then Y; set pose here for assists |
 | `HEADING JUMP .. deg: robot-centric` | The heading changed impossibly fast | Pinpoint cable / power dip; Y facing away |
 | `<mechanism> FAULTED: <reason>` | An error inside that mechanism (often a cable) | Check its cable and name; `Test: Parts` |
+| `hiveCamera FAULTED: no pictures ...` or `camera ERROR` | The webcam stopped (USB cable), or the picture size is wrong | USB cable; `CameraConfig.WEBCAM_WIDTH_PX` (`CAMERA_GUIDE.md`). The camera fix stops until the next INIT |
 | `LAUNCHER TIMEOUT: .. of .. RPM` | The flywheel never reached its speed | Battery; `LauncherConfig` PIDF and `TICKS_PER_REV` (`Test: Launcher`) |
 | `LOG OFF: ...` | The match log could not be written | Free storage; it never stops the robot |
 
@@ -66,7 +67,9 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 | Field-centric slowly rotated | Gyro calibration at INIT, mounting | Heading creeps while still | Hands off in INIT; Y; remount; Field Check 03 |
 | "Unable to find a hardware device with name ..." at INIT | A name in `HardwareNames` doesn't match the robot configuration | – | Fix the name or the configuration; check the hub and port in the comment |
 | "DRIVE NOT SET UP" at INIT | `pedro/Constants.java` is still the Quickstart stub | – | Drive tuning (`TUNING.md`) |
-| A or B (assists) only buzz | Position unknown (S1), or the path would hit the HIVE | `WARN:Drive: ... refused` | Set pose here in our reset corner |
+| A or B (assists) only buzz | Position unknown (S1), or the path would hit the HIVE | `WARN:Drive: ... refused` | Set pose here in our reset corner, or stop under our upward CELL so the HIVE camera fixes the position |
+| The robot suddenly thinks it is somewhere else, near the HIVE | A wrong camera fix | `POSE_FIX` events and their size | `CameraConfig.POSE_FIX_ON = false` for now; then `CAMERA_GUIDE.md` step 7 |
+| The camera never fixes the position | One of the limits | `POSE_FIX_REFUSED:<reason>`; telemetry "Camera fix" (`TelemetryConfig.HIVE_CAMERA`) | The reason says which: calibration, tags, range, headings differ, jump too big |
 | Auto fine at home, off at the event | Different tile grip | Field Check 07–09 vs baseline | Use the measured deceleration; adjust end poses |
 | Auto ends early or skips a step | A step timed out | `TIMEOUT:<step>` events | Longer timeout in `AutoConfig`, or fix what was slow |
 | Launches short or long | Not on our launch spot, wrong upward CELL (aim), low battery | `up_cell_a`, pose, `launcher_rpm` vs target, `battery_v` at each `LAUNCH` | Launch from the launch spot (driver's A); press TIP at every tip; retune `LAUNCH_RPM`; fresh battery |

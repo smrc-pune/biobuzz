@@ -3,7 +3,7 @@
 > **For mentors.** Students: you do not need this file to get started. Begin with the
 > student guide, `biobuzz/README.md` ("Start here").
 
-Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code (steps 1–13 built, and the two cameras), except the camera position fix in section 8: agreed (Requirements v2.16, `DESIGN-REVIEW.md` section 15), not built yet** · goes with Requirements v2.16 and `LLD.md`
+Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code (steps 1–13, the two cameras and the camera position fix built; not yet run on the robot)** · goes with Requirements v2.17 and `LLD.md`
 
 This document explains how the BioBuzz robot software fits together. It is written for our team: 7th graders who are new to Java. Read it once from top to bottom. Use `LLD.md` when you need the details of one file.
 
@@ -277,7 +277,7 @@ Every position is written once, **for RED**, in `FieldConfig`. For BLUE, `FieldP
 
 ## 8. Vision (two cameras, each optional)
 
-> Agreed in Requirements v2.16 (`DESIGN-REVIEW.md`, section 15). Both cameras are built; the position fix is not built yet.
+> Requirements v2.16–v2.17 (`DESIGN-REVIEW.md`, section 15). Built; not yet run on the robot, and off until each camera is fitted and the webcam calibrated.
 
 The AprilTags are only under the CELLS, facing down; there are none on the walls. So the camera that finds the robot's position looks **up**. A second camera, the HuskyLens, recognises balls by colour. The team decides, by strategy, whether to fit none, one or both: each has an on/off switch in `HardwareNames`.
 

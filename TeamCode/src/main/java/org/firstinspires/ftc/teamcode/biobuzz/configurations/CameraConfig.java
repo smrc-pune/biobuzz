@@ -52,6 +52,24 @@ public class CameraConfig {
     // must go the same way as on the field. TODO(BioBuzz): check on a real field.
     public static boolean CELL_FRAME_MIRRORED = false;
 
+    // A webcam that sends no picture for this long (while it should be streaming) is FAULTED:
+    // usually a loose USB cable. Then the position fix stops, which is safe.
+    public static double WEBCAM_NO_PICTURE_MS = 2000;
+
+    // ---- The position fix (Requirements GR14, drive/CameraPoseFix.java) ----
+    // When the HIVE camera sees our upward CELL clearly and the robot is nearly still, the
+    // robot's x and y are corrected from the camera (never its heading). EVERY limit must hold.
+    // A wrong fix is worse than none, so these are strict. TODO(BioBuzz): set from match logs.
+    public static boolean POSE_FIX_ON = true;          // false = never correct (the camera still answers)
+    public static int FIX_MIN_TAGS = 2;                // of the CELL's 4 tags
+    public static double FIX_MAX_AGE_MS = 150;         // the picture must be newer than this
+    public static double FIX_MAX_RANGE_IN = 72;        // the CELL must be nearer than this
+    public static double FIX_MAX_SPEED_IN_PER_S = 2;   // the robot must be slower than this
+    public static double FIX_MAX_HEADING_DIFF_DEG = 10;   // camera and Pinpoint headings must agree
+    public static double FIX_MAX_JUMP_IN = 12;         // a bigger correction is refused (WARNING)
+    public static double FIX_EVERY_MS = 500;           // at most one fix this often
+    public static double FIX_MIN_JUMP_IN = 0.5;        // a smaller correction is skipped (already right)
+
     // ---- The AprilTags under the CELLS (Competition Manual TU06, section 9.9) ----
     // Each CELL has one sticker with FOUR AprilTags (36h11 family, 3.25 in), facing down. The
     // SDK knows each four as one group (a "cluster") and gives it one name:

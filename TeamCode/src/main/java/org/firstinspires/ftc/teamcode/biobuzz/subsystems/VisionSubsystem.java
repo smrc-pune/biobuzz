@@ -34,10 +34,44 @@ public class VisionSubsystem extends Subsystem {
         addMechanism(objectCamera);
     }
 
-    // ---- HIVE camera ----
+    // ---- HIVE camera (drive/CameraPoseFix uses these) ----
+    /** Switched on and not FAULTED. */
+    public boolean isHiveCameraWorking() {
+        return hiveCamera.isOn() && !hiveCamera.isFaulted();
+    }
+
     /** Is our upward CELL in view of the HIVE camera? */
     public boolean seesUpCell() {
         return hiveCamera.seesUpCell();
+    }
+
+    public int getTagsSeen() {
+        return hiveCamera.getTagsSeen();
+    }
+
+    public double getCellRangeIn() {
+        return hiveCamera.getRangeIn();
+    }
+
+    public double getPictureAgeMs() {
+        return hiveCamera.getAgeMs();
+    }
+
+    public double getRobotXInCellIn() {
+        return hiveCamera.getRobotXInCellIn();
+    }
+
+    public double getRobotYInCellIn() {
+        return hiveCamera.getRobotYInCellIn();
+    }
+
+    public double getRobotForwardInCellDeg() {
+        return hiveCamera.getRobotForwardInCellDeg();
+    }
+
+    /** Does the HIVE camera see our OTHER CELL (not the one MatchInfo says is up)? */
+    public boolean seesOurOtherCell() {
+        return hiveCamera.getOtherCellSeen().equals(HiveCamera.ourOtherCellSdkName());
     }
 
     // ---- Object camera ----

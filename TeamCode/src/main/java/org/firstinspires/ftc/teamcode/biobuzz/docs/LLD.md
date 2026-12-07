@@ -3,7 +3,7 @@
 > **For mentors.** Students: you do not need this file to get started. Begin with the
 > student guide, `biobuzz/README.md` ("Start here").
 
-Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code after steps 1–13** (not yet run on the robot) · goes with Requirements v2.16 and `HLD.md`. The two cameras (v2.16, `DESIGN-REVIEW.md` section 15) are built; the camera pose fix (GR14) is planned in section 13 and not built yet
+Oct 26, 2026 (updated Dec 7, 2026) · **Matches the code after steps 1–13** (not yet run on the robot) · goes with Requirements v2.17 and `HLD.md`. The two cameras and the camera pose fix (v2.16–v2.17, `DESIGN-REVIEW.md` section 15) are built, not yet run on the robot
 
 This document describes each class: its job, its public methods, its config values and how it fits with the others. Code sketches show the **shape** of each class; the code itself is the final word, and this document is updated in the same commit as any change.
 
@@ -126,7 +126,7 @@ public class Robot {
 | Method | Does |
 | --- | --- |
 | `startMatch(opModeName, lengthS)`, `startMatch(opModeName, lengthS, logHeader)` | PLAY: clears ALERTs, starts `clock`, the health checks and the match log (Auto adds its plan as a header line) |
-| `endMatch()` | STOP: `stopMechanisms()`, one last `update()`, then the log's END line |
+| `endMatch()` | STOP: `stopMechanisms()`, one last `update()`, `close()` on every subsystem (hands the webcam back), then the log's END line |
 | `stopMechanisms()` | `stop()` on every subsystem (each cancels its state machines, then stops its mechanisms). Not the drive |
 | `hasNewUrgentAlert()` | True once per new urgent ALERT (`Alerts.takeUrgent()`); the OpMode rumbles |
 | `getFaultedMechanisms()` | Names of every FAULTED mechanism, or "" (Field Check 11) |
@@ -145,16 +145,18 @@ public void update() {
     }
     // 2. DRIVE: Pedro reads the Pinpoint and sets the drive motors
     drive.update();
+    // 2b. CAMERA FIX: x/y from the HIVE camera, only inside the GR14 limits (section 3.5)
+    cameraPoseFix.update();
     // 3. HEALTH: loop time, battery, Pinpoint, heading jump -> ALERTs, robot-centric
     health.update();
     // 4. MATCH LOG: one DATA row, LogConfig.RATE_HZ times a second
     if (MatchLogger.isRowDue()) {
-        writeLogRow();   // match_s_left, health, drive, each subsystem, up_cell_a, tip_count
+        writeLogRow();   // match_s_left, health, drive, the camera fix, each subsystem, up_cell_a, tip_count
     }
 }
 ```
 
-Why this order: inside each subsystem, state machines command first, so mechanisms act on this loop's commands; Drive comes after the mechanisms, so the pose is the newest when the health rules run.
+Why this order: inside each subsystem, state machines command first, so mechanisms act on this loop's commands; Drive comes after the mechanisms, so the pose is the newest when the health rules run. The camera fix comes after the drive: it compares the camera with this loop's pose, and a correction is used by Pedro from the next loop.
 
 ### 3.1 `Subsystem` (mentor zone, `subsystems/Subsystem.java`)
 
@@ -185,7 +187,7 @@ A plain base class, like `Mechanism`, with the five methods every state machine 
 | --- | --- | --- | --- | --- |
 | `intake` (`IntakeSubsystem`) | Intake | `toggle()`, `collect()`, `reverse()`, `stop()`, `isOn()` | – (no state machine) | `intake ON` / `intake off` |
 | `shooter` (`ShooterSubsystem`) | Feeder, Launcher, LaunchStateMachine (+ Drive, only to ask where we are, for the aim) | `launch(count)`, `cancelLaunch()`, `spinUp()`, `holdPreloads()`, `stop()`; questions `isLaunching()`, `isUpToSpeed()`, `getRpm()`, `getTargetRpm()`, `getAimHeadingDeg()` | `spinUp()` does nothing while launching (the state machine controls the speed) | `launcher READY` / `launcher spinning` / `launcher -` |
-| `vision` (`VisionSubsystem`) | HiveCamera, ObjectCamera (each optional) | questions only: `seesUpCell()`, `seesOurNectar()`, `seesOpponentNectar()`, `seesPollen()`; more are added when an OpMode or Robot needs one | – | – |
+| `vision` (`VisionSubsystem`) | HiveCamera, ObjectCamera (each optional) | questions only: `isHiveCameraWorking()`, `seesUpCell()`, `getTagsSeen()`, `getCellRangeIn()`, `getPictureAgeMs()`, `getRobotXInCellIn()`, `getRobotYInCellIn()`, `getRobotForwardInCellDeg()`, `seesOurOtherCell()` (for the camera fix), `seesOurNectar()`, `seesOpponentNectar()`, `seesPollen()`; more are added when an OpMode or Robot needs one | – | – |
 
 Menu details: `launch(count)` = `launchStateMachine.start(count)` (feeding an empty slot does no harm); `cancelLaunch()` = `launchStateMachine.cancel()` (Auto's launch timeout, Test: Launch): balls held, flywheel at idle; `stop()` (from `Subsystem`) also stops the flywheel. `holdPreloads()`: Auto INIT only, grip the 4 POLLEN (G304). `getAimHeadingDeg()`: the heading that faces the upward CELL, plus `LauncherConfig.AIM_OFFSET_DEG`.
 
@@ -198,6 +200,26 @@ Menu details: `launch(count)` = `launchStateMachine.start(count)` (feeding an em
 | `launchSpot()` / `loadingZone()` | S2 assists: refused (false, with a Drive warning) if `!drive.isPoseKnown()` or if the path fails `FieldPaths.avoidsHive`; else `drive.followPath(FieldPaths.toLaunchSpot(drive.getPose(), MatchInfo.isRed()))` and EVENT `ASSIST:<name>` |
 
 "Set pose here" (Q4) is not a drive-to-spot, so it lives in `Drive`: `robot.drive.setPoseAtResetCorner()` = `setPose(FieldPaths.resetCorner(isRed), "set pose here")`.
+
+### 3.5 `CameraPoseFix` (mentor zone, `drive/CameraPoseFix.java`)
+
+GR14. Built by Robot with `drive` and `vision`; Robot calls `update()` after `drive.update()`, `addTelemetry(t)` when `TelemetryConfig.HIVE_CAMERA` is on, and `addLogData()` in each DATA row. OpModes never call it.
+
+| Step in `update()` | If it fails |
+| --- | --- |
+| HIVE camera on and not FAULTED (`vision.isHiveCameraWorking()`) | return, silently |
+| Note our other CELL in view (`vision.seesOurOtherCell()`) | EVENT `CELL_MISMATCH` once each time it comes into view; never used |
+| `CameraConfig.POSE_FIX_ON`, then `WEBCAM_CALIBRATED` | refused |
+| Our upward CELL in view, and `FIX_EVERY_MS` since the last fix | return, silently |
+| `drive.getSpeedInPerS()` ≤ `FIX_MAX_SPEED_IN_PER_S` | return, silently (moving is normal) |
+| Pinpoint `READY` (a fix must not make the pose "known" while odometry is broken) | refused |
+| Tags ≥ `FIX_MIN_TAGS`, picture age ≤ `FIX_MAX_AGE_MS`, range ≤ `FIX_MAX_RANGE_IN` | refused |
+| `FieldPaths.fieldPoseFromUpCell(...)`: its heading within `FIX_MAX_HEADING_DIFF_DEG` of the Pinpoint's | refused |
+| Pose known: jump ≤ `FIX_MAX_JUMP_IN` | refused, and a Drive WARNING (once per new reason) |
+| Pose known: jump ≥ `FIX_MIN_JUMP_IN` | skipped: already right (timer restarts) |
+| All pass | `drive.correctPosition(x, y, "camera")` (keeps the heading; the pose is now known); EVENT `POSE_FIX` |
+
+"Refused" = EVENT `POSE_FIX_REFUSED:<reason>`, written only when the reason changes, so the log is not flooded. Telemetry: `Camera fix: <n> fixes, last <in> in, <s> s ago; refused: <reason>`. Log columns: `pose_fix_count`, `pose_fix_last_jump_in`.
 
 **Why lists and not a key-value map.** A `Map<String, Subsystem>` would let code look one up by a word, but it adds string keys that can be mistyped (and only fail while the robot runs) and a harder loop. Nothing needs to look a part up: each has its own field name (`shooter`), and the lists are only for "do this to every part". They are written by name and walked with "for each", so there are no index numbers to remember.
 
@@ -400,11 +422,11 @@ Optional (GR13): built only while `HardwareNames.USE_HIVE_WEBCAM` is true. Any U
 | Devices | `WEBCAM_HIVE` (`WebcamName`, `tryGet`: missing = FAULTED "not found"). A `VisionPortal` (live view off, `WEBCAM_WIDTH_PX` × `WEBCAM_HEIGHT_PX`) with one `AprilTagProcessor`: `AprilTagGameDatabase.getBioBuzzTagLibrary()`, inches and degrees, `setCameraPose(...)` from the `WEBCAM_*` mount numbers, `setDecimation(WEBCAM_DECIMATION)`. Built in the constructor; streaming in INIT is allowed (not an actuator) |
 | Verbs | none |
 | Questions | about **our upward CELL** (`upCellSdkName()`, from `MatchInfo`): `seesUpCell()`, `getTagsSeen()` (0–4, from `percentClusterFound`), `getRangeIn()`, `getBearingDeg()` (`ftcPose`), `getRobotXInCellIn()`, `getRobotYInCellIn()`, `getRobotForwardInCellDeg()` (from `robotPose`: the robot in the CELL's frame; forward = yaw + 90 because the SDK's robot faces +y; y and forward negated when `CameraConfig.CELL_FRAME_MIRRORED`), `getOtherCellSeen()` (SDK name or ""), `getAgeMs()` (from `frameAcquisitionNanoTime`), `getCameraState()`, `getFps()`, `isOn()` |
-| `update()` | Camera state `ERROR` → FAULTED (USB, or a size it does not offer). Not yet `STREAMING` → nothing. Once streaming, set the exposure once: `WEBCAM_EXPOSURE_MS` > 0 and the camera supports manual exposure → manual exposure and `WEBCAM_GAIN` (kept inside its limits); otherwise automatic, with a WARNING if manual was asked for and not supported. Then `getFreshDetections()` (null = no new picture: keep the last answers): the `AprilTagClusterDetection` whose `metadata.name` is our upward CELL gives the answers; any other cluster's name is kept as `otherCellSeen` |
+| `update()` | Camera state `ERROR` → FAULTED (USB, or a size it does not offer). Not yet `STREAMING` → nothing. Streaming but no new picture for `WEBCAM_NO_PICTURE_MS` (2000) → FAULTED "no pictures" (a loose USB cable; the fix then stops). Once streaming, set the exposure once: `WEBCAM_EXPOSURE_MS` > 0 and the camera supports manual exposure → manual exposure and `WEBCAM_GAIN` (kept inside its limits); otherwise automatic, with a WARNING if manual was asked for and not supported. Then `getFreshDetections()` (null = no new picture: keep the last answers): the `AprilTagClusterDetection` whose `metadata.name` is our upward CELL gives the answers; any other cluster's name is kept as `otherCellSeen` |
 | `close()` | `portal.close()`, from `Robot.endMatch()` (through `Subsystem.close()`) and from Test: Camera and Field Check 12's `stop()` |
 | Config | `WEBCAM_WIDTH_PX` (640), `WEBCAM_HEIGHT_PX` (400), `WEBCAM_EXPOSURE_MS` (0 = automatic), `WEBCAM_GAIN`, `WEBCAM_DECIMATION` (2), `WEBCAM_RIGHT_IN`, `WEBCAM_FORWARD_IN`, `WEBCAM_UP_IN`, `WEBCAM_YAW_DEG`, `WEBCAM_PITCH_DEG`, `WEBCAM_ROLL_DEG` (all 0 = straight up), `WEBCAM_CALIBRATED` (false), `CELL_FRAME_MIRRORED` (false); the manual's AprilTag numbers and the SDK cluster names as `final` values (RED CELL A = 34–37 "RED AUDIENCE", RED CELL B = 30–33 "RED SCORING", BLUE CELL A = 42–45 "BLUE SCORING", BLUE CELL B = 38–41 "BLUE AUDIENCE"). The size, mount numbers and decimation are read when it is built (INIT again after a change) |
 | Log | `hive_cam_up_cell_seen`, `hive_cam_tags`, `hive_cam_range_in`, `hive_cam_x_in_cell`, `hive_cam_y_in_cell`, `hive_cam_forward_in_cell_deg`, `hive_cam_age_ms`, `hive_cam_other_cell_seen` |
-| Used by | Test: Camera and Field Check 12, with `FieldPaths.fieldPoseFromUpCell(x, y, forward, isRed)` (turns the CELL-frame answers into a field `Pose` using `upCellPose`, whose heading is now `FieldConfig.CELL_A_FACING_DEG` / `CELL_B_FACING_DEG`). Planned: the pose fix in `Robot.update()` (GR14, section 13) |
+| Used by | Test: Camera and Field Check 12, with `FieldPaths.fieldPoseFromUpCell(x, y, forward, isRed)` (turns the CELL-frame answers into a field `Pose` using `upCellPose`, whose heading is now `FieldConfig.CELL_A_FACING_DEG` / `CELL_B_FACING_DEG`). `drive/CameraPoseFix` (section 3.5), through `VisionSubsystem`'s questions. `HiveCamera.ourOtherCellSdkName()` for `CELL_MISMATCH` |
 
 ### 5.5 ObjectCamera (HuskyLens, colour recognition)
 
@@ -432,7 +454,7 @@ Optional (GR13): built only while `HardwareNames.USE_OBJECT_HUSKYLENS` is true.
 | Setup | `Drive(hardwareMap)`, `setAlliance(isRed)`, `setStartingPose(pose)` (pose known), `setStartingPoseFacingAway()` (heading only, pose **not** known) |
 | Driver driving (S1) | `driveWithSticks(forward, right, clockwise)`: field-centric unless robot-centric is on; `driveWithSticksAimedAt(forward, right, targetHeadingDeg)`: field-centric powers, then Pedro's `ManualDrive.headingLock(follower, PIDController, powers, target)` replaces the turn (gains `DriveConfig.AIM_P`, `AIM_D`; in robot-centric mode it drives without turning); `resetHeading()`; `switchDriveMode()`; `useRobotCentric(reason)`, `useFieldCentric(reason)`; `isFieldCentric()` |
 | Path driving (S2, S3) | `followPath(path)`; `isDrivingItself()` (Pedro FOLLOW or HOLD); `isPathDone()`; `holdHere()`; `stopDrivingItself()` (back to manual, zero power) |
-| Pose | `getPose()`, `getX()`, `getY()`, `getHeadingDegrees()` (−180 to 180), `setPose(pose, reason)` (logged), `setPoseAtResetCorner()` ("set pose here", D-pad left), `isPoseKnown()` |
+| Pose | `getPose()`, `getX()`, `getY()`, `getHeadingDegrees()` (−180 to 180), `setPose(pose, reason)` (logged), `correctPosition(xIn, yIn, reason)` (x and y only, the heading kept: the camera fix), `setPoseAtResetCorner()` ("set pose here", D-pad left), `isPoseKnown()` |
 | Health | `getPinpointStatus()` (the same Pinpoint object Pedro reads; status only), `getHeadingSetCount()` (+1 whenever our code sets the heading, so it is not taken for a jump), `forgetPose(reason)` |
 | Loop | `update()` (Pedro's `follower.update()`, every loop), `addTelemetry(t)`, `addLogData()` (pose, heading speed, Pinpoint status, Pedro mode, drive mode, pose known, sticks), `addDrawing()` |
 | Field Checks only | `updatePoseOnly()` (the localizer only: an idle follower brakes the motors in every `update()`, which fights a hand push), `zeroPose()`, `driveDirectly(forward, left)` and `coast()` (Field Check 07: `follower.drivetrain.drive(...)` / `stop(false)`), `getForwardSpeedInPerS()`, `getLeftSpeedInPerS()`, `getSpeedInPerS()` |
@@ -697,7 +719,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
 | `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5) |
 | `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (40 / 0 / 0 / 12.5), `IDLE_RPM` (0), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (2680), `MIN_FEED_RPM` (2570), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
-| `CameraConfig` | HIVE camera: `WEBCAM_*` size, exposure, gain, decimation, mount position, `WEBCAM_CALIBRATED`, `CELL_FRAME_MIRRORED`, the CELL AprilTag numbers and SDK names. Object camera: `OBJECT_SAMPLE_MS`, `OBJECT_IMAGE_WIDTH_PX`, `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` |
+| `CameraConfig` | HIVE camera: `WEBCAM_*` size, exposure, gain, decimation, mount position, `WEBCAM_CALIBRATED`, `WEBCAM_NO_PICTURE_MS` (2000), `CELL_FRAME_MIRRORED`; the fix: `POSE_FIX_ON` (true), `FIX_MIN_TAGS` (2), `FIX_MAX_AGE_MS` (150), `FIX_MAX_RANGE_IN` (72), `FIX_MAX_SPEED_IN_PER_S` (2), `FIX_MAX_HEADING_DIFF_DEG` (10), `FIX_MAX_JUMP_IN` (12), `FIX_EVERY_MS` (500), `FIX_MIN_JUMP_IN` (0.5); the CELL AprilTag numbers and SDK names. Object camera: `OBJECT_SAMPLE_MS`, `OBJECT_IMAGE_WIDTH_PX`, `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` |
 | `ControlsConfig` | `TRIGGER_THRESHOLD`, `SET_POSE_HOLD_MS`, rumble lengths, match-time warnings, `PARTS_TEST_*`, `ROBOT_CHECK_MOTOR_*`, the button list as comments |
 | `HealthConfig` | battery, loop-time and heading-jump limits; Robot Check limits `CHECK_*` |
 | `TelemetryConfig` | switches `DRIVE`, `INTAKE`, `FEEDER`, `LAUNCHER`, `HIVE_CAMERA`, `OBJECT_CAMERA`, `LAUNCH`, `HISTORY`, `DETAILS`, `GAMEPAD_HELP`; the cheat sheet; `FIELD_DRAWING`, `FIELD_IMAGE` (on), `FIELD_IMAGE_PATH` |
@@ -744,11 +766,11 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 
 **Header line 2:** `Game: intake ON | launcher READY | up CELL A | tips 2 | NECTAR +2` ("NECTAR open" with 1:00 left in TeleOp).
 
-**New DATA columns (as built):** `intake_power`, `intake_side_power`, `feeder_power`, `launcher_rpm`, `launcher_target_rpm`, the `hive_cam_*` and `obj_cam_*` columns (section 5.4, 5.5), `<mechanism>_faulted`, `launch_state` (0 IDLE, 1 SPINNING_UP, 2 FEEDING), `up_cell_a`, `tip_count`.
+**New DATA columns (as built):** `intake_power`, `intake_side_power`, `feeder_power`, `launcher_rpm`, `launcher_target_rpm`, the `hive_cam_*` and `obj_cam_*` columns (section 5.4, 5.5), `pose_fix_count`, `pose_fix_last_jump_in`, `<mechanism>_faulted`, `launch_state` (0 IDLE, 1 SPINNING_UP, 2 FEEDING), `up_cell_a`, `tip_count`.
 
-**EVENTS:** `PLAY`, `STOP`, `CHANGE:<part>: <from> -> <to> (<reason>)` (parts: Drive, Launch, Auto, ...), `WARN:<part>: <message>` (refused assists and launches among them), `ALERT:<text>`, `PINPOINT:<status>`, `ASSIST:<name>`, `ASSIST_CANCELLED:stick` / `:aim`, `MARK:driver`, `MARK:operator`, `HIVE_TIP:<n> (up CELL A)`, `INTAKE:power <p>` / `INTAKE:off`, `LAUNCH:<n> of <count>`, `TIMEOUT:<step>`, `PARK_BY:<step>`, `AUTO_PATH_OFFSIDE:<text>`, `FIELDCHECK_<nn>:<grade> <text>`, `SUMMARY_<nn>`, `ROBOTCHECK:<text>`, `PARTS:selected <name>`.
+**EVENTS:** `PLAY`, `STOP`, `CHANGE:<part>: <from> -> <to> (<reason>)` (parts: Drive, Launch, Auto, ...), `WARN:<part>: <message>` (refused assists and launches among them), `ALERT:<text>`, `PINPOINT:<status>`, `ASSIST:<name>`, `ASSIST_CANCELLED:stick` / `:aim`, `MARK:driver`, `MARK:operator`, `HIVE_TIP:<n> (up CELL A)`, `INTAKE:power <p>` / `INTAKE:off`, `LAUNCH:<n> of <count>`, `TIMEOUT:<step>`, `PARK_BY:<step>`, `AUTO_PATH_OFFSIDE:<text>`, `FIELDCHECK_<nn>:<grade> <text>`, `SUMMARY_<nn>`, `ROBOTCHECK:<text>`, `PARTS:selected <name>`. Camera fix (section 3.5): `POSE_FIX:<text>`, `POSE_FIX_REFUSED:<reason>`, `CELL_MISMATCH:<text>`.
 
-**New ALERTs:** `<mechanism> FAULTED: <reason>` (urgent), `LAUNCHER TIMEOUT: <rpm> of <target> RPM` (urgent). An auto path off our side is a red INIT warning and an EVENT, not an ALERT.
+**New ALERTs:** `<mechanism> FAULTED: <reason>` (urgent; for the HIVE camera also "camera ERROR" and "no pictures"), `hiveCamera: this webcam has no manual exposure` (not urgent), `LAUNCHER TIMEOUT: <rpm> of <target> RPM` (urgent). An auto path off our side is a red INIT warning and an EVENT, not an ALERT.
 
 ---
 
@@ -763,7 +785,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | **HIVE camera: where it sits** | `AprilTagProcessor.Builder.setCameraPose(position, yawPitchRoll)` makes `robotPose` the robot's centre, not the camera's | Measured on the robot and kept in `CameraConfig` (x, y, z in inches, yaw, pitch, roll in degrees: a camera looking straight up has pitch 90°). Wrong numbers move every fix: Field Check 12 compares the fix with the launch spot |
 | **HIVE camera: calibration** | Lens numbers in `CameraConfig` and `setLensIntrinsics`; or an entry in `TeamCode/src/main/res/xml/teamwebcamcalibrations.xml`, which the SDK matches to the camera by USB vendor/product ID and resolution | The XML entry: nothing camera-specific in code, and a Logitech C920 needs none (built in). The Arducam OV9281 is not in the SDK's built-in list. `CameraConfig.WEBCAM_CALIBRATED` stays false until the entry is added, and the pose fix is off while it is |
 | **HIVE camera: exposure, resolution, CPU** | Auto exposure blurs moving tags; full resolution costs Control Hub CPU and loop time | Manual exposure and gain set once the stream is running (`ExposureControl`, `GainControl`; checked with `isExposureSupported` / mode support, else a warning and auto), resolution from `CameraConfig` (FAULTED, with a message, if the camera does not offer it), MJPEG, live view off, decimation from `CameraConfig`. Watch `loop_ms` before and after |
-| **Latency** | A detection is tens of ms old (`frameAcquisitionNanoTime`); applying it while moving puts the robot where it was | Fix only when the robot is nearly still and the detection is younger than `FIX_MAX_AGE_MS` (GR14). Fusing while moving is a future improvement |
+| **Latency** | A detection is tens of ms old (`frameAcquisitionNanoTime`); applying it while moving puts the robot where it was | **Done:** fix only below `FIX_MAX_SPEED_IN_PER_S` and with a picture younger than `FIX_MAX_AGE_MS` (GR14). Fusing while moving is a future improvement |
 | **The VisionPortal must be closed** | A portal left open keeps the camera busy for the next OpMode | **Done:** a `close()` hook in `Mechanism` (separate from `stop()`, which the STOP ALL button also runs mid-match), `Subsystem.close()`, called from `Robot.endMatch()`; Test: Camera and Field Check 12 call `runClose()` in `stop()` |
 | **HuskyLens in colour mode** | It reports learned colour IDs as boxes (2D: id, position, size), one algorithm at a time, a few ms per I2C read; colours are trained on each unit and are sensitive to lighting | `ObjectCamera` selects `COLOR_RECOGNITION` at INIT; learned IDs 1 red NECTAR, 2 blue NECTAR, 3 POLLEN in `CameraConfig`; read every `OBJECT_SAMPLE_MS`; Field Check 12 part 2 under the event lights. "Our" NECTAR comes from `MatchInfo`'s alliance |
 | **Which CELL is up** | Operator button; camera; counting launched elements | Operator button first (Q2). The HIVE camera does not change it: seeing our other CELL logs `CELL_MISMATCH` and that detection is not used for a fix |

@@ -90,3 +90,4 @@ git with the date and the field type** (for example "launch speed, home field, 2
 | Aim | BioBuzz TeleOp, hold RB | `DriveConfig.AIM_P`, `AIM_D`; `LauncherConfig.AIM_OFFSET_DEG` | Turns to face the CELL quickly, without wobbling |
 | HIVE camera (webcam) | Test: Camera, then Field Check 12 | `CameraConfig` (`WEBCAM_*`, `CELL_FRAME_MIRRORED`), `FieldConfig` (`CELL_*`), the calibration file | See `CAMERA_GUIDE.md` |
 | Object camera (HuskyLens) | Test: Camera, then Field Check 12 | `CameraConfig` (learned colour ids) | See `CAMERA_GUIDE.md` |
+| Camera position fix | BioBuzz TeleOp with `TelemetryConfig.HIVE_CAMERA` on ("Camera fix" line), then the match log's `POSE_FIX` / `POSE_FIX_REFUSED` events | `CameraConfig.FIX_*` (start strict; loosen one at a time only when the log shows good fixes being refused) | Fixes happen when stopped near the launch spot, each a few inches or less; no `jump too big` refusals in normal play |

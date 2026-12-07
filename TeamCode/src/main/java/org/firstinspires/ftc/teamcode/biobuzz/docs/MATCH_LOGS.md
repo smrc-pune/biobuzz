@@ -38,7 +38,11 @@ EVENT,11.9,ALERT:LOW BATTERY 8.9 V
   sticks, every mechanism's values and `_faulted` flag, `launch_state`, `up_cell_a`, `tip_count`.
   The full column list is in `LLD.md`, section 12.
 - `EVENT` rows: `CHANGE` (state and mode changes, with the reason), `WARN`, `ALERT`, `PINPOINT`,
-  `ASSIST`, `MARK`, `HIVE_TIP`, `INTAKE`, `LAUNCH`, `TIMEOUT`, `PARK_BY`, `FIELDCHECK_<nn>`.
+  `ASSIST`, `MARK`, `HIVE_TIP`, `INTAKE`, `LAUNCH`, `TIMEOUT`, `PARK_BY`, `FIELDCHECK_<nn>`,
+  and from the HIVE camera: `POSE_FIX` (the camera corrected x and y, and by how much),
+  `POSE_FIX_REFUSED` (why not, once each time the reason changes) and `CELL_MISMATCH` (the
+  camera saw our CELL that should be down: was a TIP press missed?). Columns `pose_fix_count`,
+  `pose_fix_last_jump_in`, and `hive_cam_*` show what the camera saw.
 - **No `# END` line = the OpMode crashed or the robot lost power.** Look at the last rows.
 
 Open a file in a spreadsheet (Excel, Google Sheets): filter the `type` column to `EVENT` to
