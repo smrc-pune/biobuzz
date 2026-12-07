@@ -72,7 +72,6 @@ public class HardwareNames {
     // ==================== ODOMETRY ====================
     // The goBILDA Pinpoint computer with 2 odometry pods: tells Pedro where the robot is.
     // Not in the StarterBot kit: added by the team (DESIGN-REVIEW section 14, H3).
-    // TODO(BioBuzz): mount, pod offsets and directions at drive tuning.
     public static final String PINPOINT = "pinpoint";                    // Control Hub, I2C bus 1
 
     // ==================== MECHANISMS ====================
