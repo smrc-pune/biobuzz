@@ -94,9 +94,10 @@ public class HardwareNames {
     public static final boolean MOTOR_LAUNCHER_REVERSED = false;
 
     // Feeder: the 4-paddle windmill that pushes balls from the hopper into the flywheel.
-    // A continuous servo (goBILDA's example reverses it).
+    // A continuous servo. goBILDA's example reverses it, but on our robot that turned it
+    // backwards (checked 2026-12-07), so ours is NOT reversed.
     public static final String SERVO_FEEDER = "windmillservo";         // Expansion Hub, servo port 2
-    public static final boolean SERVO_FEEDER_REVERSED = true;
+    public static final boolean SERVO_FEEDER_REVERSED = false;
 
     // Cameras
     public static final String HUSKYLENS_HIVE = "hiveCamera";          // Control Hub, I2C bus 2 (looks UP at the HIVE)
