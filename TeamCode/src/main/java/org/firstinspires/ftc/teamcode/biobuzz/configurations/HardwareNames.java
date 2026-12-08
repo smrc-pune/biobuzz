@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz.configurations;
 
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
 /**
  * STUDENTS: you will change this file.
  *
@@ -62,8 +64,8 @@ public class HardwareNames {
     public static final String MOTOR_DRIVE_LEFT_BACK = "leftback";       // Control Hub, motor port 1
     public static final String MOTOR_DRIVE_RIGHT_BACK = "rightback";     // Control Hub, motor port 3
 
-    // Left side reversed, as in goBILDA's example.
-    // TODO(BioBuzz): confirm the directions with Pedro's MecanumTuner at drive tuning.
+    // Left side reversed, as in goBILDA's example. Pedro reads these (pedro/Constants.java), and so
+    // does Robot Check: change a direction here, nowhere else.
     public static final boolean MOTOR_DRIVE_LEFT_FRONT_REVERSED = true;
     public static final boolean MOTOR_DRIVE_RIGHT_FRONT_REVERSED = false;
     public static final boolean MOTOR_DRIVE_LEFT_BACK_REVERSED = true;
@@ -141,6 +143,15 @@ public class HardwareNames {
             MOTOR_DRIVE_LEFT_BACK,
             MOTOR_DRIVE_RIGHT_BACK,
     };
+
+    /** A _REVERSED flag as a motor direction (pedro/Constants.java uses it for the drive motors). */
+    public static DcMotorSimple.Direction direction(boolean reversed) {
+        if (reversed) {
+            return DcMotorSimple.Direction.REVERSE;
+        } else {
+            return DcMotorSimple.Direction.FORWARD;
+        }
+    }
 
     /** True for a camera whose USE_ switch is false: the checks skip it and show "off". */
     public static boolean isSwitchedOff(String name) {

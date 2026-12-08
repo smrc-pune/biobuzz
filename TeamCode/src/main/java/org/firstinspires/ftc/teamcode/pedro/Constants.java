@@ -15,7 +15,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.biobuzz.configurations.HardwareNames;
 
+// Device names and drive motor directions come from biobuzz/configurations/HardwareNames.java,
+// so each is written in one place (Requirements: "Constants.java reads device names from
+// HardwareNames"). Change them there, never here. The tuned numbers below stay here.
 public class Constants {
     public static Follower create(HardwareMap h) {
         return new Follower(
@@ -25,17 +29,17 @@ public class Constants {
         );
     }
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("leftfront");
-        c.frontRightName.set("rightfront");
-        c.backLeftName.set("leftback");
-        c.backRightName.set("rightback");
-        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
-        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontLeftName.set(HardwareNames.MOTOR_DRIVE_LEFT_FRONT);
+        c.frontRightName.set(HardwareNames.MOTOR_DRIVE_RIGHT_FRONT);
+        c.backLeftName.set(HardwareNames.MOTOR_DRIVE_LEFT_BACK);
+        c.backRightName.set(HardwareNames.MOTOR_DRIVE_RIGHT_BACK);
+        c.frontLeftDirection.set(HardwareNames.direction(HardwareNames.MOTOR_DRIVE_LEFT_FRONT_REVERSED));
+        c.frontRightDirection.set(HardwareNames.direction(HardwareNames.MOTOR_DRIVE_RIGHT_FRONT_REVERSED));
+        c.backLeftDirection.set(HardwareNames.direction(HardwareNames.MOTOR_DRIVE_LEFT_BACK_REVERSED));
+        c.backRightDirection.set(HardwareNames.direction(HardwareNames.MOTOR_DRIVE_RIGHT_BACK_REVERSED));
     });
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
-        c.name.set("pinpoint");
+        c.name.set(HardwareNames.PINPOINT);
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(-8.5);
         c.yPodOffset.set(-3.0);
