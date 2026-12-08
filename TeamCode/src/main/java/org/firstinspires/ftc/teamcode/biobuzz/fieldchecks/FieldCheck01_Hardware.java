@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
@@ -29,6 +30,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * It uses hardwareMap.tryGet(...), so a missing device is listed, not a crash.
  * Press PLAY and wait 2 seconds.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 01: Hardware", group = "Field Checks")
 public class FieldCheck01_Hardware extends OpMode {
 

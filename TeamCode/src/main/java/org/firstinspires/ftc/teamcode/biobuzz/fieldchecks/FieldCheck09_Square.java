@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -25,6 +26,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * PASS: back within SQUARE_MAX_ERROR_IN (1.5 in) and SQUARE_MAX_HEADING_DEG (3 deg) of the start.
  * FAIL: re-run Pedro's tuners (translational and heading), docs/TUNING.md.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 09: Square", group = "Field Checks")
 public class FieldCheck09_Square extends OpMode {
 

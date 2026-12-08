@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -23,6 +24,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  *   ALL        every mechanism (cameras too)             PASS: none FAULTED
  * The servos have no sensors, so "turns the right way" is for the crew to watch.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 11: Mechanisms", group = "Field Checks")
 public class FieldCheck11_Mechanisms extends OpMode {
 

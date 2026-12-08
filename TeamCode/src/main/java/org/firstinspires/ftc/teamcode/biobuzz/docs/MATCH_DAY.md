@@ -2,6 +2,9 @@
 
 ## At a new field (first practice slot, and after a big repair)
 
+> **Hidden for now (2026-12-08):** every Field Check has `@Disabled`, so none shows on the Driver
+> Station. To use one again, delete its `@Disabled` line in `fieldchecks/` and deploy.
+
 Run the Field Checks in order (Driver Station group **"Field Checks"**), then the Summary.
 Set `FieldCheckConfig.FIELD_NAME` first (for example `event-practice-1`). Two short slots of
 about 5 minutes are enough. Check positions against **tile seams** (every 24 in), never tape.

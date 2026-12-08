@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -29,6 +30,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * the measured value: use it in pedro/Constants.java for this event, then re-run Field Check 08.
  * STOP on the Driver Station stops the robot at any time.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 07: Brake", group = "Field Checks")
 public class FieldCheck07_Brake extends OpMode {
 

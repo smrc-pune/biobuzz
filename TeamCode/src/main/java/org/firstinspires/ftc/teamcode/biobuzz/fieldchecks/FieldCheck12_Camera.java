@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -33,6 +34,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.ObjectCamera;
  * A camera switched off in HardwareNames is a WARN ("off"); one FAULTED at INIT is a FAIL.
  * Fixes: docs/CAMERA_GUIDE.md (exposure, mount numbers, training, lighting).
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 12: Camera", group = "Field Checks")
 public class FieldCheck12_Camera extends OpMode {
 

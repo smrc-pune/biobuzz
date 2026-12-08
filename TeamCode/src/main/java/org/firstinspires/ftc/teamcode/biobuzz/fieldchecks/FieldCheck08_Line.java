@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -26,6 +27,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * PASS: end error within BASELINE_LINE_ERROR_IN + LINE_TOLERANCE_IN.
  * FAIL: adjust Auto's end poses for this field, or re-run Pedro's tuners for this direction.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 08: Line", group = "Field Checks")
 public class FieldCheck08_Line extends OpMode {
 

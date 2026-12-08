@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -20,6 +21,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * from the baseline battery, checks 07-09 are marked "battery differs" (at most WARN).
  * FAIL: charge or swap the battery and start again.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 02: Battery", group = "Field Checks")
 public class FieldCheck02_Battery extends OpMode {
 

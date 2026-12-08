@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -22,6 +23,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * and the Pinpoint stays READY the whole time. FAIL: the Pinpoint or its mount was damaged
  * in travel: fix it before anything else.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 03: Still", group = "Field Checks")
 public class FieldCheck03_Still extends OpMode {
 

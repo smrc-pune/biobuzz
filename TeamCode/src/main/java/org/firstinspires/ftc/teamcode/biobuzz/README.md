@@ -451,7 +451,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | 3 | New design (Requirements v2.3): Robot, Drive, FieldPaths, Mechanism, BioBuzzTeleOp with S1 and S2, Test: Drive | Done (not yet run on the robot; FieldConfig places are first guesses) |
 | 4 | Match log, match clock, ALERTs; health checks: loop time, low battery, Pinpoint, heading jump (Requirements v2.6) | Done (not yet run on the robot) |
 | 5 | Robot Check, Test: Parts, Log Viewer, templates | Done (not yet run on the robot) |
-| 6 | Field Checks 01–13, FieldCheckHelper, FieldCheckConfig | Done (no home baseline recorded yet) |
+| 6 | Field Checks 01–13, FieldCheckHelper, FieldCheckConfig | Done (no home baseline recorded yet). Hidden from the Driver Station for now (`@Disabled`, 2026-12-08) |
 | 7 | Autonomous (S3): BioBuzzAuto, AutoConfig, start positions, GARDEN and auto paths, own-side and HIVE checks at INIT, park-by guard | Done (places in FieldConfig are guesses from the field picture) |
 | 8 | Mechanisms: Intake, Feeder, Launcher, HIVE camera, front camera; LaunchStateMachine; aim button; gamepad 2 map; one test each | Done (device names, ports and numbers are first guesses: TODO(BioBuzz)) |
 | 9 | Guides (section 12), TROUBLESHOOTING.md, HLD/LLD updated, UPSTREAM.md, tools/plot_match.py | Done |
@@ -496,6 +496,9 @@ true only on the one loop when the button goes from up to down. Read each button
 ---
 
 ## 10. When something goes wrong
+
+> **Hidden for now (2026-12-08):** every Field Check has `@Disabled`, so none shows on the Driver
+> Station. To use one again, delete its `@Disabled` line in `fieldchecks/` and deploy.
 
 **On a new field** (the first practice slot at an event), run **Field Check 01** to **12**
 in order (group "Field Checks"), then **Field Check 13: Summary**. Each one says on screen

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -20,6 +21,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  * "Log Viewer", or tools/plot_match.py --fieldcheck on a laptop).
  * AT HOME: copy the measured values into the BASELINE_ values in FieldCheckConfig, with the date.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 13: Summary", group = "Field Checks")
 public class FieldCheck13_Summary extends OpMode {
 

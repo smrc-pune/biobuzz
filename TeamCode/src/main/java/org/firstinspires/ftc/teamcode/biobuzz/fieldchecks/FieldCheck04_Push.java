@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -24,6 +25,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.GamepadInput;
  * FAIL: a pod, the Pinpoint mount or a cable was damaged in travel. Fix it first.
  * Measure against TILE SEAMS (every 24 in), never tape: we may not mark event fields.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 04: Push", group = "Field Checks")
 public class FieldCheck04_Push extends OpMode {
 

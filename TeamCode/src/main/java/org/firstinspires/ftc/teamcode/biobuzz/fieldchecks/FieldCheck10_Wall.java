@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -22,6 +23,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.GamepadInput;
  * A WARN here on an event field often means the walls are not square: drivers should not
  * trust "flat on the wall" for a heading reset there. (Snap-to-90 is a future improvement.)
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 10: Wall", group = "Field Checks")
 public class FieldCheck10_Wall extends OpMode {
 

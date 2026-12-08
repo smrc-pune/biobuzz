@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -21,6 +22,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.GamepadInput;
  * PASS: the heading is back within +/- SPIN_TOLERANCE_DEG (2 deg) of where it started.
  * FAIL: the Pinpoint is loose or its yaw scale is off: fix the mount, then re-tune.
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 05: Spin", group = "Field Checks")
 public class FieldCheck05_Spin extends OpMode {
 

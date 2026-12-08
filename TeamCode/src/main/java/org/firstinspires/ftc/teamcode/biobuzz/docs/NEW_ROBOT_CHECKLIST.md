@@ -194,6 +194,7 @@ Follow `AUTO_GUIDE.md`, "Measuring a pose". Measure against **tile seams** (ever
 
 - [ ] In `FieldCheckConfig`: `FIELD_NAME` = `home`.
 - [ ] A check in `FieldCheck11_Mechanisms` for every mechanism the robot has (today: intake, launcher, launch with the windmill).
+- [ ] The Field Checks are hidden for now (`@Disabled`): delete that line in each `fieldchecks/` file first.
 - [ ] Run **Field Check 01 … 12**, then **13 Summary**. Copy its numbers into the `BASELINE_`
       values in `FieldCheckConfig`, with `BASELINE_DATE`. Commit.
 

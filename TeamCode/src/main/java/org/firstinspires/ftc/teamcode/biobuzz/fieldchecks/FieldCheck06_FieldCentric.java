@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.fieldchecks;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -22,6 +23,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * FAIL: the driver heading in DriveConfig is wrong for this field, or the strafe sign in
  * Drive.driveWithSticks() is flipped. Check with "Test: Drive".
  */
+// Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
+@Disabled
 @TeleOp(name = "Field Check 06: FieldCentric", group = "Field Checks")
 public class FieldCheck06_FieldCentric extends OpMode {
 
