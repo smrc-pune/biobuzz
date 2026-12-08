@@ -82,14 +82,14 @@ public class HardwareNames {
 
     // Intake: the roller that picks up the balls (7 grip wheels on one shaft)
     public static final String MOTOR_INTAKE = "intakemotor";                // Expansion Hub, motor port 0
-    public static final boolean MOTOR_INTAKE_REVERSED = false;
+    public static final boolean MOTOR_INTAKE_REVERSED = true;
 
     // Intake side wheels: two continuous servos at the front corners that pull balls to
     // the middle. They turn opposite ways, so one is reversed (as in goBILDA's example).
     public static final String SERVO_INTAKE_LEFT = "FLservo";    // Expansion Hub, servo port 1
-    public static final boolean SERVO_INTAKE_LEFT_REVERSED = false;
+    public static final boolean SERVO_INTAKE_LEFT_REVERSED = true;
     public static final String SERVO_INTAKE_RIGHT = "FRservo";  // Expansion Hub, servo port 0
-    public static final boolean SERVO_INTAKE_RIGHT_REVERSED = true;
+    public static final boolean SERVO_INTAKE_RIGHT_REVERSED = false;
 
     // Launcher: the flywheel (a motor with an encoder, so we can control its speed)
     public static final String MOTOR_LAUNCHER = "shootermotor";            // Expansion Hub, motor port 1
