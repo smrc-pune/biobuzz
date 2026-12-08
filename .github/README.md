@@ -5,11 +5,14 @@ The code for our *FIRST* Tech Challenge robot in the BIOBUZZ season. It is built
 [Pedro Pathing 3.0.2 Quickstart](https://github.com/Pedro-Pathing/Quickstart), and written so
 that students who are new to Java can read it, change it and own it.
 
-> **Status: `v0.2.1`, first tests on the robot.** The code is written for our robot, the goBILDA
+> **Status: `v0.3`, first tests on the robot.** The code is written for our robot, the goBILDA
 > StarterBot with mecanum wheels, with the device names from our Driver Station configuration.
 > Pedro's drive numbers from the first calibration are in `pedro/Constants.java`; the drive
-> tests and the Field Check home baseline are next. **Test: Launcher** runs on the robot, and
-> numbers changed in FTC Dashboard's Configuration panel are used at once.
+> tests are next. **Test: Launcher** runs on the robot, and numbers changed in FTC Dashboard's
+> Configuration panel are used at once. New in `v0.3`: two optional cameras (a USB webcam that
+> corrects the robot's position from the CELL tags, and the HuskyLens for ball colours), both
+> switched off until fitted ([camera guide](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/CAMERA_GUIDE.md)).
+> The Field Checks are hidden from the Driver Station for now.
 > Field places and most speeds are still first guesses, marked `TODO(BioBuzz)` in the code.
 
 ## Start here
