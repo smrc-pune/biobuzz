@@ -21,7 +21,7 @@ public class CameraConfig {
     // Smaller = faster (less work for the Control Hub), but tags must be closer to be read.
     // TODO(BioBuzz): pick from the sizes the Arducam OV9281 lists (docs/CAMERA_GUIDE.md).
     public static int WEBCAM_WIDTH_PX = 640;
-    public static int WEBCAM_HEIGHT_PX = 400;
+    public static int WEBCAM_HEIGHT_PX = 480;
     // Exposure: how long each picture collects light. Short = sharp tags while the robot moves
     // (the OV9281 has a global shutter, made for this) but darker, so add gain.
     // 0 = let the camera choose (automatic). Set on the robot under the field lights.
