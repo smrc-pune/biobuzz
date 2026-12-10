@@ -486,6 +486,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.1` | 2026-12-08 | `pedro/Constants.java` reads the drive motor names, their directions and the Pinpoint name from `HardwareNames`: flip a `MOTOR_DRIVE_..._REVERSED` there and both Pedro and Robot Check follow. Same values as before, so the robot drives the same |
 | `v0.3.2` | 2026-12-08 | Intake directions from the robot: `MOTOR_INTAKE_REVERSED` and `SERVO_INTAKE_LEFT_REVERSED` now `true`, `SERVO_INTAKE_RIGHT_REVERSED` now `false` (`HardwareNames`) |
 | `v0.3.3` | 2026-12-10 | One test per camera: Test: Camera is split into **Test: HIVE Camera** (the webcam, `testing/HiveCameraTest.java`) and **Test: Object Camera** (the HuskyLens, `testing/ObjectCameraTest.java`), so each camera is checked on its own. The guides name the right test |
+| `v0.3.4` | 2026-12-10 | The HIVE webcam picture size is now 640 x 480 (`CameraConfig.WEBCAM_HEIGHT_PX` 400 → 480) |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
