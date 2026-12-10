@@ -141,7 +141,7 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
 
 ## Step 9 – Cameras
 
-Follow `CAMERA_GUIDE.md`, then check with **Test: Camera** (it works in INIT).
+Follow `CAMERA_GUIDE.md`, then check with **Test: HIVE Camera** and **Test: Object Camera** (both work in INIT).
 
 Each camera is optional: do only the ones the team fits.
 
@@ -151,8 +151,8 @@ Each camera is optional: do only the ones the team fits.
 - [ ] Object camera (HuskyLens): mounted where it sees balls in front of the intake, trained on
       red NECTAR, blue NECTAR, POLLEN, then `HardwareNames.USE_OBJECT_HUSKYLENS = true`.
 
-**Done when:** Test: Camera shows "On the field" within 2 in of where the robot really is under
-our upward CELL, and each ball colour as itself.
+**Done when:** Test: HIVE Camera shows "On the field" within 2 in of where the robot really is
+under our upward CELL, and Test: Object Camera shows each ball colour as itself.
 
 ## Step 10 – The buttons
 

@@ -85,7 +85,7 @@ public class FieldConfig {
     // Which way each CELL's tag strip runs on the field (RED; BLUE is turned). The HIVE camera
     // uses it to turn "where am I from the CELL" into a field position. 0 = the strip's first
     // tag (34 for CELL A) to its last (37) points along +x. TODO(BioBuzz): check on a real field
-    // with Test: Camera (docs/CAMERA_GUIDE.md, "Check the CELL directions").
+    // with Test: HIVE Camera (docs/CAMERA_GUIDE.md, "Check the CELL directions").
     public static double CELL_A_FACING_DEG = 0;
     public static double CELL_B_FACING_DEG = 0;
     public static boolean START_CELL_A_UP = true;   // which CELL faces up when the match starts (field setup)

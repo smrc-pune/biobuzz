@@ -777,7 +777,7 @@ The conflicts, misalignments and game gaps found when the design changed, how ea
 | `docs/TUNING.md` | What order do I tune in, and what does good look like? |
 | `docs/MATCH_DAY.md` | What do I check before and between matches, and what is the field check? |
 | `docs/MATCH_LOGS.md` | How do I get logs off the robot, read them, and find the cause of a bad match? |
-| `docs/CAMERA_GUIDE.md` | How do I switch each camera on, mount it, calibrate the webcam and measure where it sits, train the HuskyLens on NECTAR and POLLEN, and check both with `Test: Camera` and Field Check 12? |
+| `docs/CAMERA_GUIDE.md` | How do I switch each camera on, mount it, calibrate the webcam and measure where it sits, train the HuskyLens on NECTAR and POLLEN, and check them with `Test: HIVE Camera`, `Test: Object Camera` and Field Check 12? |
 | `docs/GLOSSARY.md` | What do the words mean? Mechanism, state machine, state, hook, FAULTED, pose, pose known, field-centric, assist, S1/S2/S3, loop, deadband, PIDF, and each design pattern's name. The game words (POLLEN, NECTAR, CELL, TIP, …). |
 | `docs/UPDATING_PEDRO.md` | How do I merge a new Quickstart release, resolve a Constants.java conflict, test the result and record it in UPSTREAM.md? |
 

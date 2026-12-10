@@ -11,50 +11,45 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.DashboardTelemetry;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.GamepadInput;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
 import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.HiveCamera;
-import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.ObjectCamera;
 
 /**
  * STUDENTS: you will change this file.
  *
- * CameraTest.java  -  see what both cameras see.                               ROLE: OpMode (test)
+ * HiveCameraTest.java  -  see what the HIVE camera (webcam) sees.             ROLE: OpMode (test)
  *
- * It works in INIT too (cameras are not actuators), so you can check them before PLAY.
+ * It works in INIT too (cameras are not actuators), so you can check it before PLAY.
  * Gamepad 1: D-pad left/right = switch alliance; B = flip which CELL is up.
- * WHAT TO WATCH:
- *   HIVE camera (webcam): put the robot under our upward CELL. "Tags" counts its 4 tags. "On the
- *   field" is where the camera thinks the robot is: compare it with where it really is (tile
- *   seams are every 24 in). Wrong? docs/CAMERA_GUIDE.md, "Check the position".
- *   Object camera (HuskyLens): hold a red NECTAR, a blue NECTAR, a POLLEN in front of it; each
- *   should show up as itself. Wrong one? the ids in CameraConfig, or teach it again.
- * A camera that is switched off in HardwareNames shows "OFF".
+ * WHAT TO WATCH: put the robot under our upward CELL. "Tags" counts its 4 tags. "On the
+ * field" is where the camera thinks the robot is: compare it with where it really is (tile
+ * seams are every 24 in). Wrong? docs/CAMERA_GUIDE.md, "Check the position".
+ * Switched off in HardwareNames (USE_HIVE_WEBCAM)? It shows "OFF".
+ * The HuskyLens has its own test: "Test: Object Camera".
  */
-@TeleOp(name = "Test: Camera", group = "Tests")
-public class CameraTest extends OpMode {
+@TeleOp(name = "Test: HIVE Camera", group = "Tests")
+public class HiveCameraTest extends OpMode {
 
     private Telemetry t;
     private GamepadInput pad;
     private HiveCamera hiveCamera;
-    private ObjectCamera objectCamera;
 
     @Override
     public void init() {
         t = DashboardTelemetry.create(telemetry);
         pad = new GamepadInput(gamepad1);
         hiveCamera = new HiveCamera(hardwareMap);
-        objectCamera = new ObjectCamera(hardwareMap);
     }
 
     @Override
     public void init_loop() {
-        showCameras();
+        showCamera();
     }
 
     @Override
     public void loop() {
-        showCameras();
+        showCamera();
     }
 
-    private void showCameras() {
+    private void showCamera() {
         if (pad.isDpadLeftPressed() || pad.isDpadRightPressed()) {
             MatchInfo.switchAlliance();
         }
@@ -62,9 +57,7 @@ public class CameraTest extends OpMode {
             MatchInfo.markHiveTipped();
         }
         hiveCamera.runUpdate();
-        objectCamera.runUpdate();
 
-        t.addLine("--- HIVE camera (webcam) ---");
         t.addData("Looking for", "%s CELL %s (%s)", MatchInfo.alliance, MatchInfo.getUpCellName(), HiveCamera.upCellSdkName());
         t.addData("State", "%s, %.0f fps", hiveCamera.getCameraState(), hiveCamera.getFps());
         t.addData("Tags", "%d of 4, %.0f in away, %+.0f deg", hiveCamera.getTagsSeen(), hiveCamera.getRangeIn(), hiveCamera.getBearingDeg());
@@ -81,12 +74,6 @@ public class CameraTest extends OpMode {
             t.addLine("Not calibrated (CameraConfig.WEBCAM_CALIBRATED): distances are rough.");
         }
         hiveCamera.addTelemetry(t);
-
-        t.addLine("--- Object camera (HuskyLens) ---");
-        t.addData("red NECTAR", "%s, offset %+.0f px", objectCamera.seesRedNectar(), objectCamera.getOffsetPx(CameraConfig.RED_NECTAR_ID));
-        t.addData("blue NECTAR", "%s, offset %+.0f px", objectCamera.seesBlueNectar(), objectCamera.getOffsetPx(CameraConfig.BLUE_NECTAR_ID));
-        t.addData("POLLEN", "%s, offset %+.0f px", objectCamera.seesPollen(), objectCamera.getOffsetPx(CameraConfig.POLLEN_ID));
-        objectCamera.addTelemetry(t);
         t.update();
     }
 

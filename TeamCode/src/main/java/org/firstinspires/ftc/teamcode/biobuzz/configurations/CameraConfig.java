@@ -8,7 +8,7 @@ import com.acmerobotics.dashboard.config.Config;
  * CameraConfig.java  -  numbers for our two cameras.                           ROLE: config
  * Used by mechanisms/HiveCamera.java (the webcam) and mechanisms/ObjectCamera.java (the HuskyLens).
  * Each camera is switched on or off in HardwareNames (USE_HIVE_WEBCAM, USE_OBJECT_HUSKYLENS).
- * How to set them: docs/CAMERA_GUIDE.md. Check them with "Test: Camera" and Field Check 12.
+ * How to set them: docs/CAMERA_GUIDE.md. Check them with "Test: HIVE Camera", "Test: Object Camera" and Field Check 12.
  *
  * Live edits in FTC Dashboard are LOST when the app restarts; type good values back in here.
  * The webcam's size, mount position and decimation are read once, when it starts: after a
@@ -32,7 +32,7 @@ public class CameraConfig {
     // Where the webcam sits on the robot, from the robot's centre, at floor level. In inches
     // and degrees. Pointing straight UP = yaw 0, pitch 0, roll 0 (the SDK's way of saying it).
     // Looking up with yaw 0, the BOTTOM of its picture points to the robot's front (worked
-    // out from the SDK's axes; Test: Camera confirms it). Measure it: docs/CAMERA_GUIDE.md.
+    // out from the SDK's axes; Test: HIVE Camera confirms it). Measure it: docs/CAMERA_GUIDE.md.
     // TODO(BioBuzz): measure on the robot once the webcam is mounted.
     public static double WEBCAM_RIGHT_IN = 0;     // + = right of the centre, - = left
     public static double WEBCAM_FORWARD_IN = 0;   // + = in front of the centre, - = behind
@@ -48,7 +48,7 @@ public class CameraConfig {
     public static boolean WEBCAM_CALIBRATED = false;
 
     // The CELL frame may come out mirrored (left and right swapped) from the way the tags face
-    // down. Test: Camera shows it: walk the robot to the right, and its x across the field
+    // down. Test: HIVE Camera shows it: walk the robot to the right, and its x across the field
     // must go the same way as on the field. TODO(BioBuzz): check on a real field.
     public static boolean CELL_FRAME_MIRRORED = false;
 
@@ -95,7 +95,7 @@ public class CameraConfig {
 
     // The HuskyLens gives each colour it LEARNED its own ID (1, 2, 3), in the order you teach
     // them (docs/CAMERA_GUIDE.md). Taught them in another order? Change these to match.
-    // TODO(BioBuzz): train the HuskyLens, then check each colour with "Test: Camera".
+    // TODO(BioBuzz): train the HuskyLens, then check each colour with "Test: Object Camera".
     public static int RED_NECTAR_ID = 1;
     public static int BLUE_NECTAR_ID = 2;
     public static int POLLEN_ID = 3;                // yellow

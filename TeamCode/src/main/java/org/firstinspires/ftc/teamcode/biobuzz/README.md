@@ -147,7 +147,9 @@ teamcode/
       PartsTest.java          "Test: Parts" – move one motor or servo (also continuous) at a time
       RobotCheck.java         "Robot Check" – the one-minute check before every match
       LogViewer.java          "Log Viewer" – summaries of the last 10 match logs
-      IntakeTest.java, FeederTest.java, LauncherTest.java, CameraTest.java   one mechanism each
+      IntakeTest.java, FeederTest.java, LauncherTest.java   one mechanism each
+      HiveCameraTest.java     "Test: HIVE Camera" – the webcam: CELL tags, where the robot is
+      ObjectCameraTest.java   "Test: Object Camera" – the HuskyLens: NECTAR and POLLEN colours
       LaunchTest.java         "Test: Launch" – the launch state machine with real balls
     fieldchecks/            "Field Check 01" ... "Field Check 13": is our tuning still good on THIS field?
     template/               files to COPY when you add something new
@@ -374,7 +376,7 @@ every waiting state has a timeout.
 **Today's robot:** three subsystems. `intake` owns Intake; `shooter` owns Feeder, Launcher
 and `LaunchStateMachine` (the one state machine); `vision` owns up to two cameras: HiveCamera
 (a USB webcam looking up at the CELL tags) and ObjectCamera (the HuskyLens, NECTAR and POLLEN
-colours). Each has its own test OpMode in `testing/` (both cameras: Test: Camera).
+colours). Each has its own test OpMode in `testing/` (Test: HIVE Camera, Test: Object Camera).
 **Each camera is optional:** while its switch in `HardwareNames` (`USE_HIVE_WEBCAM`,
 `USE_OBJECT_HUSKYLENS`) is `false`, the code never looks for it, so every OpMode runs without it.
 When it is `true` but the camera is missing or not answering at INIT, it is marked FAULTED and
@@ -464,6 +466,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | 17 | Two cameras, each optional (Requirements v2.16, `docs/DESIGN-REVIEW.md` section 15): the HIVE camera is a USB webcam (ours: Arducam OV9281) reading the CELL tag groups with the SDK, answering where the robot is under our upward CELL; the HuskyLens becomes the object camera (red NECTAR, blue NECTAR, POLLEN); a switch for each in `HardwareNames`; Test: Camera and Field Checks 01 and 12 cover both. **Robot configuration: `hiveCamera` is now a Webcam, the HuskyLens is `objectCamera`** | Done (not yet run on the robot; both switched off until fitted) |
 | 18 | The camera position fix (Requirements v2.17, GR14): `drive/CameraPoseFix.java`, called by `Robot.update()`, corrects x and y from the HIVE camera when the robot is nearly still and every limit in `CameraConfig` (`FIX_*`) holds; events `POSE_FIX`, `POSE_FIX_REFUSED`, `CELL_MISMATCH` | Done (not yet run on the robot; off until the webcam is calibrated: `WEBCAM_CALIBRATED`) |
 | 16 | The real robot (Requirements v2.15): the goBILDA StarterBot with mecanum wheels. goBILDA's device names; intake side wheels; the windmill feeder on a continuous servo, so `robot.shooter.launch(4)` becomes `robot.shooter.launch()`; Pinpoint + pods being added (`docs/DESIGN-REVIEW.md`, section 14) | In progress: design decided; `HardwareNames` has goBILDA's names and the 3 continuous servos; Test: Parts spins continuous servos (left stick); the intake runs its two side wheels with the roller (`IntakeConfig.SIDE_*`); the feeder is the windmill on a continuous servo, `robot.shooter.launch()` feeds while the flywheel is fast enough for `FEED_TOTAL_MS`, launcher numbers from goBILDA; Field Check 11 also runs a launch (the windmill turns); all guides updated. Next: on the robot (`NEW_ROBOT_CHECKLIST.md`) |
+| 19 | One test per camera: Test: Camera is split into **Test: HIVE Camera** (`testing/HiveCameraTest.java`, the webcam) and **Test: Object Camera** (`testing/ObjectCameraTest.java`, the HuskyLens), so each camera is checked on its own | Done |
 
 **Releases** (tags on `master`; how they are made: Requirements, "Branches and releases")
 

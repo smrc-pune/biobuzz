@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * The robot does NOTHING. PASS when: every name in HardwareNames.ALL_DEVICES is found
  * (each missing one is listed), both hubs answer, the Pinpoint is READY and the object camera
  * (HuskyLens) answers. A camera switched off in HardwareNames (USE_...) is not checked: it
- * shows "off". The webcam is only looked for here (Test: Camera shows it working).
+ * shows "off". The webcam is only looked for here (Test: HIVE Camera shows it working).
  * It uses hardwareMap.tryGet(...), so a missing device is listed, not a crash.
  * Press PLAY and wait 2 seconds.
  */

@@ -1,7 +1,7 @@
 # Camera guide – the HIVE camera and the object camera
 
 The robot can have **two cameras**. Each one is **optional**: the team decides, by strategy,
-whether to fit none, one or both. Check them with **Test: Camera** (it works in INIT) and, at
+whether to fit none, one or both. Check them with **Test: HIVE Camera** and **Test: Object Camera** (both work in INIT) and, at
 each field, **Field Check 12**.
 
 | Camera | File | Device | Sees | Used for |
@@ -70,7 +70,7 @@ numbers to measure distances. The SDK already has them for the Logitech C270, C3
   commented-out examples there. Calibrate every picture size you use: once a camera has any
   calibration, the SDK only offers sizes of the same shape.
 - Set `CameraConfig.WEBCAM_CALIBRATED = true`.
-*Worked when:* Test: Camera no longer says "Not calibrated", and the range to a tag matches a tape
+*Worked when:* Test: HIVE Camera no longer says "Not calibrated", and the range to a tag matches a tape
 measure within an inch or two.
 
 **6. Exposure and gain** (under the lights you will play in). With automatic exposure
@@ -81,7 +81,7 @@ Optimize Exposure** helps find good values. The OV9281 is black and white: it ca
 which is fine (the HuskyLens does colours). A webcam without manual exposure keeps automatic, with
 a WARNING.
 
-**7. Check the position it gives.** Test: Camera, robot under our upward CELL (gamepad 1 D-pad
+**7. Check the position it gives.** Test: HIVE Camera, robot under our upward CELL (gamepad 1 D-pad
 picks the alliance, B flips which CELL is up). "On the field" is where the camera thinks the robot
 is. Put the robot on a known spot (tile seams are every 24 in; the launch spot is in `FieldConfig`)
 and compare.
@@ -136,7 +136,7 @@ HuskyLens gives each colour it learns its own ID, 1, 2, 3, in the order you teac
    → 2, then a **POLLEN** (yellow) → 3.
 4. Taught them in another order? Change `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` in `CameraConfig`.
 
-**Check:** Test: Camera, hold each ball in front of it: only its own line should say `true`; the
+**Check:** Test: Object Camera, hold each ball in front of it: only its own line should say `true`; the
 offset is near 0 when the ball is in the middle of the picture (+ = right). Values are read every
 `CameraConfig.OBJECT_SAMPLE_MS` (100 ms). Red seen as blue, or nothing seen: teach it again under
 better light.
