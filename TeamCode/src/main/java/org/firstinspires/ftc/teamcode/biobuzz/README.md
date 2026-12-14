@@ -489,6 +489,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.4` | 2026-12-10 | The HIVE webcam picture size is now 640 x 480 (`CameraConfig.WEBCAM_HEIGHT_PX` 400 → 480) |
 | `v0.3.5` | 2026-12-13 | Pedro Quickstart tuner fixes (`369b4dc`): the Pinpoint tuner can measure the pod offsets by spinning the robot itself, and checks for swapped pods. Only the tuners changed; the drive numbers in `pedro/Constants.java` are the same. Re-run the Pinpoint offsets step once to confirm our offsets (see `UPSTREAM.md`) |
 | `v0.3.6` | 2026-12-14 | Two tests renamed so the name says what they test: Test: Launcher is now **Test: Flywheel** (`testing/LauncherTest.java`) and Test: Launch is now **Test: Launch state machine** (`testing/LaunchTest.java`). The guides use the new names |
+| `v0.3.7` | 2026-12-14 | New guide **`docs/PIDF_TUNING.md`**: tune the flywheel's PIDF step by step with Test: Flywheel. Flywheel PIDF starting numbers from REV's formulas: `LauncherConfig.SPEED_P/I/D/F` 1.30 / 0.13 / 0 / 13.00 (were 40 / 0 / 0 / 12.5). Launch speed `LAUNCH_RPM` 4500, `MIN_FEED_RPM` 4250 (were 2680 and 2570). Not checked on the robot yet: test with Test: Flywheel and Test: Launch state machine |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
