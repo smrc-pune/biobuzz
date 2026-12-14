@@ -103,10 +103,30 @@ speed it sees. Gamepad 1: **X** = full power and measure, **B** = stop.
    or half → fix `TICKS_PER_REV` (manual Step 0). The PIDF numbers do not depend on it.
 4. The telemetry shows `SPEED_F`, `SPEED_P`, `SPEED_I` and `SPEED_D`, worked out with REV's
    formulas. Example: top speed 2520 ticks/s → F 13.00, P 1.30, I 0.13, D 0.
-5. Type them into `LauncherConfig` in the Dashboard's Configuration box.
+5. Type them into `LauncherConfig` in the Dashboard's Configuration box. Each measurement is
+   also saved (see "The tuning log" below), so nothing is lost if you stop too soon.
 6. Stop it, run **Test: Flywheel** and press **A**. **Good:** the RPM levels off close to
    `LAUNCH_RPM` and reaches it within about 1 s. Too slow → raise P as in manual Step 2 (from
    point 2).
+
+### The tuning log
+
+Each measurement adds one row to **`/sdcard/FIRST/data/biobuzz-tuning/pidf_tuning.csv`** on the
+Control Hub (the telemetry says "Log: written to ..."). Copy it like a match log (`MATCH_LOGS.md`):
+`adb pull /sdcard/FIRST/data/biobuzz-tuning/`, or Android Studio's Device Explorer.
+
+| Column | Is |
+| --- | --- |
+| `date` | when it was measured |
+| `battery_v`, `battery_min_v` | battery before full power, and the lowest at full power |
+| `motor`, `ticks_per_rev` | the motor (`HardwareNames`) and `LauncherConfig.TICKS_PER_REV` |
+| `top_ticks_per_s`, `top_rpm` | the top speed |
+| `speed_p`, `speed_i`, `speed_d`, `speed_f` | the numbers it showed |
+
+Use it to compare: the same motor should give about the same top speed at the same battery
+voltage. A top speed that keeps dropping → a worn motor, or more friction in the flywheel.
+The file is kept apart from the match logs, so Log Viewer does not show it and it is never
+deleted.
 
 ## Step 3: check with balls
 
