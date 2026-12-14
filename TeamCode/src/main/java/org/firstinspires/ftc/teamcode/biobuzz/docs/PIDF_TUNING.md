@@ -34,8 +34,9 @@ check them on our robot.
 - Nothing in front of the flywheel, and no balls in the robot.
 - Deploy, run **Test: Flywheel** (`testing/LauncherTest.java`).
   Gamepad 1: **A** = spin up to `LAUNCH_RPM`, **Y** = idle speed, **B** = stop.
-- Open FTC Dashboard: the **Configuration** box (`LauncherConfig`), and the **Graph** view with
-  `launcher_rpm` and `launcher_target_rpm`.
+- Join the robot's Wi-Fi and open FTC Dashboard: **[http://192.168.43.1:8080/dash](http://192.168.43.1:8080/dash)**
+  (`GETTING_STARTED.md`, section 5). Use the **Configuration** box (`LauncherConfig`), and the
+  **Graph** view with `launcher_rpm` and `launcher_target_rpm`.
 - Optional: set `TelemetryConfig.DETAILS = true`. The "Launcher PIDF" line then shows the numbers
   the motor controller really uses.
 
@@ -105,7 +106,7 @@ Then tune the launch speed itself: `TUNING.md`, "Start here", row 5.
 
 | Problem | Check |
 | --- | --- |
-| The "Launcher PIDF" line does not show your numbers | Press B, then A again. Still wrong: the Dashboard change did not reach `LauncherConfig` (right OpMode running?) |
+| The "Launcher PIDF" line does not show your numbers | Press B, then A again. Still wrong: check you changed the numbers under `LauncherConfig` in the Dashboard |
 | RPM is 0 while the wheel spins | Encoder cable not plugged into the same port as the motor |
 | RPM reads negative or the wheel spins backwards | `HardwareNames` direction for the launcher motor (**Test: Parts**) |
 | Two flywheel motors show different RPMs | Check the motors, belts and encoders before changing numbers: the same PIDF goes to both |
