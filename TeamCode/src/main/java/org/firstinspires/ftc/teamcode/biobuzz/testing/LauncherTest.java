@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Launcher;
  * CONTROLS (gamepad 1):   A = spin up to LAUNCH_RPM    Y = idle speed    B = stop
  * Change LAUNCH_RPM, IDLE_RPM, TICKS_PER_REV or the PIDF in the Dashboard while it spins:
  * the Launcher uses the new numbers at once.
+ * STEP BY STEP: docs/PIDF_TUNING.md.
  * WHAT TO WATCH: RPM should reach the target within about a second and stay there
  * ("READY"). Open the Dashboard's Graph view: launcher_rpm and launcher_target_rpm.
  *   Slow to reach it, or sags after each ball -> raise LauncherConfig.SPEED_F, then SPEED_P.

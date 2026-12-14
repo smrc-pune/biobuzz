@@ -775,6 +775,7 @@ The conflicts, misalignments and game gaps found when the design changed, how ea
 | `docs/CONTROLS.md` | What does each button do? A printable diagram of both gamepads. |
 | `docs/DEBUGGING.md` | What is wrong? The 6 questions (from DecodeBot) plus ALERTs and how to read a match log. |
 | `docs/TUNING.md` | What order do I tune in, and what does good look like? |
+| `docs/PIDF_TUNING.md` | How do I tune the flywheel's PIDF (`LauncherConfig.SPEED_F`, then `SPEED_P`) so it reaches its speed quickly and recovers after each ball? |
 | `docs/MATCH_DAY.md` | What do I check before and between matches, and what is the field check? |
 | `docs/MATCH_LOGS.md` | How do I get logs off the robot, read them, and find the cause of a bad match? |
 | `docs/CAMERA_GUIDE.md` | How do I switch each camera on, mount it, calibrate the webcam and measure where it sits, train the HuskyLens on NECTAR and POLLEN, and check them with `Test: HIVE Camera`, `Test: Object Camera` and Field Check 12? |

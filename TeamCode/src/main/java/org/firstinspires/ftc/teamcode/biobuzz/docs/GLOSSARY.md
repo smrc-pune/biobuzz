@@ -31,7 +31,7 @@
 | Path | A line or curve Pedro Pathing drives along (`FieldPaths`) |
 | Deadband / deadzone | Tiny stick values treated as 0, so the robot doesn't creep |
 | Edge detection | "Pressed" is true only on the one loop the button goes down |
-| PIDF | The four numbers that make a motor hold a speed (P, I, D, F) |
+| PIDF | The four numbers that make a motor hold a speed (P, I, D, F); tuning the flywheel's: `PIDF_TUNING.md` |
 | RPM | Revolutions (turns) per minute |
 | Config | A file in `configurations/` with numbers you can change live in the Dashboard |
 | ALERT | A warning to the drive team on the screen; urgent ones rumble the gamepads |

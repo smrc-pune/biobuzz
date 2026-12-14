@@ -592,6 +592,7 @@ each mechanism looks its numbers up again in `update()`, every loop (see section
 | `FIRST_CHANGES.md` | do five small exercises: a speed, a button, a telemetry line, a state, an auto step |
 | `CONTROLS.md` | know what every button does (print it for the drive team) |
 | `TUNING.md` | tune the first numbers (start of the file), then the mechanisms; the drive with a mentor |
+| `PIDF_TUNING.md` | make the flywheel hold its speed: `LauncherConfig.SPEED_F`, then `SPEED_P`, step by step |
 | `NEW_ROBOT_CHECKLIST.md` | go from a newly built robot to a match-ready one, step by step (wiring, tests, tuning, camera, field places, Auto, baseline) |
 | `HOW_TO_ADD_A_MECHANISM.md` | add a mechanism or a state machine from the templates |
 | `AUTO_GUIDE.md` | measure poses, change Autonomous, add a step or a start position |

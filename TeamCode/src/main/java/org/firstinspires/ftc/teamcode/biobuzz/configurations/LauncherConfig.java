@@ -25,6 +25,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class LauncherConfig {
     // ---- The flywheel motor ----
     public static double TICKS_PER_REV = 28;      // encoder ticks per flywheel turn (goBILDA bare motor: 28)
+    // Flywheel PIDF: tune with Test: Flywheel, step by step in docs/PIDF_TUNING.md.
     public static double SPEED_P = 40;            // velocity control (PIDF) inside the motor controller
     public static double SPEED_I = 0;
     public static double SPEED_D = 0;
