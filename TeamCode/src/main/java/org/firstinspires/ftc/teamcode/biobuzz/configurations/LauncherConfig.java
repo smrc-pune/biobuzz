@@ -13,7 +13,7 @@ import com.acmerobotics.dashboard.config.Config;
  * launch from. From other spots the balls land short or long. One speed serves both POLLEN
  * and NECTAR, because the robot does not know which ball is next.
  * A speed that changes with the distance to the CELL is a future improvement (docs/LLD.md, section 14).
- * TODO(BioBuzz): tune LAUNCH_RPM with "Test: Launch" from the launch spot.
+ * TODO(BioBuzz): tune LAUNCH_RPM with "Test: Launch state machine" from the launch spot.
  *
  * STARTING NUMBERS: from goBILDA's example code for the StarterBot (1:1 bare motor, 96 mm
  * wheel): 1250 ticks/s = about 2680 RPM, feed above 1200 ticks/s = about 2570 RPM,

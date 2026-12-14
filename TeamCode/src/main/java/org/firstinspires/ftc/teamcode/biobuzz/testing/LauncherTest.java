@@ -25,9 +25,10 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Launcher;
  *   Slow to reach it, or sags after each ball -> raise LauncherConfig.SPEED_F, then SPEED_P.
  *   Overshoots and wobbles -> lower SPEED_P.
  *   RPM reads about double or half of what it should -> TICKS_PER_REV is wrong.
- * To tune LAUNCH_RPM itself, use "Test: Launch" (it feeds real balls) from our launch spot.
+ * To tune LAUNCH_RPM itself, use "Test: Launch state machine" (it feeds real balls) from our
+ * launch spot.
  */
-@TeleOp(name = "Test: Launcher", group = "Tests")
+@TeleOp(name = "Test: Flywheel", group = "Tests")
 public class LauncherTest extends OpMode {
 
     private Telemetry t;

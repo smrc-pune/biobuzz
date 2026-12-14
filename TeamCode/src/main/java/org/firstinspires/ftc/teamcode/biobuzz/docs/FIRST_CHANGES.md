@@ -54,7 +54,7 @@ runs. It changes at once, but is lost when the app restarts. That is why you typ
        }
        break;
    ```
-6. Check: **Test: Launch**, A → the Launch line shows `SETTLING`, then `SPINNING_UP`. The
+6. Check: **Test: Launch state machine**, A → the Launch line shows `SETTLING`, then `SPINNING_UP`. The
    history line says why each change happened. (The `launch_state` numbers in the match log
    shift by one: write that down in `LLD.md`, section 12.)
 

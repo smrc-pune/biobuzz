@@ -132,8 +132,8 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
 - [ ] **Test: Intake**: `IntakeConfig.COLLECT_POWER`, `REVERSE_POWER`, and the side wheels' `SIDE_COLLECT_POWER`, `SIDE_REVERSE_POWER`.
 - [ ] **Test: Feeder**: `FeederConfig.FEED_POWER` (hold A: the windmill pushes balls toward
       the flywheel), `UNJAM_POWER` (hold B).
-- [ ] **Test: Launcher**: `LauncherConfig.SPEED_F`, then `SPEED_P`; check `TICKS_PER_REV`.
-- [ ] **Test: Launch** (needs step 6), robot on our launch spot facing the CELL:
+- [ ] **Test: Flywheel**: `LauncherConfig.SPEED_F`, then `SPEED_P`; check `TICKS_PER_REV`.
+- [ ] **Test: Launch state machine** (needs step 6), robot on our launch spot facing the CELL:
       `LauncherConfig.LAUNCH_RPM` (and `MIN_FEED_RPM`, about 100 below it), then `FEED_TOTAL_MS`.
 - [ ] A new mechanism that is not in the code yet? Follow `HOW_TO_ADD_A_MECHANISM.md`.
 

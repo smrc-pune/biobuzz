@@ -189,7 +189,7 @@ A plain base class, like `Mechanism`, with the five methods every state machine 
 | `shooter` (`ShooterSubsystem`) | Feeder, Launcher, LaunchStateMachine (+ Drive, only to ask where we are, for the aim) | `launch(count)`, `cancelLaunch()`, `spinUp()`, `holdPreloads()`, `stop()`; questions `isLaunching()`, `isUpToSpeed()`, `getRpm()`, `getTargetRpm()`, `getAimHeadingDeg()` | `spinUp()` does nothing while launching (the state machine controls the speed) | `launcher READY` / `launcher spinning` / `launcher -` |
 | `vision` (`VisionSubsystem`) | HiveCamera, ObjectCamera (each optional) | questions only: `isHiveCameraWorking()`, `seesUpCell()`, `getTagsSeen()`, `getCellRangeIn()`, `getPictureAgeMs()`, `getRobotXInCellIn()`, `getRobotYInCellIn()`, `getRobotForwardInCellDeg()`, `seesOurOtherCell()` (for the camera fix), `seesOurNectar()`, `seesOpponentNectar()`, `seesPollen()`; more are added when an OpMode or Robot needs one | – | – |
 
-Menu details: `launch(count)` = `launchStateMachine.start(count)` (feeding an empty slot does no harm); `cancelLaunch()` = `launchStateMachine.cancel()` (Auto's launch timeout, Test: Launch): balls held, flywheel at idle; `stop()` (from `Subsystem`) also stops the flywheel. `holdPreloads()`: Auto INIT only, grip the 4 POLLEN (G304). `getAimHeadingDeg()`: the heading that faces the upward CELL, plus `LauncherConfig.AIM_OFFSET_DEG`.
+Menu details: `launch(count)` = `launchStateMachine.start(count)` (feeding an empty slot does no harm); `cancelLaunch()` = `launchStateMachine.cancel()` (Auto's launch timeout, Test: Launch state machine): balls held, flywheel at idle; `stop()` (from `Subsystem`) also stops the flywheel. `holdPreloads()`: Auto INIT only, grip the 4 POLLEN (G304). `getAimHeadingDeg()`: the heading that faces the upward CELL, plus `LauncherConfig.AIM_OFFSET_DEG`.
 
 **A state machine that needs two subsystems' mechanisms** means those jobs belong together: merge the subsystems (mentor decision), never let a state machine reach into another subsystem.
 
@@ -655,10 +655,10 @@ Park-by guard: `if (robot.clock.secondsSinceStart() > AutoConfig.PARK_BY_S && st
 | OpMode | Builds | Buttons |
 | --- | --- | --- |
 | `Test: Drive` | `new Drive(hardwareMap)` | sticks, Y, X, A/B assists (pose set to the field centre at start) |
-| `Test: Intake`, `Test: Feeder`, `Test: Launcher` | that mechanism only | one button per verb; telemetry shows every question's answer |
+| `Test: Intake`, `Test: Feeder`, `Test: Flywheel` | that mechanism only | one button per verb; telemetry shows every question's answer |
 | `Test: HIVE Camera` | `HiveCamera` | gamepad 1 D-pad left/right = alliance, B = flip the upward CELL. State and fps, tags seen, range and bearing, the robot under the CELL and on the field (`FieldPaths.fieldPoseFromUpCell`), other CELL, picture age, "not calibrated". `stop()` closes the webcam |
 | `Test: Object Camera` | `ObjectCamera` | no buttons. Each colour seen (red NECTAR, blue NECTAR, POLLEN), with its offset |
-| `Test: Launch` | `Robot` | start / cancel, shows state and history |
+| `Test: Launch state machine` | `Robot` | start / cancel, shows state and history |
 | `Test: Parts` | nothing but `hardwareMap` (`tryGet`) | D-pad up/down picks a device from `HardwareNames.ALL_DEVICES` (missing ones listed); left stick Y = motor or continuous-servo power (≤ `ControlsConfig.PARTS_TEST_MAX_POWER`), right stick Y = servo nudge, X = servo middle. Each device is tried as `DcMotorEx`, `Servo` and `CRServo`; it shows the direction as wired (the `HardwareNames` REVERSED values are not applied) |
 | `Robot Check` | Pinpoint and drive motors from `hardwareMap.tryGet` (no follower) | Steps BATTERY, PINPOINT, GYRO_STILL, DRIVE_MOTORS, LOGGER, DONE; A = next, B = repeat; in DRIVE_MOTORS A = forward, X = wrong way; limits `HealthConfig.CHECK_*`; ends READY FOR MATCH |
 | `Log Viewer` | nothing (`helpers/LogSummary`) | D-pad picks one of the 10 newest logs; A reloads. Works in INIT |

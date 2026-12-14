@@ -31,7 +31,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * at a time). Long: lower it. Repeat until all 4 go in, then type the number into LauncherConfig.
  * Change MIN_FEED_RPM with it (about 100 below LAUNCH_RPM).
  */
-@TeleOp(name = "Test: Launch", group = "Tests")
+@TeleOp(name = "Test: Launch state machine", group = "Tests")
 public class LaunchTest extends OpMode {
 
     private Telemetry t;

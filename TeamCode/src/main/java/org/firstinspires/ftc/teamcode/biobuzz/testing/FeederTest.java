@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Feeder;
  * the flywheel. If it turns the other way, flip SERVO_FEEDER_REVERSED in HardwareNames.
  * Let go: it stops and keeps the balls back. Try FeederConfig.FEED_POWER and UNJAM_POWER
  * live in the Dashboard, then type good values into FeederConfig.java.
- * The flywheel is NOT running here: to watch balls fly, use "Test: Launch".
+ * The flywheel is NOT running here: to watch balls fly, use "Test: Launch state machine".
  */
 @TeleOp(name = "Test: Feeder", group = "Tests")
 public class FeederTest extends OpMode {
