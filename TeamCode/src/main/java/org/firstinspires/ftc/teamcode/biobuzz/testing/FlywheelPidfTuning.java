@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.HardwareNames;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.LauncherConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.BatteryMonitor;
+import org.firstinspires.ftc.teamcode.biobuzz.helpers.GamepadInput;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -49,6 +50,7 @@ public class FlywheelPidfTuning extends OpMode {
 
     private DcMotorEx flywheel;
     private BatteryMonitor battery;
+    private GamepadInput pad;
     private boolean running = false;
     private double topTicksPerSecond = 0;
     private double startVolts = 0;      // before full power
@@ -66,11 +68,15 @@ public class FlywheelPidfTuning extends OpMode {
         flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);   // the encoder is still read
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         battery = new BatteryMonitor(hardwareMap);
+        pad = new GamepadInput(gamepad1);
     }
 
     @Override
     public void loop() {
-        if (gamepad1.x && !running) {
+        boolean measure = pad.isXPressed();
+        boolean stop = pad.isBPressed();
+
+        if (measure && !running) {
             running = true;
             topTicksPerSecond = 0;   // a new measurement
             startVolts = battery.getVoltage();
@@ -78,7 +84,7 @@ public class FlywheelPidfTuning extends OpMode {
             logStatus = "";
             flywheel.setPower(1.0);
         }
-        if (gamepad1.b && running) {
+        if (stop && running) {
             running = false;
             flywheel.setPower(0);
             writeLogRow();
