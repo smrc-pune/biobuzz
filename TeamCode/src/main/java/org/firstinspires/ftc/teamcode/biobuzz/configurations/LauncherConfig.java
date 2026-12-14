@@ -18,6 +18,7 @@ import com.acmerobotics.dashboard.config.Config;
  * STARTING NUMBERS: from goBILDA's example code for the StarterBot (1:1 bare motor, 96 mm
  * wheel): 1250 ticks/s = about 2680 RPM, feed above 1200 ticks/s = about 2570 RPM
  * (docs/DESIGN-REVIEW.md, section 14, H6).
+ * LAUNCH_RPM 4500, MIN_FEED_RPM 4250 (2026-12-14; goBILDA's were 2680 and 2570).
  * PIDF 1.30 / 0.13 / 0 / 13.0 (2026-12-14), from REV's formulas: P = 0.1 x F, I = 0.1 x P
  * (docs/PIDF_TUNING.md). goBILDA's were 40 / 0 / 0 / 12.5.
  *
@@ -36,8 +37,8 @@ public class LauncherConfig {
     public static double SPEED_TOLERANCE_RPM = 100;   // "up to speed" when this close to the target
 
     // ---- The launch speed (see above) ----
-    public static double LAUNCH_RPM = 2680;           // the ONE launch speed, tuned from our launch spot
-    public static double MIN_FEED_RPM = 2570;         // the windmill turns only while the flywheel is at least this fast.
+    public static double LAUNCH_RPM = 4500;           // the ONE launch speed, tuned from our launch spot
+    public static double MIN_FEED_RPM = 4250;         // the windmill turns only while the flywheel is at least this fast.
                                                       // Change it with LAUNCH_RPM: about 100 below it
 
     // ---- Launching (LaunchStateMachine) ----
