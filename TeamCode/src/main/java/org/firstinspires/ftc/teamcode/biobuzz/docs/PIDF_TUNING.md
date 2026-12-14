@@ -17,8 +17,13 @@ controller in the hub** then holds the speed by itself, many times faster than o
 | --- | --- | --- |
 | `SPEED_F` | "Feed forward": the power the controller gives for the speed we ask for. Does most of the work | First |
 | `SPEED_P` | Pushes harder the further the speed is from the target, for example when a ball slows the wheel | Second |
-| `SPEED_I` | Slowly removes an error that stays | Leave at 0 |
+| `SPEED_I` | Slowly removes an error that stays | Keep it at 0.1 × P |
 | `SPEED_D` | Damps fast changes | Leave at 0 |
+
+**Our starting numbers** (`LauncherConfig`): P 1.30, I 0.13, D 0, F 13.00. They come from REV's
+formulas: F = 32767 ÷ top ticks per second, P = 0.1 × F, I = 0.1 × P, D = 0
+([REV PIDF tuning guide](https://docs.revrobotics.com/first-global/fgc-pid)). Steps 1 and 2
+check them on our robot.
 
 `Launcher.update()` sends new numbers as soon as they change in the Dashboard, so you tune
 **live, while the flywheel spins**.
@@ -58,11 +63,13 @@ should be → `TICKS_PER_REV` is wrong. Fix it first.
 **Good:** the RPM levels off close to the target, usually a little below it.
 Well below → raise F a little. Above → lower F a little.
 
-## Step 2: add P
+## Step 2: add P and I
 
-1. Start with `SPEED_P = 10`.
+1. Start with REV's numbers: `SPEED_P` = 0.1 × F, `SPEED_I` = 0.1 × P, `SPEED_D` = 0
+   (F 13.00 → P 1.30, I 0.13).
 2. Press **B**, then **A**, and watch the climb on the graph.
-3. Raise P step by step: 10 → 20 → 40 → 80 …
+3. Too slow to reach the target, or slow to recover after a ball? Double P (and keep I at
+   0.1 × P): 1.3 → 2.6 → 5 → 10 → 20 …
 4. When the RPM **overshoots and wobbles** around the target, go back to the last value that
    did not.
 
@@ -71,8 +78,8 @@ Well below → raise F a little. Above → lower F a little.
 
 ## I and D
 
-Leave both at 0; a flywheel rarely needs them. If the speed stays 50–100 RPM short after Step 1
-and Step 2, raise F a little. That is simpler than adding I.
+Keep I at 0.1 × P, and D at 0; a flywheel rarely needs more. If the speed stays 50–100 RPM short
+after Step 2, raise F a little. That is simpler than raising I.
 
 ## Step 3: check with balls
 

@@ -16,8 +16,10 @@ import com.acmerobotics.dashboard.config.Config;
  * TODO(BioBuzz): tune LAUNCH_RPM with "Test: Launch state machine" from the launch spot.
  *
  * STARTING NUMBERS: from goBILDA's example code for the StarterBot (1:1 bare motor, 96 mm
- * wheel): 1250 ticks/s = about 2680 RPM, feed above 1200 ticks/s = about 2570 RPM,
- * PIDF 40 / 0 / 0 / 12.5 (docs/DESIGN-REVIEW.md, section 14, H6).
+ * wheel): 1250 ticks/s = about 2680 RPM, feed above 1200 ticks/s = about 2570 RPM
+ * (docs/DESIGN-REVIEW.md, section 14, H6).
+ * PIDF 1.30 / 0.13 / 0 / 13.0 (2026-12-14), from REV's formulas: P = 0.1 x F, I = 0.1 x P
+ * (docs/PIDF_TUNING.md). goBILDA's were 40 / 0 / 0 / 12.5.
  *
  * Live edits in FTC Dashboard are LOST when the app restarts; type good values back in here.
  */
@@ -26,10 +28,10 @@ public class LauncherConfig {
     // ---- The flywheel motor ----
     public static double TICKS_PER_REV = 28;      // encoder ticks per flywheel turn (goBILDA bare motor: 28)
     // Flywheel PIDF: tune with Test: Flywheel, step by step in docs/PIDF_TUNING.md.
-    public static double SPEED_P = 40;            // velocity control (PIDF) inside the motor controller
-    public static double SPEED_I = 0;
-    public static double SPEED_D = 0;
-    public static double SPEED_F = 12.5;
+    public static double SPEED_P = 1.30;          // velocity control (PIDF) inside the motor controller
+    public static double SPEED_I = 0.13;
+    public static double SPEED_D = 0.0;
+    public static double SPEED_F = 13.00;
     public static double IDLE_RPM = 0;            // speed between launches (0 = stopped)
     public static double SPEED_TOLERANCE_RPM = 100;   // "up to speed" when this close to the target
 
