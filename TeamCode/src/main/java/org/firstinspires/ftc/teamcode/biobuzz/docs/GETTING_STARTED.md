@@ -36,7 +36,8 @@ On the Driver Station: the **TeleOp** list (or **Autonomous** list) → pick an 
 | Group | OpModes |
 | --- | --- |
 | BioBuzz | BioBuzz TeleOp, BioBuzz Auto (the match OpModes) |
-| Tests | Test: Drive, Test: Parts, Test: Intake, Feeder, Launcher, Camera, Launch, Robot Check, Log Viewer |
+| Tests | Test: Drive, Test: Parts, Test: Intake, Feeder, Flywheel, HIVE Camera, Object Camera, Launch state machine, Robot Check, Log Viewer |
+| Tuning | Tuning: Flywheel PIDF (once, on a new robot: `PIDF_TUNING.md`) |
 | Field Checks | Field Check 01 ... 13 |
 
 First time on a new robot: follow **`NEW_ROBOT_CHECKLIST.md`**, step by step. It starts with

@@ -22,18 +22,23 @@ controller in the hub** then holds the speed by itself, many times faster than o
 
 **Our starting numbers** (`LauncherConfig`): P 1.30, I 0.13, D 0, F 13.00. They come from REV's
 formulas: F = 32767 ÷ top ticks per second, P = 0.1 × F, I = 0.1 × P, D = 0
-([REV PIDF tuning guide](https://docs.revrobotics.com/first-global/fgc-pid)). Steps 1 and 2
-check them on our robot.
+([REV PIDF tuning guide](https://docs.revrobotics.com/first-global/fgc-pid)). **Tuning: Flywheel PIDF**
+measures our flywheel and works them out for you (Step 1).
 
 `Launcher.update()` sends new numbers as soon as they change in the Dashboard, so you tune
 **live, while the flywheel spins**.
 
 ## Before you start
 
-- A **charged battery** (12.5 V or more). A low battery makes the same numbers give less speed.
+- A **charged battery** (12.5 V or more). The top speed, and so F, depends on it.
 - Nothing in front of the flywheel, and no balls in the robot.
-- Deploy, run **Test: Flywheel** (`testing/LauncherTest.java`).
-  Gamepad 1: **A** = spin up to `LAUNCH_RPM`, **Y** = idle speed, **B** = stop.
+- Two OpModes (gamepad 1):
+
+  | OpMode | Buttons | For |
+  | --- | --- | --- |
+  | **Tuning: Flywheel PIDF** (`testing/FlywheelPidfTuning.java`) | **X** = full power and measure, **B** = stop | Step 1, once: measure the top speed and get the numbers |
+  | **Test: Flywheel** (`testing/LauncherTest.java`) | **A** = spin up to `LAUNCH_RPM`, **Y** = idle, **B** = stop | Steps 0 and 2: check the speed, adjust P live |
+
 - Join the robot's Wi-Fi and open FTC Dashboard: **[http://192.168.43.1:8080/dash](http://192.168.43.1:8080/dash)**
   (`GETTING_STARTED.md`, section 5). Use the **Configuration** box (`LauncherConfig`), and the
   **Graph** view with `launcher_rpm` and `launcher_target_rpm`.
@@ -43,35 +48,34 @@ check them on our robot.
 ## Step 0: check `TICKS_PER_REV`
 
 Every speed is worked out from this number (28 for a goBILDA motor without a gearbox).
-Press A and compare the RPM shown with what the motor can do. **About double or half** of what it
-should be → `TICKS_PER_REV` is wrong. Fix it first.
+In **Tuning: Flywheel PIDF**, press **X** and compare the RPM shown with what the motor can do.
+**About double or half** of what it should be → `TICKS_PER_REV` is wrong. Fix it first.
+(The ticks per second, and so the PIDF numbers, do not depend on it.)
 
-## Step 1: find F (P, I, D all 0)
+## Step 1: measure, and get the numbers (Tuning: Flywheel PIDF, once)
 
-1. Set `SPEED_P = 0`, `SPEED_I = 0`, `SPEED_D = 0`.
-2. Write down `LAUNCH_RPM`, then set it to **6000** (more than the motor can reach).
-3. Press **A**. The motor now runs at full power. Read the RPM it levels off at: the **top RPM**.
-4. Work out F:
+1. Run **Tuning: Flywheel PIDF**. Press **X**: the flywheel runs at full power with no speed
+   control.
+2. Wait until **Top speed** stops rising (about 3 s), then press **B**.
+3. The telemetry shows `SPEED_F`, `SPEED_P`, `SPEED_I` and `SPEED_D`, worked out with REV's
+   formulas:
 
    ```
-   top ticks per second = top RPM × TICKS_PER_REV ÷ 60
-   SPEED_F              = 32767 ÷ top ticks per second
+   F = 32767 ÷ top speed in ticks per second
+   P = 0.1 × F        I = 0.1 × P        D = 0
    ```
 
-   Example: top RPM 5800, `TICKS_PER_REV` 28 → 5800 × 28 ÷ 60 = 2707 → F = 32767 ÷ 2707 ≈ **12.1**.
-5. Put `LAUNCH_RPM` back, set `SPEED_F`, press **B**, then **A**.
+   Example: top speed 2520 ticks/s → F = 13.00, P = 1.30, I = 0.13.
+4. Type them into `LauncherConfig` in the Dashboard's Configuration box.
+5. Stop it, run **Test: Flywheel** and press **A**. **Good:** the RPM levels off close to
+   `LAUNCH_RPM`. Well below → raise `SPEED_F` a little in the Dashboard. Above → lower it a little.
 
-**Good:** the RPM levels off close to the target, usually a little below it.
-Well below → raise F a little. Above → lower F a little.
+## Step 2: raise P if it is too slow (Test: Flywheel)
 
-## Step 2: add P and I
-
-1. Start with REV's numbers: `SPEED_P` = 0.1 × F, `SPEED_I` = 0.1 × P, `SPEED_D` = 0
-   (F 13.00 → P 1.30, I 0.13).
-2. Press **B**, then **A**, and watch the climb on the graph.
-3. Too slow to reach the target, or slow to recover after a ball? Double P (and keep I at
-   0.1 × P): 1.3 → 2.6 → 5 → 10 → 20 …
-4. When the RPM **overshoots and wobbles** around the target, go back to the last value that
+1. In **Test: Flywheel**, press **B**, then **A**, and watch the climb on the graph.
+2. Too slow to reach the target? Double `SPEED_P` in the Dashboard (and keep I at 0.1 × P):
+   1.3 → 2.6 → 5 → 10 → 20 …
+3. When the RPM **overshoots and wobbles** around the target, go back to the last value that
    did not.
 
 **Good:** reaches the target within about **1 s**, overshoots very little, and the telemetry shows

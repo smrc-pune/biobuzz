@@ -56,7 +56,7 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 | `HEADING JUMP .. deg: robot-centric` | The heading changed impossibly fast | Pinpoint cable / power dip; Y facing away |
 | `<mechanism> FAULTED: <reason>` | An error inside that mechanism (often a cable) | Check its cable and name; `Test: Parts` |
 | `hiveCamera FAULTED: no pictures ...` or `camera ERROR` | The webcam stopped (USB cable), or the picture size is wrong | USB cable; `CameraConfig.WEBCAM_WIDTH_PX` (`CAMERA_GUIDE.md`). The camera fix stops until the next INIT |
-| `LAUNCHER TIMEOUT: .. of .. RPM` | The flywheel never reached its speed | Battery; `LauncherConfig` PIDF and `TICKS_PER_REV` (`Test: Flywheel`) |
+| `LAUNCHER TIMEOUT: .. of .. RPM` | The flywheel never reached its speed | Battery; `LauncherConfig` PIDF and `TICKS_PER_REV` (`Tuning: Flywheel PIDF`, `PIDF_TUNING.md`) |
 | `LOG OFF: ...` | The match log could not be written | Free storage; it never stops the robot |
 
 ## Symptoms

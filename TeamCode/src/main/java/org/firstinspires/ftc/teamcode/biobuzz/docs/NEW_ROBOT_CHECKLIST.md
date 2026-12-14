@@ -132,7 +132,8 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
 - [ ] **Test: Intake**: `IntakeConfig.COLLECT_POWER`, `REVERSE_POWER`, and the side wheels' `SIDE_COLLECT_POWER`, `SIDE_REVERSE_POWER`.
 - [ ] **Test: Feeder**: `FeederConfig.FEED_POWER` (hold A: the windmill pushes balls toward
       the flywheel), `UNJAM_POWER` (hold B).
-- [ ] **Test: Flywheel**: `LauncherConfig.SPEED_F`, then `SPEED_P`; check `TICKS_PER_REV`
+- [ ] **Tuning: Flywheel PIDF**: X measures and shows `LauncherConfig.SPEED_F`, `SPEED_P`, `SPEED_I`;
+      type them in, then check with **Test: Flywheel**; check `TICKS_PER_REV`
       (`PIDF_TUNING.md`).
 - [ ] **Test: Launch state machine** (needs step 6), robot on our launch spot facing the CELL:
       `LauncherConfig.LAUNCH_RPM` (and `MIN_FEED_RPM`, about 100 below it), then `FEED_TOTAL_MS`.

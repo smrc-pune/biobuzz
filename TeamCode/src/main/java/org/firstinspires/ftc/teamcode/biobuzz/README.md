@@ -148,6 +148,7 @@ teamcode/
       RobotCheck.java         "Robot Check" – the one-minute check before every match
       LogViewer.java          "Log Viewer" – summaries of the last 10 match logs
       IntakeTest.java, FeederTest.java, LauncherTest.java   one mechanism each
+      FlywheelPidfTuning.java   "Tuning: Flywheel PIDF" – measure the flywheel, get its PIDF numbers
       HiveCameraTest.java     "Test: HIVE Camera" – the webcam: CELL tags, where the robot is
       ObjectCameraTest.java   "Test: Object Camera" – the HuskyLens: NECTAR and POLLEN colours
       LaunchTest.java         "Test: Launch state machine" – with real balls
