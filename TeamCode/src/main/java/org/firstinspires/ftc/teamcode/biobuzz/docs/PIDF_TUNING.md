@@ -34,7 +34,7 @@ StarterBot uses P 40, I 0.
 
 | Way | OpMode | When |
 | --- | --- | --- |
-| [Manual tuning](#manual-tuning-test-flywheel) | **Test: Flywheel** (`testing/LauncherTest.java`) | You want to see each number's effect, or adjust P after the OpMode |
+| [Manual tuning](#manual-tuning-test-flywheel-speed) | **Test: Flywheel Speed** (`testing/LauncherTest.java`) | You want to see each number's effect, or adjust P after the OpMode |
 | [Tuning with the OpMode](#tuning-with-the-opmode-tuning-flywheel-pidf) | **Tuning: Flywheel PIDF** (`testing/FlywheelPidfTuning.java`) | The quick way: it measures the top speed and the full-power time, and works out F and a starting P for you |
 
 ## Before you start
@@ -47,9 +47,9 @@ StarterBot uses P 40, I 0.
 - Optional: set `TelemetryConfig.DETAILS = true`. The "Launcher PIDF" line then shows the numbers
   the motor controller really uses.
 
-## Manual tuning (Test: Flywheel)
+## Manual tuning (Test: Flywheel Speed)
 
-Deploy, run **Test: Flywheel** (`testing/LauncherTest.java`).
+Deploy, run **Test: Flywheel Speed** (`testing/LauncherTest.java`).
 Gamepad 1: **A** = spin up to `LAUNCH_RPM`, **Y** = idle speed, **B** = stop.
 
 ### Step 0: check `TICKS_PER_REV`
@@ -119,7 +119,7 @@ speed it sees. It also times how long the flywheel takes to reach `LAUNCH_RPM` a
    **Battery** shows the voltage before X, and the lowest and highest while the motor ran.
 6. Type them into `LauncherConfig` in the Dashboard's Configuration box. Each measurement is
    also saved (see "The tuning log" below), so nothing is lost if you stop too soon.
-7. Stop it, run **Test: Flywheel**, press **B**, then **A**. **Good:** the RPM levels off close
+7. Stop it, run **Test: Flywheel Speed**, press **B**, then **A**. **Good:** the RPM levels off close
    to `LAUNCH_RPM`, and reaches it in about the full-power time. Much slower → raise P as in manual
    Step 2 (from point 2). On the TrialBot, P 1.3 was far too slow; P 30 was right.
 
@@ -148,7 +148,7 @@ deleted.
 
 ## Step 3: check with balls
 
-An empty flywheel is not enough. Run **Test: Launch state machine** (`testing/LaunchTest.java`)
+An empty flywheel is not enough. Run **Test: Launch Sequence** (`testing/LaunchTest.java`)
 and watch the graph as each ball goes through:
 
 | You see | Do |

@@ -151,7 +151,7 @@ teamcode/
       FlywheelPidfTuning.java   "Tuning: Flywheel PIDF" – measure the flywheel: F, a starting P, full-power time
       HiveCameraTest.java     "Test: HIVE Camera" – the webcam: CELL tags, where the robot is
       ObjectCameraTest.java   "Test: Object Camera" – the HuskyLens: NECTAR and POLLEN colours
-      LaunchTest.java         "Test: Launch state machine" – with real balls
+      LaunchTest.java         "Test: Launch Sequence" – with real balls
     fieldchecks/            "Field Check 01" ... "Field Check 13": is our tuning still good on THIS field?
     template/               files to COPY when you add something new
       TemplateSubsystem.java      a subsystem that owns one mechanism and one state machine

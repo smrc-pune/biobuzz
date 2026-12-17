@@ -134,9 +134,9 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
       the flywheel), `UNJAM_POWER` (hold B).
 - [ ] **Tuning: Flywheel PIDF**: X measures and shows `LauncherConfig.SPEED_F`, a starting `SPEED_P` (I = 0), and
       the full-power time to `LAUNCH_RPM` (set `SPIN_UP_TIMEOUT_MS` above it);
-      type them in, then check with **Test: Flywheel**; check `TICKS_PER_REV`
+      type them in, then check with **Test: Flywheel Speed**; check `TICKS_PER_REV`
       (`PIDF_TUNING.md`).
-- [ ] **Test: Launch state machine** (needs step 6), robot on our launch spot facing the CELL:
+- [ ] **Test: Launch Sequence** (needs step 6), robot on our launch spot facing the CELL:
       `LauncherConfig.LAUNCH_RPM` (and `MIN_FEED_RPM`, about 100 below it), then `FEED_TOTAL_MS`.
 - [ ] A new mechanism that is not in the code yet? Follow `HOW_TO_ADD_A_MECHANISM.md`.
 

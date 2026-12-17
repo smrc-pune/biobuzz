@@ -21,7 +21,7 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 
 1. Join the robot's Wi-Fi and open **http://192.168.43.1:8080/dash**.
 2. In the **OpMode** box, pick the test from the list: `Robot Check`, `Test: Parts`,
-   `Test: Flywheel`, `Field Check 05: Spin`, ... (the same names as on the Driver Station).
+   `Test: Flywheel Speed`, `Field Check 05: Spin`, ... (the same names as on the Driver Station).
 3. Press **INIT**, then **START**. Press **STOP** to end it. Stop on the Driver Station
    works too.
 4. Read the **Telemetry** box: it shows the same lines as the Driver Station.

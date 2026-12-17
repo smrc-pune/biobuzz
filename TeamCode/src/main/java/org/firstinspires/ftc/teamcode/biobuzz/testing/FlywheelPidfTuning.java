@@ -32,11 +32,11 @@ import java.util.Locale;
  * keeps the highest speed it sees. From it:
  *   F = 32767 / top speed in ticks per second (REV's formula, docs.revrobotics.com/first-global/fgc-pid).
  *   P = 0.1 x F is REV's STARTING point only. It is usually far too low: the TrialBot needed
- *       P 30 (REV gave 1.3), goBILDA's StarterBot uses 40. Find P with "Test: Flywheel".
+ *       P 30 (REV gave 1.3), goBILDA's StarterBot uses 40. Find P with "Test: Flywheel Speed".
  *   I = 0 and D = 0. REV says I = 0.1 x P, but on the TrialBot any I made the flywheels
  *       overshoot and stay too fast.
  * Type them into LauncherConfig (SPEED_F, SPEED_P, SPEED_I, SPEED_D), then tune P with
- * "Test: Flywheel".
+ * "Test: Flywheel Speed".
  *
  * FULL-POWER TIME: how long the flywheel takes from X to LAUNCH_RPM at full power. No PIDF can
  * get there faster, so this is the shortest spin-up time possible. SPIN_UP_TIMEOUT_MS must be
@@ -137,7 +137,7 @@ public class FlywheelPidfTuning extends OpMode {
             showFullPowerTime();
             telemetry.addLine("Type into LauncherConfig:");
             telemetry.addData("SPEED_F", "%.2f", f);
-            telemetry.addData("SPEED_P", "%.2f to start; raise it in Test: Flywheel", p);
+            telemetry.addData("SPEED_P", "%.2f to start; raise it in Test: Flywheel Speed", p);
             telemetry.addData("SPEED_I", "0 (I makes a flywheel overshoot)");
             telemetry.addData("SPEED_D", "0");
             telemetry.addData("Battery", "%.1f V before, %.1f V lowest, %.1f V highest",
