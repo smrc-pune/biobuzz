@@ -8,6 +8,9 @@ Every OpMode run (matches, tests, Field Checks) writes one CSV file on the Contr
 - Folder on the Control Hub: `/sdcard/FIRST/data/biobuzz-logs/` (not the SDK's own `matchlogs/`).
 - Not a match log: **Tuning: Flywheel PIDF** writes `/sdcard/FIRST/data/biobuzz-tuning/pidf_tuning.csv`, one row per
   measurement (`PIDF_TUNING.md`, "The tuning log").
+- **Test: Flywheel Speed** writes a normal match log (`..._LauncherTest_...csv`): one `SPIN_UP`
+  event per run (PIDF, spin-up time, top RPM, overshoot, battery) and DATA rows with the RPM,
+  the target, `run`, `speed_p`, `speed_i`, `speed_f` and `battery_v`.
 - Name: `<yyyy-MM-dd_HH-mm-ss>_<OpMode>_<ALLIANCE>.csv`, for example
   `2026-10-18_14-32-05_BioBuzzAuto_RED.csv`. Time first, so they sort in the order they ran.
 - The newest `LogConfig.KEEP_FILES` (100) files are kept.

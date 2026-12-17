@@ -52,6 +52,23 @@ StarterBot uses P 40, I 0.
 Deploy, run **Test: Flywheel Speed** (`testing/LauncherTest.java`).
 Gamepad 1: **A** = spin up to `LAUNCH_RPM`, **Y** = idle speed, **B** = stop.
 
+**Spin-up time and top RPM:** press **B**, wait for the flywheel to stop, then press **A**. The
+telemetry shows how long it takes to get within `SPEED_TOLERANCE_RPM` of `LAUNCH_RPM` (what a
+launch waits for). It keeps watching for 2 s more and shows the **Top RPM** and how far above the
+target it went: the overshoot. Longer than `SPIN_UP_TIMEOUT_MS` → a real launch stops with
+LAUNCHER TIMEOUT (a CHECK line says so). Overshoot of more than about 100 RPM → P is too high.
+
+Each run is saved in the match log (`/sdcard/FIRST/data/biobuzz-logs/..._LauncherTest_...csv`)
+as one `SPIN_UP` event, for example:
+
+```
+EVENT,12.4,SPIN_UP:run=2 end=done p=5.000 i=0.0000 d=0.000 f=13.000 target=4500 from_rpm=0 time_s=1.62 max_rpm=4560 overshoot=60 battery_v=12.9 min_battery_v=11.8
+```
+
+`min_battery_v` is the lowest battery voltage during the run: it drops while the motor speeds up
+from stopped. `time_s=-1.00` means the target was never reached (`end=` says what stopped the
+run). The DATA rows have the RPM 20 times a second, so the whole curve can be graphed later.
+
 ### Step 0: check `TICKS_PER_REV`
 
 Every speed is worked out from this number (28 for a goBILDA motor without a gearbox).
@@ -80,7 +97,7 @@ Well below → raise F a little. Above → lower F a little.
 
 1. Start with REV's P: `SPEED_P` = 0.1 × F, `SPEED_I` = 0, `SPEED_D` = 0 (F 13.00 → P 1.30).
    REV also says I = 0.1 × P, but on the TrialBot any I made the flywheels overshoot.
-2. Press **B**, then **A**, and watch the climb on the graph.
+2. Press **B**, then **A**, and watch the climb on the graph and the **spin-up time**.
 3. Too slow to reach the target, or slow to recover after a ball? Double P:
    1.3 → 2.6 → 5 → 10 → 20 … (the TrialBot ended at 30).
 4. When the RPM **overshoots and wobbles** around the target, go back to the last value that

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.biobuzz.testing;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.LauncherConfig;
@@ -23,6 +24,13 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Launcher;
  * STEP BY STEP: docs/PIDF_TUNING.md. First get SPEED_F, P and I from "Tuning: Flywheel PIDF".
  * WHAT TO WATCH: RPM should reach the target within about a second and stay there
  * ("READY"). Open the Dashboard's Graph view: launcher_rpm and launcher_target_rpm.
+ * SPIN-UP TIME: start from stopped (B), then press A. "Spin-up time" counts how long the flywheel
+ * takes to get within SPEED_TOLERANCE_RPM of LAUNCH_RPM (what a launch waits for). Over
+ * SPIN_UP_TIMEOUT_MS, a real launch would stop with LAUNCHER TIMEOUT.
+ * TOP RPM: the fastest RPM from A until SETTLE_SECONDS after the target is reached. Above the
+ * target = overshoot (P too high).
+ * THE LOG: each run is one SPIN_UP event in the match log, with the PIDF, the time, the top RPM
+ * and the battery. The DATA rows have the RPM 20 times a second (docs/MATCH_LOGS.md).
  *   Slow to reach it, or sags after each ball -> raise LauncherConfig.SPEED_F, then SPEED_P.
  *   Overshoots and wobbles -> lower SPEED_P.
  *   RPM reads about double or half of what it should -> TICKS_PER_REV is wrong.
@@ -36,6 +44,18 @@ public class LauncherTest extends OpMode {
     private GamepadInput pad;
     private BatteryMonitor battery;
     private Launcher launcher;
+
+    // Spin-up timing: starts when A is pressed. One run ends SETTLE_SECONDS after the target is
+    // reached (to catch any overshoot), or when A, Y, B or STOP is pressed first.
+    private static final double SETTLE_SECONDS = 2.0;
+    private final ElapsedTime spinUpTimer = new ElapsedTime();
+    private boolean timing = false;
+    private int runNumber = 0;
+    private double startRpm = 0;
+    private double startVolts = 0;
+    private double secondsToTarget = -1;   // -1 = not reached yet
+    private double maxRpm = 0;             // the fastest RPM in this run
+    private double minVolts = 0;           // the lowest battery voltage in this run (it drops while the motor speeds up)
 
     @Override
     public void init() {
@@ -57,21 +77,30 @@ public class LauncherTest extends OpMode {
         boolean stop = pad.isBPressed();
 
         if (spinUp) {
+            finishRun("A pressed again");
             launcher.spinUp();
+            startRun();
         }
         if (idle) {
+            finishRun("idle (Y)");
             launcher.idle();
         }
         if (stop) {
+            finishRun("stopped (B)");
             launcher.runStop();
         }
         launcher.runUpdate();
+        if (timing) {
+            watchRun();
+        }
+        writeLogRow();
 
         t.addLine("A = spin up   Y = idle   B = stop");
         t.addData("LAUNCH_RPM", "%.0f", LauncherConfig.LAUNCH_RPM);
         t.addData("getRpm() / getTargetRpm()", "%.0f / %.0f", launcher.getRpm(), launcher.getTargetRpm());
         t.addData("isUpToSpeed()", launcher.isUpToSpeed());
         t.addData("isFaulted()", launcher.isFaulted());
+        showRun();
         t.addData("Battery", "%.1f V", battery.getVoltage());
         launcher.addTelemetry(t);
         FieldDrawing.graph("launcher_rpm", launcher.getRpm());
@@ -80,8 +109,92 @@ public class LauncherTest extends OpMode {
         t.update();
     }
 
+    /** A was pressed: start a new run. */
+    private void startRun() {
+        spinUpTimer.reset();
+        timing = true;
+        runNumber++;
+        startRpm = launcher.getRpm();
+        startVolts = battery.getVoltage();
+        minVolts = startVolts;
+        secondsToTarget = -1;
+        maxRpm = 0;
+    }
+
+    /** Every loop of a run: when the flywheel first gets close enough, and the top RPM. */
+    private void watchRun() {
+        double seconds = spinUpTimer.seconds();
+        if (secondsToTarget < 0 && launcher.isUpToSpeed()) {
+            secondsToTarget = seconds;
+        }
+        maxRpm = Math.max(maxRpm, launcher.getRpm());
+        minVolts = Math.min(minVolts, battery.getVoltage());
+
+        boolean settled = secondsToTarget >= 0 && seconds >= secondsToTarget + SETTLE_SECONDS;
+        if (settled) {
+            finishRun("done");
+        }
+    }
+
+    /** End the run (if one is going) and write it to the log as one SPIN_UP event. */
+    private void finishRun(String how) {
+        if (!timing) {
+            return;
+        }
+        timing = false;
+        double target = launcher.getTargetRpm();
+        MatchLogger.event("SPIN_UP", String.format(
+                "run=%d end=%s p=%.3f i=%.4f d=%.3f f=%.3f target=%.0f from_rpm=%.0f time_s=%.2f"
+                        + " max_rpm=%.0f overshoot=%.0f battery_v=%.1f min_battery_v=%.1f",
+                runNumber, how, LauncherConfig.SPEED_P, LauncherConfig.SPEED_I, LauncherConfig.SPEED_D,
+                LauncherConfig.SPEED_F, target, startRpm, secondsToTarget,
+                maxRpm, maxRpm - target, startVolts, minVolts));
+    }
+
+    /** One DATA row: the RPM and the target (from the Launcher), the run, the PIDF and the battery. */
+    private void writeLogRow() {
+        if (!MatchLogger.isRowDue()) {
+            return;
+        }
+        launcher.addLogData();
+        MatchLogger.value("run", timing ? runNumber : 0);
+        MatchLogger.value("speed_p", LauncherConfig.SPEED_P);
+        MatchLogger.value("speed_i", LauncherConfig.SPEED_I);
+        MatchLogger.value("speed_f", LauncherConfig.SPEED_F);
+        MatchLogger.value("battery_v", battery.getVoltage());
+        MatchLogger.endRow();
+    }
+
+    private void showRun() {
+        if (runNumber == 0) {
+            t.addData("Spin-up time", "press B, wait, then A");
+            return;
+        }
+        String time;
+        if (secondsToTarget >= 0) {
+            time = String.format("%.2f s", secondsToTarget);
+        } else if (timing) {
+            time = String.format("%.1f s so far...", spinUpTimer.seconds());
+        } else {
+            time = "not reached";
+        }
+        t.addData("Run " + runNumber + " spin-up time", "%s (from %.0f rpm)", time, startRpm);
+        t.addData("Top RPM", "%.0f (%+.0f vs target)", maxRpm, maxRpm - launcher.getTargetRpm());
+        if (timing && secondsToTarget >= 0) {
+            t.addLine("Watching for overshoot...");
+        } else if (!timing) {
+            t.addLine("Run " + runNumber + " saved in the log");
+        }
+        double limit = LauncherConfig.SPIN_UP_TIMEOUT_MS / 1000.0;
+        boolean tooSlow = (secondsToTarget > limit) || (secondsToTarget < 0 && timing && spinUpTimer.seconds() > limit);
+        if (tooSlow) {
+            t.addLine(String.format("CHECK: slower than SPIN_UP_TIMEOUT_MS (%.1f s): a launch would time out", limit));
+        }
+    }
+
     @Override
     public void stop() {
+        finishRun("STOP");
         launcher.runStop();
         MatchLogger.stop("");
     }
