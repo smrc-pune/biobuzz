@@ -10,7 +10,9 @@ Every OpMode run (matches, tests, Field Checks) writes one CSV file on the Contr
   measurement (`PIDF_TUNING.md`, "The tuning log").
 - **Test: Flywheel Speed** writes a normal match log (`..._LauncherTest_...csv`): one `SPIN_UP`
   event per run (PIDF, spin-up time, top RPM, overshoot, battery) and DATA rows with the RPM,
-  the target, `run`, `speed_p`, `speed_i`, `speed_f` and `battery_v`.
+  the target, `run`, `speed_p`, `speed_i`, `speed_f` and `battery_v`. Each run is also one row in
+  `/sdcard/FIRST/data/biobuzz-tuning/spin_up.csv`, which is never deleted (`PIDF_TUNING.md`,
+  "The spin-up log").
 - Name: `<yyyy-MM-dd_HH-mm-ss>_<OpMode>_<ALLIANCE>.csv`, for example
   `2026-10-18_14-32-05_BioBuzzAuto_RED.csv`. Time first, so they sort in the order they ran.
 - The newest `LogConfig.KEEP_FILES` (100) files are kept.

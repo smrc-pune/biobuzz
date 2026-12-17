@@ -69,6 +69,25 @@ EVENT,12.4,SPIN_UP:run=2 end=done p=5.000 i=0.0000 d=0.000 f=13.000 target=4500 
 from stopped. `time_s=-1.00` means the target was never reached (`end=` says what stopped the
 run). The DATA rows have the RPM 20 times a second, so the whole curve can be graphed later.
 
+**The spin-up log.** Match logs are deleted after `LogConfig.KEEP_FILES` (100) files, so each run
+is also one row in **`/sdcard/FIRST/data/biobuzz-tuning/spin_up.csv`**, next to `pidf_tuning.csv`,
+which is never deleted (the telemetry's "Log" line says where it went). Copy it the same way:
+`adb pull /sdcard/FIRST/data/biobuzz-tuning/`.
+
+| Column | Is |
+| --- | --- |
+| `date`, `run`, `end` | when, the run number, and what ended it (`done`, `stopped (B)`, `STOP`, ...) |
+| `battery_v`, `battery_min_v` | battery at A, and the lowest during the run |
+| `motor`, `ticks_per_rev` | the flywheel motor (`HardwareNames`) and `LauncherConfig.TICKS_PER_REV` |
+| `speed_p`, `speed_i`, `speed_d`, `speed_f` | the PIDF used for this run |
+| `target_rpm`, `from_rpm` | the target, and the RPM when A was pressed |
+| `time_s`, `spin_up_timeout_s` | the spin-up time (-1 = not reached), and `SPIN_UP_TIMEOUT_MS` in seconds |
+| `max_rpm`, `overshoot_rpm` | the top RPM, and how far above the target it went |
+
+Use it to compare PIDF numbers side by side, and to spot the same numbers getting slower over the
+weeks (battery, a worn motor, more friction). A file with older columns is renamed
+`spin_up_old_<date>.csv` and a new one started.
+
 ### Step 0: check `TICKS_PER_REV`
 
 Every speed is worked out from this number (28 for a goBILDA motor without a gearbox).
