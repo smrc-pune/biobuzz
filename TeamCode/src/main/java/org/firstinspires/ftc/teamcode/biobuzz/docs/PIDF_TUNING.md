@@ -17,12 +17,15 @@ controller in the hub** then holds the speed by itself, many times faster than o
 | --- | --- | --- |
 | `SPEED_F` | "Feed forward": the power the controller gives for the speed we ask for. Does most of the work | First |
 | `SPEED_P` | Pushes harder the further the speed is from the target, for example when a ball slows the wheel | Second |
-| `SPEED_I` | Slowly removes an error that stays | Keep it at 0.1 × P |
+| `SPEED_I` | Slowly removes an error that stays | Keep it at 0 (on the TrialBot any I made the flywheels overshoot) |
 | `SPEED_D` | Damps fast changes | Leave at 0 |
 
 **Our starting numbers** (`LauncherConfig`): P 1.30, I 0.13, D 0, F 13.00. They come from REV's
 formulas: F = 32767 ÷ top ticks per second, P = 0.1 × F, I = 0.1 × P, D = 0
-([REV PIDF tuning guide](https://docs.revrobotics.com/first-global/fgc-pid)).
+([REV PIDF tuning guide](https://docs.revrobotics.com/first-global/fgc-pid)). Only F is a good
+number from these formulas. On the TrialBot (same F, 13) P had to be about 23 times REV's (30,
+not 1.3), and any I made the flywheels overshoot and stay too fast, so I had to be 0. goBILDA's
+StarterBot uses P 40, I 0.
 
 `Launcher.update()` sends new numbers as soon as they change in the Dashboard, so you tune
 **live, while the flywheel spins**.
@@ -32,7 +35,7 @@ formulas: F = 32767 ÷ top ticks per second, P = 0.1 × F, I = 0.1 × P, D = 0
 | Way | OpMode | When |
 | --- | --- | --- |
 | [Manual tuning](#manual-tuning-test-flywheel) | **Test: Flywheel** (`testing/LauncherTest.java`) | You want to see each number's effect, or adjust P after the OpMode |
-| [Tuning with the OpMode](#tuning-with-the-opmode-tuning-flywheel-pidf) | **Tuning: Flywheel PIDF** (`testing/FlywheelPidfTuning.java`) | The quick way: it measures the top speed and works out F, P and I for you |
+| [Tuning with the OpMode](#tuning-with-the-opmode-tuning-flywheel-pidf) | **Tuning: Flywheel PIDF** (`testing/FlywheelPidfTuning.java`) | The quick way: it measures the top speed and the full-power time, and works out F and a starting P for you |
 
 ## Before you start
 
@@ -75,39 +78,50 @@ Well below → raise F a little. Above → lower F a little.
 
 ### Step 2: add P and I
 
-1. Start with REV's numbers: `SPEED_P` = 0.1 × F, `SPEED_I` = 0.1 × P, `SPEED_D` = 0
-   (F 13.00 → P 1.30, I 0.13).
+1. Start with REV's P: `SPEED_P` = 0.1 × F, `SPEED_I` = 0, `SPEED_D` = 0 (F 13.00 → P 1.30).
+   REV also says I = 0.1 × P, but on the TrialBot any I made the flywheels overshoot.
 2. Press **B**, then **A**, and watch the climb on the graph.
-3. Too slow to reach the target, or slow to recover after a ball? Double P (and keep I at
-   0.1 × P): 1.3 → 2.6 → 5 → 10 → 20 …
+3. Too slow to reach the target, or slow to recover after a ball? Double P:
+   1.3 → 2.6 → 5 → 10 → 20 … (the TrialBot ended at 30).
 4. When the RPM **overshoots and wobbles** around the target, go back to the last value that
    did not.
 
-**Good:** reaches the target within about **1 s**, overshoots very little, and the telemetry shows
+**Good:** reaches the target about as fast as the **full-power time** from Tuning: Flywheel PIDF
+(no PIDF is faster), overshoots very little, and the telemetry shows
 `isUpToSpeed()` true ("READY", within `SPEED_TOLERANCE_RPM`).
 
 ### I and D
 
-Keep I at 0.1 × P, and D at 0; a flywheel rarely needs more. If the speed stays 50–100 RPM short
+Keep I and D at 0; a flywheel rarely needs them. If the speed stays 50–100 RPM short
 after Step 2, raise F a little. That is simpler than raising I.
 
 ## Tuning with the OpMode (Tuning: Flywheel PIDF)
 
 **Tuning: Flywheel PIDF** does Step 1 and the start of Step 2 of the manual tuning for you. It
 drives the flywheel motor directly at full power, with no speed control, and keeps the highest
-speed it sees. Gamepad 1: **X** = full power and measure, **B** = stop.
+speed it sees. It also times how long the flywheel takes to reach `LAUNCH_RPM` at full power: the
+**full-power time**. Gamepad 1: **X** = full power and measure, **B** = stop.
 
-1. Run **Tuning: Flywheel PIDF**. Press **X**.
+1. Run **Tuning: Flywheel PIDF**. With the flywheel stopped, press **X**.
 2. Wait until **Top speed** stops rising (about 3 s), then press **B**.
 3. Check `TICKS_PER_REV`: the top RPM shown should be about what the motor can do. About double
    or half → fix `TICKS_PER_REV` (manual Step 0). The PIDF numbers do not depend on it.
-4. The telemetry shows `SPEED_F`, `SPEED_P`, `SPEED_I` and `SPEED_D`, worked out with REV's
-   formulas. Example: top speed 2520 ticks/s → F 13.00, P 1.30, I 0.13, D 0.
-5. Type them into `LauncherConfig` in the Dashboard's Configuration box. Each measurement is
+4. Read **Full power to 4500 RPM**. No PIDF can spin up faster than this, so it is the shortest
+   spin-up time possible.
+   - `SPIN_UP_TIMEOUT_MS` must be longer, with room for a weaker battery (a CHECK line says when
+     it is not). The TrialBot's two flywheels take about 2.7 s, so its timeout is 3500.
+   - A long time (more than about 1 s) → raise `IDLE_RPM`, so the flywheel never starts from
+     stopped after the first launch. A better PIDF cannot fix it.
+   - "NOT reached" → `LAUNCH_RPM` is above what the motor can do: lower it, or check the battery.
+5. The telemetry shows `SPEED_F`, `SPEED_P`, `SPEED_I` and `SPEED_D`. F uses REV's formula. P is
+   REV's **starting** P (0.1 × F); it is usually too low. I and D are 0.
+   Example: top speed 2520 ticks/s → F 13.00, P 1.30, I 0, D 0.
+   **Battery** shows the voltage before X, and the lowest and highest while the motor ran.
+6. Type them into `LauncherConfig` in the Dashboard's Configuration box. Each measurement is
    also saved (see "The tuning log" below), so nothing is lost if you stop too soon.
-6. Stop it, run **Test: Flywheel** and press **A**. **Good:** the RPM levels off close to
-   `LAUNCH_RPM` and reaches it within about 1 s. Too slow → raise P as in manual Step 2 (from
-   point 2).
+7. Stop it, run **Test: Flywheel**, press **B**, then **A**. **Good:** the RPM levels off close
+   to `LAUNCH_RPM`, and reaches it in about the full-power time. Much slower → raise P as in manual
+   Step 2 (from point 2). On the TrialBot, P 1.3 was far too slow; P 30 was right.
 
 ### The tuning log
 
@@ -118,13 +132,17 @@ Control Hub (the telemetry says "Log: written to ..."). Copy it like a match log
 | Column | Is |
 | --- | --- |
 | `date` | when it was measured |
-| `battery_v`, `battery_min_v` | battery before full power, and the lowest at full power |
+| `battery_v`, `battery_min_v`, `battery_max_v` | battery before full power, and the lowest and highest while the motor ran |
 | `motor`, `ticks_per_rev` | the motor (`HardwareNames`) and `LauncherConfig.TICKS_PER_REV` |
 | `top_ticks_per_s`, `top_rpm` | the top speed |
-| `speed_p`, `speed_i`, `speed_d`, `speed_f` | the numbers it showed |
+| `launch_rpm` | `LauncherConfig.LAUNCH_RPM` when X was pressed |
+| `full_power_s` | the full-power time to `launch_rpm` (`-1.00` = not reached) |
+| `speed_p`, `speed_i`, `speed_d`, `speed_f` | the numbers it showed (P is REV's starting P, I and D are 0) |
 
 Use it to compare: the same motor should give about the same top speed at the same battery
 voltage. A top speed that keeps dropping → a worn motor, or more friction in the flywheel.
+A file with older columns is renamed to `pidf_tuning_old_<date>.csv` and a new one started, so
+every row matches its header.
 The file is kept apart from the match logs, so Log Viewer does not show it and it is never
 deleted.
 
