@@ -29,16 +29,16 @@ public class LauncherConfig {
     // ---- The flywheel motor ----
     public static double TICKS_PER_REV = 28;      // encoder ticks per flywheel turn (goBILDA bare motor: 28)
     // Flywheel PIDF: tune with Tuning: Flywheel PIDF, step by step in docs/PIDF_TUNING.md.
-    public static double SPEED_P = 1.30;          // velocity control (PIDF) inside the motor controller
-    public static double SPEED_I = 0.13;
+    public static double SPEED_P = 1.145;          // velocity control (PIDF) inside the motor controller
+    public static double SPEED_I = 0.0;
     public static double SPEED_D = 0.0;
-    public static double SPEED_F = 13.00;
-    public static double IDLE_RPM = 0;            // speed between launches (0 = stopped)
+    public static double SPEED_F = 11.45;
+    public static double IDLE_RPM = 5500;            // speed between launches (0 = stopped)
     public static double SPEED_TOLERANCE_RPM = 100;   // "up to speed" when this close to the target
 
     // ---- The launch speed (see above) ----
-    public static double LAUNCH_RPM = 4500;           // the ONE launch speed, tuned from our launch spot
-    public static double MIN_FEED_RPM = 4250;         // the windmill turns only while the flywheel is at least this fast.
+    public static double LAUNCH_RPM = 6000;           // the ONE launch speed, tuned from our launch spot
+    public static double MIN_FEED_RPM = 5900;         // the windmill turns only while the flywheel is at least this fast.
                                                       // Change it with LAUNCH_RPM: about 100 below it
 
     // ---- Launching (LaunchStateMachine) ----
