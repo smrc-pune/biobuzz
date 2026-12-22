@@ -66,11 +66,44 @@ Exercise 5 in `FIRST_CHANGES.md` walks through one.
 the wall, our side, not in the LOADING ZONE. 2. A value in `AutoConfig.Start`. 3. An `if` in
 `FieldPaths.startPose(...)`.
 
-## Testing safely
+## Testing Autonomous
 
-1. **On blocks** (wheels off the floor): run BioBuzz Auto. Watch the Step line and the
-   Dashboard field: the robot drawing should follow the path.
-2. On the floor, at slow speed: lower `maxPathSpeed` in `pedro/Constants.java` while testing
-   (Pedro's speed limit for paths), then put it back.
-3. Check the log: every step change is a `CHANGE:Auto` event; no `TIMEOUT` lines.
-4. At the end of Auto, start BioBuzz TeleOp: it should say "Pose from auto ... S2 ready".
+There is no simulator: Auto is tested on the robot, from the safest test to the most real.
+Do the steps in order; each one needs the ones before it.
+
+**First, these must be done:**
+- The drive is tuned (Pedro tuning: `TUNING.md`, "Drive tuning"). The paths are only as good
+  as the tuning.
+- The start position and the launch spot in `FieldConfig` are **measured**, not guessed
+  ("Measuring a pose" above). A wrong start is the most common cause of a bad Auto.
+- The launch works on its own: **Test: Launch Sequence** (`LAUNCH_SEQUENCE_GUIDE.md`).
+  Auto gives the whole launch `AutoConfig.LAUNCH_TIMEOUT_MS` (6 s).
+
+| Step | Where | What you do | Good when |
+| --- | --- | --- | --- |
+| 1. INIT only | anywhere | BioBuzz Auto: press INIT, **not** PLAY. Pick RED, then BLUE (gamepad 1 D-pad left/right), and each `AutoConfig.START` | No **PATH WARNING**; the Dashboard field draws every path where you expect |
+| 2. On blocks | wheels off the floor, 4 POLLEN in the hopper | Press PLAY. Watch the **Step** line | The steps run in order, the 4 POLLEN launch, the robot stops at DONE (see below: TIMEOUTs are expected here) |
+| 3. On the floor, slowly | on the field, robot exactly on the start position | Lower `maxPathSpeed` in `pedro/Constants.java`, run Auto, **put it back** | It leaves, stops on the launch spot facing the upward CELL, launches, parks in our LOADING ZONE; no `TIMEOUT` in the log |
+| 4. Full speed | same | Normal speed, each start position, RED and BLUE | Same as step 3, 3 times in a row; POLLEN land in the CELL |
+| 5. Auto, then TeleOp | same | Right after Auto, start BioBuzz TeleOp | It says **"Pose from auto ... S2 ready"**; driver A drives to the launch spot |
+
+**On blocks, the robot does not know it is moving.** It finds where it is with the Pinpoint
+odometry pods, and on blocks they are off the floor too. So in step 2:
+- the drawn robot on the Dashboard field **stays at the start**: it does not follow the path;
+- LEAVE never arrives: the wheels spin until `DRIVE_TIMEOUT_MS` (4 s), then
+  `TIMEOUT:LEAVE`, and Auto goes on to the launch;
+- PARK does the same: `TIMEOUT:PARK` after `PARK_TIMEOUT_MS` (4 s), then DONE;
+- the whole run takes about 4 + the launch + 4 s, well before `PARK_BY_S` (26 s).
+
+Those two TIMEOUTs are normal on blocks. What step 2 checks: the steps and their order, the
+timeouts, the launch inside Auto, and that nothing is FAULTED. Any other TIMEOUT, an ALERT,
+or POLLEN left in the hopper: fix it before step 3.
+
+**After every run, read the match log** (`MATCH_LOGS.md`): each step change is a
+`CHANGE:Auto` event with its reason, and a step that ran out of time is a `TIMEOUT:<step>`
+event. `python tools/plot_match.py --match logs/<Auto file>.csv` shows Auto and the TeleOp
+after it on one time axis, with the path the robot drove.
+
+**Field Checks 07–09** (brake, line, square) test how exactly the robot drives, before you
+trust a path. They are hidden for now: delete `@Disabled` in the file to bring one back.
+

@@ -602,7 +602,7 @@ each mechanism looks its numbers up again in `update()`, every loop (see section
 | `LAUNCH_SEQUENCE_GUIDE.md` | understand a launch step by step: what each launch number does, how they work together, the tuning order, what each log reason means |
 | `NEW_ROBOT_CHECKLIST.md` | go from a newly built robot to a match-ready one, step by step (wiring, tests, tuning, camera, field places, Auto, baseline) |
 | `HOW_TO_ADD_A_MECHANISM.md` | add a mechanism or a state machine from the templates |
-| `AUTO_GUIDE.md` | measure poses, change Autonomous, add a step or a start position |
+| `AUTO_GUIDE.md` | measure poses, change Autonomous, add a step or a start position, test Auto step by step (INIT, on blocks, on the floor) |
 | `MATCH_DAY.md` | check the robot on a new field, before and between matches; recovery buttons |
 | `MATCH_LOGS.md` | copy and read match logs; use Log Viewer and `tools/plot_match.py` |
 | `DEBUGGING.md` | find out what is wrong: the 6 questions, every ALERT, a symptom table |
