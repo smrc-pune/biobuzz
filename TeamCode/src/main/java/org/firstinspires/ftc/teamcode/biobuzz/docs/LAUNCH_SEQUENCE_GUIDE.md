@@ -1,8 +1,9 @@
 # Launch sequence guide
 
-How the robot launches a hopper of balls: what happens step by step, what each number
+How the robot launches a hopper of POLLEN: what happens step by step, what each number
 does, how the numbers work together, and how to tune them. Read it before you change a
-launch number, or when a launch goes wrong.
+launch number, or when a launch goes wrong. (NECTAR launches the same way: the robot does
+not know which one is next.)
 
 The code: `statemachines/LaunchStateMachine.java` (the steps), `mechanisms/Launcher.java`
 (the flywheel), `mechanisms/Feeder.java` (the windmill). The numbers:
@@ -10,13 +11,14 @@ The code: `statemachines/LaunchStateMachine.java` (the steps), `mechanisms/Launc
 
 ## 1. The two parts
 
-- **The flywheel** (`Launcher`): a fast wheel that throws each ball into the CELL. Its speed
-  is in RPM (turns per minute). The motor controller holds the speed for us, using the
-  PIDF numbers (`PIDF_TUNING.md`).
+- **The flywheel** (`Launcher`): a fast wheel that throws each POLLEN into the CELL. Its
+  speed is in RPM (turns per minute). The motor controller holds the speed for us, using
+  the PIDF numbers (`PIDF_TUNING.md`).
 - **The windmill** (`Feeder`): 4 paddles on a continuous servo. While it turns, each paddle
-  pushes the next ball into the flywheel. When it stops, the paddles hold the balls back.
+  pushes the next POLLEN into the flywheel. While it is stopped, a paddle blocks the way to
+  the flywheel, so the POLLEN wait in the hopper and none can roll in by itself.
 
-The robot **cannot count balls**. So it does not launch "4 balls": it turns the windmill
+The robot **cannot count POLLEN**. So it does not launch "4 POLLEN": it turns the windmill
 long enough for 4, and only while the flywheel is fast enough.
 
 ## 2. The steps (states)
@@ -39,27 +41,29 @@ long enough for 4, and only while the flywheel is fast enough.
 Who starts a launch: the operator's right trigger (TeleOp), Auto's `LAUNCH_PRELOADS` step,
 A in **Test: Launch Sequence**.
 
-## 3. A launch of 4 balls, step by step
+## 3. A launch of 4 POLLEN, step by step
 
 With today's numbers: `LAUNCH_RPM` 4500, `SPEED_TOLERANCE_RPM` 100, `MIN_FEED_RPM` 4250.
 
 ```
 RPM
-4600 |- - - - - - - - - - - - - - - - - - - - - - - - - -   up-to-speed window
-4500 |          ______      ____      ____      ____         (4400 to 4600)
-4400 |- - - - -/- - - \- - /- - \- - /- - \- - /- - \- - -
-4250 |........./.......\../......\../......\../......\...   MIN_FEED_RPM: windmill stops below
-     |        /         \/        \/        \/        \
-     |       /         ball 1    ball 2    ball 3    ball 4
+4600 |- - - - - - - - - - - - - - - - - - - - - - - - - - -   up-to-speed window
+4500 |          ______       ____       ____       ____         (4400 to 4600)
+4400 |- - - - -/- - - \- - -/- - \- - -/- - \- - -/- - \- - -  START line: feeding starts
+4250 |........./.......\.../......\.../......\.../......\....  STOP line (MIN_FEED_RPM)
+     |        /         \_/        \_/        \_/        \
+     |       /       POLLEN 1   POLLEN 2   POLLEN 3   POLLEN 4
    0 |______/
-      SPINNING_UP  FEED  SPIN FEED  SPIN FEED  SPIN FEED  -> IDLE
+      SPINNING_UP  FEED  SPIN  FEED  SPIN FEED  SPIN FEED  -> IDLE
 ```
 
-1. **Start.** `SPINNING_UP`: the windmill holds the balls, the flywheel speeds up.
+1. **Start.** `SPINNING_UP`: the windmill is stopped, the flywheel speeds up.
 2. **Up to speed.** When the flywheel is between 4400 and 4600 (`isUpToSpeed()`), go to
    `FEEDING`: the windmill turns.
-3. **A ball goes in.** The ball takes energy from the flywheel, so it slows down.
-   - If it stays at 4250 or more, the windmill keeps turning: the next ball follows at once.
+3. **A POLLEN goes in.** To throw the POLLEN, the flywheel gives it some of its spin, so the
+   flywheel slows down for a moment. We call this the **drop** (section 3.1 shows how to
+   measure it).
+   - If it stays at 4250 or more, the windmill keeps turning: the next POLLEN follows at once.
    - If it drops below 4250, the windmill stops (`SPINNING_UP`, "flywheel too slow") until
      the flywheel is back in the 4400–4600 window. Then it feeds again.
 4. **Done.** When the windmill has turned for `FEED_TOTAL_MS` **in total** (the waiting in
@@ -67,7 +71,46 @@ RPM
 
 Each time it goes back to `SPINNING_UP`, the `SPIN_UP_TIMEOUT_MS` clock starts again. If
 the flywheel does not get back into the window in time, the launch stops: an urgent ALERT
-`LAUNCHER TIMEOUT: <rpm> of <target> RPM`, both gamepads rumble, and balls stay in the hopper.
+`LAUNCHER TIMEOUT: <rpm> of <target> RPM`, both gamepads rumble, and POLLEN stay in the hopper.
+
+### 3.1 Measuring the drop
+
+Two numbers tell you how the flywheel copes with a POLLEN:
+
+- **Drop**: how far the speed falls when a POLLEN goes through. `drop = LAUNCH_RPM − lowest RPM`.
+- **Recovery time**: how long it takes to climb back to the start line (4400).
+
+You need the drop for section 5, and you measure it again after every PIDF change.
+
+**With the Dashboard graph (on the robot, live):**
+
+1. Charged battery. Run **Test: Launch Sequence** with 4 POLLEN in the hopper.
+2. Open the Dashboard (`http://192.168.43.1:8080/dash`), **Graph** view, and pick
+   `launcher_rpm` and `launcher_target_rpm`.
+3. Press A. You see the flywheel climb, then a dip for each POLLEN, like the picture above.
+4. For each dip, read the lowest point. Write it down:
+
+   | POLLEN | Lowest RPM | Drop (4500 − lowest) | Time back to 4400 |
+   | --- | --- | --- | --- |
+   | 1 | 4330 | 170 | 0.3 s |
+   | 2 | ... | ... | ... |
+
+   (The numbers in the first row are only an example.)
+5. Do it 3 times. Use the **biggest** drop you saw.
+
+**From the match log (on a laptop, afterwards):** every run of Test: Launch Sequence writes a
+match log (`MATCH_LOGS.md`). Run `python tools/plot_match.py logs/<file>.csv`: the
+"launcher speed" graph shows the same dips, with the `CHANGE:Launch` events as lines, so
+you can see which dip made the windmill stop. Or open the CSV and look for the lowest
+`launcher_rpm` after each change to `FEEDING`.
+
+**Good to know:**
+- The log and the graph take a reading every 50 ms (`LogConfig.RATE_HZ` = 20). A dip is
+  short, so the real lowest point can be a little lower than what you see. Leave some spare.
+- A low battery makes the drop bigger and the recovery slower. Measure on a charged battery,
+  then check once on a tired one.
+- To check the drop really comes from the POLLEN, launch once with an **empty** hopper: the
+  line should stay flat.
 
 ## 4. Every number
 
@@ -76,41 +119,89 @@ then type good values into the file (Dashboard edits are lost when the app resta
 
 | Number | Now | What it does | Too low | Too high |
 | --- | --- | --- | --- | --- |
-| `LAUNCH_RPM` | 4500 | The ONE launch speed, tuned from our launch spot | Balls land short | Balls land long; the flywheel may not reach it (timeouts) |
-| `SPEED_TOLERANCE_RPM` | 100 | How close to `LAUNCH_RPM` counts as "up to speed" | Never up to speed: timeouts | Feeds while still too slow: the first ball lands short |
-| `MIN_FEED_RPM` | 4250 | The windmill keeps turning while the flywheel is at least this fast | Feeds while too slow: balls after the first land short | Stops after every ball (slow launches); above `LAUNCH_RPM − SPEED_TOLERANCE_RPM` it stops at once |
+| `LAUNCH_RPM` | 4500 | The ONE launch speed, tuned from our launch spot | POLLEN land short | POLLEN land long; the flywheel may not reach it (timeouts) |
+| `SPEED_TOLERANCE_RPM` | 100 | How close to `LAUNCH_RPM` counts as "up to speed" | Never up to speed: timeouts | Feeds while still too slow: the first POLLEN lands short |
+| `MIN_FEED_RPM` | 4250 | The windmill keeps turning while the flywheel is at least this fast | Feeds while too slow: POLLEN after the first land short | Stops after every POLLEN (slow launches); at or above the start line the windmill jerks on and off |
 | `SPIN_UP_TIMEOUT_MS` | 2500 | How long to wait for "up to speed", each time, before giving up | Gives up while the flywheel is still getting there | A flywheel that cannot get there wastes match time |
-| `FEED_TOTAL_MS` | 2000 | How long the windmill turns in total: long enough to empty 4 balls | Balls left in the hopper ("hopper empty", but it isn't) | The windmill turns long after the last ball (wasted time) |
+| `FEED_TOTAL_MS` | 2000 | How long the windmill turns in total: long enough to empty 4 POLLEN | POLLEN left in the hopper ("hopper empty", but it isn't) | The windmill turns long after the last POLLEN (wasted time) |
 | `TIP_PAUSE_MS` | 1500 | After "HIVE tipped", no feeding for this long (game manual 10.5.1) | Against the rules | Wasted time |
 | `IDLE_RPM` | 0 | Flywheel speed between launches | (0 = stopped: every launch spins up from 0) | Saves spin-up time, but uses battery |
-| `SPEED_P`, `SPEED_I`, `SPEED_D`, `SPEED_F` | 1.30 / 0.13 / 0 / 13.0 | How the motor holds the speed (`PIDF_TUNING.md`) | Slow to reach the speed, slow to recover after a ball | Overshoot, the speed wobbles |
+| `SPEED_P`, `SPEED_I`, `SPEED_D`, `SPEED_F` | 1.30 / 0.13 / 0 / 13.0 | How the motor holds the speed (`PIDF_TUNING.md`) | Big drop, slow to recover after a POLLEN | Overshoot, the speed wobbles |
 | `TICKS_PER_REV` | 28 | Encoder ticks per flywheel turn: turns the motor's reading into RPM | The RPM shown is wrong, so every RPM number above is wrong | |
-| `FeederConfig.FEED_POWER` | 1.0 | Windmill power while feeding. **1.0 is the most**: it cannot go faster | The windmill turns slowly, balls trickle in | (cannot be above 1.0) |
-| `FeederConfig.UNJAM_POWER` | −0.5 | Windmill power backwards, to free a stuck ball (Test: Feeder) | | |
+| `FeederConfig.FEED_POWER` | 1.0 | Windmill power while feeding. **1.0 is the most**: it cannot go faster | The windmill turns slowly, POLLEN trickle in | (cannot be above 1.0) |
+| `FeederConfig.UNJAM_POWER` | −0.5 | Windmill power backwards, to free a stuck POLLEN (Test: Feeder) | | |
 
 ## 5. How the numbers work together
 
-**The two lines: 4400 to start feeding, 4250 to stop.** Feeding starts at
-`LAUNCH_RPM − SPEED_TOLERANCE_RPM` (4400) and stops below `MIN_FEED_RPM` (4250). The gap
-between them lets the flywheel lose a little speed on each ball without stopping the
-windmill. Keep `MIN_FEED_RPM` about 250 below `LAUNCH_RPM` (so 150 below the 4400 line):
+### 5.1 `SPEED_TOLERANCE_RPM` and `MIN_FEED_RPM`: the start line and the stop line
 
-- `MIN_FEED_RPM` **above** `LAUNCH_RPM − SPEED_TOLERANCE_RPM`: feeding starts and stops in
-  the same moment, over and over.
-- `MIN_FEED_RPM` **far below**: balls 2–4 go in while the flywheel is slow, so they land short.
-- **Change `MIN_FEED_RPM` every time you change `LAUNCH_RPM`.**
+These two numbers make two lines on the RPM graph:
 
-**The PIDF decides how fast the flywheel comes back after a ball.** With a weak `SPEED_P`
-the flywheel recovers slowly, or settles below 4400 and never gets back into the window.
-Then the launch goes: ball 1 → "flywheel too slow" → `SPINNING_UP` … → `SPIN_UP_TIMEOUT_MS`
-→ IDLE with balls left. **It looks like the windmill is too weak, but the flywheel is the
-problem.** Tune the PIDF first (`PIDF_TUNING.md`).
+```
+  LAUNCH_RPM + SPEED_TOLERANCE_RPM   4600  - - - top of the up-to-speed window
+  LAUNCH_RPM                         4500  ===== target
+  LAUNCH_RPM − SPEED_TOLERANCE_RPM   4400  - - - START line: feeding may start
+                                            |  the GAP (150): room for the drop
+  MIN_FEED_RPM                       4250  ..... STOP line: feeding stops below this
+```
+
+- **The start line** (`LAUNCH_RPM − SPEED_TOLERANCE_RPM`) is where the windmill is allowed
+  to **start** turning. `SPEED_TOLERANCE_RPM` sets it.
+- **The stop line** (`MIN_FEED_RPM`) is where the windmill must **stop** turning.
+- **The gap** between them is how far the flywheel may drop on a POLLEN without stopping
+  the windmill.
+
+Feeding can start as soon as the flywheel crosses the start line, while it is still
+climbing. So in the worst case a POLLEN hits the flywheel **at the start line**, and the
+flywheel ends up at `start line − drop`. Compare that with the stop line:
+
+- **drop smaller than the gap** → the windmill never stops: all 4 POLLEN go in one quick run.
+- **drop bigger than the gap** → the windmill stops after a POLLEN, waits for the flywheel
+  to climb back to the start line, then feeds again. Safe, but slower: each stop costs the
+  recovery time.
+
+**Examples** (all with `LAUNCH_RPM` 4500, and a measured drop of 200):
+
+| | `SPEED_TOLERANCE_RPM` | Start line | `MIN_FEED_RPM` | Gap | What happens |
+| --- | --- | --- | --- | --- | --- |
+| A (today) | 100 | 4400 | 4250 | 150 | A POLLEN that hits at 4400 takes it to 4200, below 4250: a short stop. A POLLEN that hits at 4500 takes it to 4300: no stop. **Works**; sometimes a stop |
+| B | 100 | 4400 | 4150 | 250 | Lowest point 4400 − 200 = 4200, above 4150: **never stops**. Good, as long as a POLLEN launched at 4200 still lands (check below) |
+| C | 100 | 4400 | 4450 | −50 | The stop line is **above** the start line. Feeding starts at 4410, but 4410 is below 4450, so it stops at once, then starts again: the **windmill jerks on and off** and the log fills with "flywheel too slow". Broken |
+| D | 300 | 4200 | 4250 | −50 | Same problem as C, from the other side: a wide tolerance pulls the start line below the stop line. Broken. Also, the first POLLEN can go at 4200 and land short |
+| E | 30 | 4470 | 4250 | 220 | Large gap, but the flywheel must be within 30 of the target to start. If the PIDF holds 4450 steady, it **never starts**: `spin-up timeout`. A narrow tolerance needs a well-tuned PIDF |
+| F | 100 | 4400 | 3800 | 600 | Never stops, but POLLEN 2–4 can go in at 3900: they **land short** |
+
+**Rules to pick them:**
+
+1. **The stop line must be below the start line**:
+   `MIN_FEED_RPM < LAUNCH_RPM − SPEED_TOLERANCE_RPM`. Otherwise it breaks like C or D.
+2. **`SPEED_TOLERANCE_RPM`: just wider than the wobble.** On the Dashboard graph, watch the
+   flywheel at `LAUNCH_RPM` with no POLLEN. If it wobbles ±40, a tolerance of 100 is fine;
+   much narrower and it may never be "up to speed" (E). The window also has a top: an
+   overshoot above 4600 delays feeding until the speed comes back down.
+3. **The gap: about your measured drop** (section 3.1). Gap ≥ drop: no stops. Gap a bit
+   smaller: an occasional short stop, which is fine.
+4. **`MIN_FEED_RPM` must still score.** Check it: set `LAUNCH_RPM` to your `MIN_FEED_RPM`
+   for a moment and launch from our launch spot. If the POLLEN still land in the CELL, the
+   stop line is safe. If they land short, raise `MIN_FEED_RPM` (and accept more stops), or
+   make the drop smaller with a better PIDF.
+5. **Move all three together.** When you change `LAUNCH_RPM`, move `MIN_FEED_RPM` by the
+   same amount, so the gap stays the same. Start with `MIN_FEED_RPM` about 250 below
+   `LAUNCH_RPM`, then adjust it with the rules above.
+
+### 5.2 The other links
+
+**The PIDF decides the drop and how fast the flywheel comes back.** With a weak `SPEED_P`
+the drop is big and the flywheel recovers slowly, or settles below the start line and never
+gets back. Then the launch goes: POLLEN 1 → "flywheel too slow" → `SPINNING_UP` … →
+`SPIN_UP_TIMEOUT_MS` → IDLE with POLLEN left. **It looks like the windmill is too weak, but
+the flywheel is the problem.** Tune the PIDF first (`PIDF_TUNING.md`).
 
 **`FEED_TOTAL_MS` counts only windmill time.** Stops to let the flywheel recover do not
-use it up. So a slow-recovering flywheel makes the launch long, but does not leave balls
+use it up. So a slow-recovering flywheel makes the launch long, but does not leave POLLEN
 behind (unless it times out).
 
-**`FEED_TOTAL_MS` depends on `FEED_POWER`.** A slower windmill needs more time for 4 balls.
+**`FEED_TOTAL_MS` depends on `FEED_POWER`.** A slower windmill needs more time for 4 POLLEN.
 If you lower `FEED_POWER`, raise `FEED_TOTAL_MS`.
 
 **`SPIN_UP_TIMEOUT_MS` must be longer than the real spin-up time.** Test: Flywheel Speed shows
@@ -128,12 +219,12 @@ Do them in this order: each one needs the ones before it. Use a charged battery.
 
 | Step | Test OpMode | Number(s) | Good when |
 | --- | --- | --- | --- |
-| 1 | Test: Feeder | `FeederConfig.FEED_POWER` | Each paddle pushes a ball fully toward the flywheel, no jams |
+| 1 | Test: Feeder | `FeederConfig.FEED_POWER` | Each paddle pushes a POLLEN fully toward the flywheel, no jams |
 | 2 | Tuning: Flywheel PIDF | `TICKS_PER_REV`, `SPEED_F` | Top speed measured, well above `LAUNCH_RPM` |
 | 3 | Test: Flywheel Speed | `SPEED_P` (then `SPEED_I` = 0) | Reaches `LAUNCH_RPM` within 1 s, little overshoot (`PIDF_TUNING.md`) |
-| 4 | Test: Launch Sequence, on our launch spot facing the CELL | `LAUNCH_RPM` (100 at a time), with `MIN_FEED_RPM` about 250 below it | All 4 balls land in the CELL |
-| 5 | Test: Launch Sequence | `MIN_FEED_RPM` | Balls 2–4 land as well as ball 1, without a stop after every ball |
-| 6 | Test: Launch Sequence | `FEED_TOTAL_MS` | 4 balls always empty, the windmill stops soon after the last |
+| 4 | Test: Launch Sequence, on our launch spot facing the CELL | `LAUNCH_RPM` (100 at a time), with `MIN_FEED_RPM` about 250 below it | All 4 POLLEN land in the CELL |
+| 5 | Test: Launch Sequence + Dashboard graph | Measure the drop (section 3.1), then `SPEED_TOLERANCE_RPM` and `MIN_FEED_RPM` (section 5.1) | POLLEN 2–4 land as well as POLLEN 1, with few or no stops |
+| 6 | Test: Launch Sequence | `FEED_TOTAL_MS` | 4 POLLEN always empty, the windmill stops soon after the last |
 | 7 | Test: Flywheel Speed | `SPIN_UP_TIMEOUT_MS` | About 1.5 × the slowest spin-up you saw on a low battery |
 
 **Test: Launch Sequence** (gamepad 1): A = launch, B = cancel, Y = spin up early, X = "HIVE
@@ -148,19 +239,19 @@ field, 2026-12-22").
 
 Every state change goes in the match log as a `CHANGE` event, with the reason, for
 example `EVENT,41.20,CHANGE:Launch: FEEDING -> SPINNING_UP  (flywheel too slow)`
-(`MATCH_LOGS.md`).
-The reasons tell you which number to look at.
+(`MATCH_LOGS.md`). The reasons tell you which number to look at.
 
 | You see | Reason in the log | Why | Fix |
 | --- | --- | --- | --- |
 | Nothing launches, ALERT `LAUNCHER TIMEOUT` | `spin-up timeout` (no FEEDING before it) | The flywheel never gets within `SPEED_TOLERANCE_RPM` of `LAUNCH_RPM` | Compare `rpm / target`: PIDF (`SPEED_P`), `TICKS_PER_REV`, the battery; or `LAUNCH_RPM` above what the flywheel can reach |
-| 1–2 balls go, then it stops with balls left, ALERT `LAUNCHER TIMEOUT` | `flywheel too slow`, then `spin-up timeout` | The flywheel slows on a ball and cannot get back to 4400 | Tune `SPEED_P` first (step 3). Not `FEED_POWER` |
-| Stops with balls left, no ALERT | `hopper empty` | `FEED_TOTAL_MS` is shorter than the windmill needs for 4 balls | Raise `FEED_TOTAL_MS` (step 6) |
-| The windmill stops and starts after every ball | `flywheel too slow` many times | `MIN_FEED_RPM` too close to `LAUNCH_RPM`, or the flywheel recovers slowly | Lower `MIN_FEED_RPM` a little; tune `SPEED_P` |
-| Ball 1 lands well, the rest short | (no stops) | `MIN_FEED_RPM` too low: feeds while the flywheel is slow | Raise `MIN_FEED_RPM` |
-| All balls short or long | | `LAUNCH_RPM`, or not on our launch spot, or a missed TIP press (wrong CELL) | Launch from the launch spot (driver's A); press TIP every time; retune `LAUNCH_RPM` |
-| The windmill turns, a ball doesn't move | | Jammed or mechanical | Test: Feeder, B = unjam; check the paddles and the hopper |
-| The windmill visibly struggles or stalls with 4 balls in | | The servo has not enough torque: `FEED_POWER` is already 1.0 | Hardware: paddle friction, hopper slope, a stronger servo |
+| 1–2 POLLEN go, then it stops with POLLEN left, ALERT `LAUNCHER TIMEOUT` | `flywheel too slow`, then `spin-up timeout` | The flywheel slows on a POLLEN and cannot get back to the start line | Tune `SPEED_P` first (step 3). Not `FEED_POWER` |
+| Stops with POLLEN left, no ALERT | `hopper empty` | `FEED_TOTAL_MS` is shorter than the windmill needs for 4 POLLEN | Raise `FEED_TOTAL_MS` (step 6) |
+| The windmill jerks on and off, many changes a second | `flywheel too slow` and `up to speed`, over and over | The stop line is at or above the start line (section 5.1, C and D) | `MIN_FEED_RPM` below `LAUNCH_RPM − SPEED_TOLERANCE_RPM` |
+| The windmill stops after every POLLEN | `flywheel too slow` once per POLLEN | The drop is bigger than the gap, or the flywheel recovers slowly | Measure the drop (3.1); lower `MIN_FEED_RPM` a little if it still scores; tune `SPEED_P` |
+| POLLEN 1 lands well, the rest short | (no stops) | `MIN_FEED_RPM` too low: feeds while the flywheel is slow | Raise `MIN_FEED_RPM` (section 5.1, F) |
+| All POLLEN short or long | | `LAUNCH_RPM`, or not on our launch spot, or a missed TIP press (wrong CELL) | Launch from the launch spot (driver's A); press TIP every time; retune `LAUNCH_RPM` |
+| The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | Test: Feeder, B = unjam; check the paddles and the hopper |
+| The windmill visibly struggles or stalls with 4 POLLEN in | | The servo has not enough torque: `FEED_POWER` is already 1.0 | Hardware: paddle friction, hopper slope, a stronger servo |
 | Launch pressed, nothing happens | WARN `launch ignored: ...` | Already launching, or the feeder or launcher is FAULTED | Read the warning; Robot Check |
 | A pause after pressing TIPPED | `HIVE tipped` | `TIP_PAUSE_MS`: the rules make us wait | Nothing: this is correct |
 

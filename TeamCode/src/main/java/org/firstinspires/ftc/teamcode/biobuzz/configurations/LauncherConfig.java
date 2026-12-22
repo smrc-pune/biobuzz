@@ -42,7 +42,7 @@ public class LauncherConfig {
     public static double LAUNCH_RPM = 4500;           // the ONE launch speed, tuned from our launch spot
     public static double MIN_FEED_RPM = 4250;         // the windmill turns only while the flywheel is at least this fast.
                                                       // Change it with LAUNCH_RPM: about 250 below it
-                                                      // (docs/LAUNCH_SEQUENCE_GUIDE.md, section 5)
+                                                      // (docs/LAUNCH_SEQUENCE_GUIDE.md, section 5.1)
 
     // ---- Launching (LaunchStateMachine) ----
     public static double SPIN_UP_TIMEOUT_MS = 2500;   // give up if the flywheel is not up to speed by then
