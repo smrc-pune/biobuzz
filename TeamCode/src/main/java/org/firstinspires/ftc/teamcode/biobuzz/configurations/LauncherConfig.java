@@ -51,7 +51,7 @@ public class LauncherConfig {
     // ---- Launching (LaunchStateMachine) ----
     public static double SPIN_UP_TIMEOUT_MS = 2500;   // give up if the flywheel is not up to speed by then
                                                       // (at the start, and each time it slows while feeding)
-    public static double FEED_TOTAL_MS = 2000;        // the windmill turns this long in total: enough to empty
+    public static double FEED_TOTAL_MS = 4000;        // the windmill turns this long in total: enough to empty
                                                       // a full hopper (4 balls). TODO(BioBuzz): time it on the robot
     public static double TIP_PAUSE_MS = 1500;         // after "HIVE tipped", wait this long before the next feed
 
