@@ -5,7 +5,7 @@ The code for our *FIRST* Tech Challenge robot in the BIOBUZZ season. It is built
 [Pedro Pathing 3.0.2 Quickstart](https://github.com/Pedro-Pathing/Quickstart), and written so
 that students who are new to Java can read it, change it and own it.
 
-> **Status: `v0.3.9`, first tests on the robot.** The code is written for our robot, the goBILDA
+> **Status: `v0.3.10`, first tests on the robot.** The code is written for our robot, the goBILDA
 > StarterBot with mecanum wheels, with the device names from our Driver Station configuration.
 > Pedro's drive numbers from the first calibration are in `pedro/Constants.java`; the drive
 > tests are next. **Test: Flywheel Speed** runs on the robot, and numbers changed in FTC Dashboard's
@@ -22,6 +22,9 @@ that students who are new to Java can read it, change it and own it.
 > `v0.3.8`: **Tuning: Flywheel PIDF** measures the flywheel and works out its PIDF numbers.
 > `v0.3.9`: tests renamed **Test: Flywheel Speed** and **Test: Launch Sequence**; Test: Flywheel Speed
 > times each spin-up and keeps every run in `spin_up.csv`.
+> `v0.3.10`: new **Launch sequence guide** (`LAUNCH_SEQUENCE_GUIDE.md`): how a launch works, every
+> launch number and how they work together; **Test: Launch Sequence** measures how far each POLLEN
+> slows the flywheel (a `DROP` event in the match log).
 > Field places and most speeds are still first guesses, marked `TODO(BioBuzz)` in the code.
 
 ## Start here
