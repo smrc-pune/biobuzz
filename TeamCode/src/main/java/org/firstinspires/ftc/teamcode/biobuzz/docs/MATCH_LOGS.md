@@ -13,6 +13,10 @@ Every OpMode run (matches, tests, Field Checks) writes one CSV file on the Contr
   the target, `run`, `speed_p`, `speed_i`, `speed_f` and `battery_v`. Each run is also one row in
   `/sdcard/FIRST/data/biobuzz-tuning/spin_up.csv`, which is never deleted (`PIDF_TUNING.md`,
   "The spin-up log").
+- **Test: Launch Sequence** writes a normal match log (`..._LaunchTest_...csv`) with one `DROP`
+  event for each time the flywheel slowed below the start line during a launch: lowest RPM,
+  drop, recovery time, whether the windmill stopped, the launch numbers and the battery
+  (`LAUNCH_SEQUENCE_GUIDE.md`, section 3.1).
 - Name: `<yyyy-MM-dd_HH-mm-ss>_<OpMode>_<ALLIANCE>.csv`, for example
   `2026-10-18_14-32-05_BioBuzzAuto_RED.csv`. Time first, so they sort in the order they ran.
 - The newest `LogConfig.KEEP_FILES` (100) files are kept.
