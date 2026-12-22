@@ -29,7 +29,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * TO TUNE THE LAUNCH SPEED: put the robot on our launch spot (FieldConfig.LAUNCH_SPOT), facing
  * the upward CELL. Launch a full hopper (4 balls). Short: raise LauncherConfig.LAUNCH_RPM in the Dashboard (try 100
  * at a time). Long: lower it. Repeat until all 4 go in, then type the number into LauncherConfig.
- * Change MIN_FEED_RPM with it (about 100 below LAUNCH_RPM).
+ * Change MIN_FEED_RPM with it (about 250 below LAUNCH_RPM).
+ * Every launch number, how they work together, the tuning order: docs/LAUNCH_SEQUENCE_GUIDE.md.
  */
 @TeleOp(name = "Test: Launch Sequence", group = "Tests")
 public class LaunchTest extends OpMode {

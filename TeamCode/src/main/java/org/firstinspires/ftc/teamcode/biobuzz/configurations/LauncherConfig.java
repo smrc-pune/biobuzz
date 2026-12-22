@@ -22,6 +22,8 @@ import com.acmerobotics.dashboard.config.Config;
  * PIDF 1.30 / 0.13 / 0 / 13.0 (2026-12-14), from REV's formulas: P = 0.1 x F, I = 0.1 x P
  * (docs/PIDF_TUNING.md). goBILDA's were 40 / 0 / 0 / 12.5.
  *
+ * HOW THE LAUNCH NUMBERS WORK TOGETHER, and the order to tune them: docs/LAUNCH_SEQUENCE_GUIDE.md.
+ *
  * Live edits in FTC Dashboard are LOST when the app restarts; type good values back in here.
  */
 @Config
@@ -39,7 +41,8 @@ public class LauncherConfig {
     // ---- The launch speed (see above) ----
     public static double LAUNCH_RPM = 4500;           // the ONE launch speed, tuned from our launch spot
     public static double MIN_FEED_RPM = 4250;         // the windmill turns only while the flywheel is at least this fast.
-                                                      // Change it with LAUNCH_RPM: about 100 below it
+                                                      // Change it with LAUNCH_RPM: about 250 below it
+                                                      // (docs/LAUNCH_SEQUENCE_GUIDE.md, section 5)
 
     // ---- Launching (LaunchStateMachine) ----
     public static double SPIN_UP_TIMEOUT_MS = 2500;   // give up if the flywheel is not up to speed by then

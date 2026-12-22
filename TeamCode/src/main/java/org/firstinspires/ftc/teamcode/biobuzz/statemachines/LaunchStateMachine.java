@@ -39,7 +39,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Launcher;
  * TRACING A BUG: turn on TelemetryConfig.HISTORY and read the "Launch last change" line
  * (it is also in the match log). "spin-up timeout" = the flywheel never
  * reached its speed: see Launcher's RPM vs target, and the battery. Balls left in the
- * hopper: raise FEED_TOTAL_MS.
+ * hopper: raise FEED_TOTAL_MS. Step by step, every number, every symptom:
+ * docs/LAUNCH_SEQUENCE_GUIDE.md.
  */
 public class LaunchStateMachine extends StateMachine {
 

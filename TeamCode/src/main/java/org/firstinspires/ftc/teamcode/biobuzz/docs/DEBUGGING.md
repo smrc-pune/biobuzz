@@ -72,6 +72,7 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 | The camera never fixes the position | One of the limits | `POSE_FIX_REFUSED:<reason>`; telemetry "Camera fix" (`TelemetryConfig.HIVE_CAMERA`) | The reason says which: calibration, tags, range, headings differ, jump too big |
 | Auto fine at home, off at the event | Different tile grip | Field Check 07–09 vs baseline | Use the measured deceleration; adjust end poses |
 | Auto ends early or skips a step | A step timed out | `TIMEOUT:<step>` events | Longer timeout in `AutoConfig`, or fix what was slow |
+| Launch stops with balls left; windmill stops after every ball | `flywheel too slow` then `spin-up timeout` (flywheel can't recover), or `hopper empty` (`FEED_TOTAL_MS` too short) | the `CHANGE:Launch` events, `launcher_rpm` vs target | `LAUNCH_SEQUENCE_GUIDE.md`, section 7 |
 | Launches short or long | Not on our launch spot, wrong upward CELL (aim), low battery | `up_cell_a`, pose, `launcher_rpm` vs target, `battery_v` at each `LAUNCH` | Launch from the launch spot (driver's A); press TIP at every tip; retune `LAUNCH_RPM`; fresh battery |
 | Laggy, jerky driving | Slow loop | `worst_loop_ms` spikes | See SLOW LOOP above |
 | Log ends early (no `# END`) | Crash, power loss | The last voltage reading | Robot Controller log for the crash; power connectors |

@@ -137,7 +137,8 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
       type them in, then check with **Test: Flywheel Speed**; check `TICKS_PER_REV`
       (`PIDF_TUNING.md`).
 - [ ] **Test: Launch Sequence** (needs step 6), robot on our launch spot facing the CELL:
-      `LauncherConfig.LAUNCH_RPM` (and `MIN_FEED_RPM`, about 100 below it), then `FEED_TOTAL_MS`.
+      `LauncherConfig.LAUNCH_RPM` (and `MIN_FEED_RPM`, about 250 below it), then `FEED_TOTAL_MS`
+      (the order and why: `LAUNCH_SEQUENCE_GUIDE.md`, section 6).
 - [ ] A new mechanism that is not in the code yet? Follow `HOW_TO_ADD_A_MECHANISM.md`.
 
 **Done when:** 4 balls go into the CELL from the launch spot.
