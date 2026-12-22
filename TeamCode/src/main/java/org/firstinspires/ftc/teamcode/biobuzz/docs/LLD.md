@@ -410,7 +410,7 @@ There is no Storage mechanism: the hopper has no sensors, so the robot does not 
 | Verbs | `spinUp()` (`LAUNCH_RPM`), `idle()` (`IDLE_RPM`), `stop()` |
 | Questions | `isUpToSpeed()` (within `SPEED_TOLERANCE_RPM`), `isFastEnoughToFeed()` (at least `MIN_FEED_RPM`), `getRpm()`, `getTargetRpm()` |
 | `update()` | Reads the speed once per loop (`getVelocity()`, ticks/s → RPM with `TICKS_PER_REV`). Velocity control is in the motor (`RUN_USING_ENCODER`, `setVelocity`, PIDF from `LauncherConfig.SPEED_P/I/D/F`); `update()` re-sends the PIDF only when a Dashboard edit changed it. Zero power = FLOAT (coast) |
-| Launch speed | `LauncherConfig.LAUNCH_RPM` (4500, our starting value; PIDF 1.30 / 0.13 / 0 / 13.0, `PIDF_TUNING.md`): ONE speed, tuned from `FieldConfig.LAUNCH_SPOT`, for both POLLEN and NECTAR (the robot does not know which ball is next). The launch spot is about the same distance from both CELLS (31 in to A, 33 in to B, from the guessed poses), so one speed serves before and after a TIP. A speed that follows the distance is a future improvement (section 14) |
+| Launch speed | `LauncherConfig.LAUNCH_RPM` (6000 on the robot, 2026-12-19; PIDF 1.145 / 0 / 0 / 11.45, `PIDF_TUNING.md`): ONE speed, tuned from `FieldConfig.LAUNCH_SPOT`, for both POLLEN and NECTAR (the robot does not know which ball is next). The launch spot is about the same distance from both CELLS (31 in to A, 33 in to B, from the guessed poses), so one speed serves before and after a TIP. A speed that follows the distance is a future improvement (section 14) |
 | Log | `launcher_rpm`, `launcher_target_rpm` (also on the Dashboard graph) |
 
 ### 5.4 HiveCamera (USB webcam, looks up)
@@ -720,7 +720,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | `AutoConfig` | `enum Start`; `START` (`WALL_NEAR_GARDEN`), `START_DELAY_S` (0) – decided before the match; `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
 | `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5) |
-| `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.30 / 0.13 / 0 / 13.0), `IDLE_RPM` (0), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (4500), `MIN_FEED_RPM` (4250), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
+| `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.145 / 0 / 0 / 11.45), `IDLE_RPM` (5500), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (6000), `MIN_FEED_RPM` (5750), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
 | `CameraConfig` | HIVE camera: `WEBCAM_*` size, exposure, gain, decimation, mount position, `WEBCAM_CALIBRATED`, `WEBCAM_NO_PICTURE_MS` (2000), `CELL_FRAME_MIRRORED`; the fix: `POSE_FIX_ON` (true), `FIX_MIN_TAGS` (2), `FIX_MAX_AGE_MS` (150), `FIX_MAX_RANGE_IN` (72), `FIX_MAX_SPEED_IN_PER_S` (2), `FIX_MAX_HEADING_DIFF_DEG` (10), `FIX_MAX_JUMP_IN` (12), `FIX_EVERY_MS` (500), `FIX_MIN_JUMP_IN` (0.5); the CELL AprilTag numbers and SDK names. Object camera: `OBJECT_SAMPLE_MS`, `OBJECT_IMAGE_WIDTH_PX`, `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` |
 | `ControlsConfig` | `TRIGGER_THRESHOLD`, `SET_POSE_HOLD_MS`, rumble lengths, match-time warnings, `PARTS_TEST_*`, `ROBOT_CHECK_MOTOR_*`, the button list as comments |
 | `HealthConfig` | battery, loop-time and heading-jump limits; Robot Check limits `CHECK_*` |

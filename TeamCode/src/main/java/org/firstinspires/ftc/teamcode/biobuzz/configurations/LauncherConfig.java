@@ -21,6 +21,10 @@ import com.acmerobotics.dashboard.config.Config;
  * LAUNCH_RPM 4500, MIN_FEED_RPM 4250 (2026-12-14; goBILDA's were 2680 and 2570).
  * PIDF 1.30 / 0.13 / 0 / 13.0 (2026-12-14), from REV's formulas: P = 0.1 x F, I = 0.1 x P
  * (docs/PIDF_TUNING.md). goBILDA's were 40 / 0 / 0 / 12.5.
+ * On the robot (2026-12-19): PIDF 1.145 / 0 / 0 / 11.45, LAUNCH_RPM 6000, IDLE_RPM 5500.
+ * MIN_FEED_RPM 5750 (2026-12-22; was 5900, the same as the start line 6000 - 100, so the
+ * windmill stopped after every POLLEN). F 11.45 = a top speed of about 6100 RPM: 6000 leaves
+ * little room to recover after a POLLEN; measure the drop with Test: Launch Sequence.
  *
  * HOW THE LAUNCH NUMBERS WORK TOGETHER, and the order to tune them: docs/LAUNCH_SEQUENCE_GUIDE.md.
  *
@@ -31,16 +35,16 @@ public class LauncherConfig {
     // ---- The flywheel motor ----
     public static double TICKS_PER_REV = 28;      // encoder ticks per flywheel turn (goBILDA bare motor: 28)
     // Flywheel PIDF: tune with Tuning: Flywheel PIDF, step by step in docs/PIDF_TUNING.md.
-    public static double SPEED_P = 1.30;          // velocity control (PIDF) inside the motor controller
-    public static double SPEED_I = 0.13;
+    public static double SPEED_P = 1.145;          // velocity control (PIDF) inside the motor controller
+    public static double SPEED_I = 0.0;
     public static double SPEED_D = 0.0;
-    public static double SPEED_F = 13.00;
-    public static double IDLE_RPM = 0;            // speed between launches (0 = stopped)
+    public static double SPEED_F = 11.45;
+    public static double IDLE_RPM = 5500;            // speed between launches (0 = stopped)
     public static double SPEED_TOLERANCE_RPM = 100;   // "up to speed" when this close to the target
 
     // ---- The launch speed (see above) ----
-    public static double LAUNCH_RPM = 4500;           // the ONE launch speed, tuned from our launch spot
-    public static double MIN_FEED_RPM = 4250;         // the windmill turns only while the flywheel is at least this fast.
+    public static double LAUNCH_RPM = 6000;           // the ONE launch speed, tuned from our launch spot
+    public static double MIN_FEED_RPM = 5750;         // the windmill turns only while the flywheel is at least this fast.
                                                       // Change it with LAUNCH_RPM: about 250 below it
                                                       // (docs/LAUNCH_SEQUENCE_GUIDE.md, section 5.1)
 
