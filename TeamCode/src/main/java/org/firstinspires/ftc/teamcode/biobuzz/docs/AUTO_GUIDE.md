@@ -47,12 +47,95 @@ y → 144 − y, heading + 180°. You never write BLUE numbers.
 
 TODO(BioBuzz): every place in `FieldConfig` is a first guess from the field picture.
 
+## Every FieldConfig setting
+
+All of them are in `configurations/FieldConfig.java`, written for RED, in inches and degrees.
+"Used by" says what moves if you change the number.
+
+**Start positions** (Auto only). The robot's centre and heading when it is placed on the field
+before the match. Rule G304: touching our wall, on our side, not in the LOADING ZONE, touching
+the 4 preloaded POLLEN. `AutoConfig.START` picks one ("Choosing the start position" below).
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `START_NEAR_GARDEN_X_IN` | 9 | `WALL_NEAR_GARDEN`: distance from the left wall to the robot's centre (half the robot when its back touches the wall) |
+| `START_NEAR_GARDEN_Y_IN` | 36 | `WALL_NEAR_GARDEN`: distance from the audience wall |
+| `START_NEAR_GARDEN_HEADING_DEG` | 0 | `WALL_NEAR_GARDEN`: the way it faces (0 = toward the blue wall) |
+| `START_MIDDLE_X_IN` | 9 | `WALL_MIDDLE`: distance from the left wall |
+| `START_MIDDLE_Y_IN` | 84 | `WALL_MIDDLE`: distance from the audience wall |
+| `START_MIDDLE_HEADING_DEG` | 0 | `WALL_MIDDLE`: the way it faces |
+
+These become the robot's pose at PLAY. The robot cannot see where it was put: it **believes**
+these numbers. If the robot is placed 3 in off, every path ends 3 in off.
+
+**Launch spot** (Auto LEAVE, and the driver's A button in TeleOp).
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `LAUNCH_SPOT_X_IN` | 30 | Where the robot stops to launch: distance from the left wall |
+| `LAUNCH_SPOT_Y_IN` | 72 | Distance from the audience wall |
+| `LAUNCH_SPOT_HEADING_DEG` | 0 | The way it faces there, **TeleOp A button only**. Auto ignores it: it turns to face the upward CELL instead (`FieldPaths.leaveWall`, using the CELL places below and `LauncherConfig.AIM_OFFSET_DEG`) |
+
+`LauncherConfig.LAUNCH_RPM` is tuned from this spot. Move the spot? Tune `LAUNCH_RPM` again.
+
+**LOADING ZONE park** (Auto PARK, and the driver's B button in TeleOp).
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `LOADING_APPROACH_X_IN` | 36 | A point the path curves **through** on the way in (the robot does not stop there) |
+| `LOADING_APPROACH_Y_IN` | 108 | Same point, distance from the audience wall |
+| `LOADING_PARK_X_IN` | 12 | Where the robot stops, inside our LOADING ZONE |
+| `LOADING_PARK_Y_IN` | 108 | Same, distance from the audience wall |
+| `LOADING_PARK_HEADING_DEG` | 0 | The way it faces when parked (it turns slowly to this along the whole path) |
+
+**The upward CELL** (where Auto aims, and the HIVE camera's position fix).
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `CELL_A_X_IN`, `CELL_A_Y_IN` | 59, 61 | The middle of CELL A (the one nearer the audience) |
+| `CELL_B_X_IN`, `CELL_B_Y_IN` | 59, 88 | The middle of CELL B |
+| `START_CELL_A_UP` | true | Which CELL faces up when the match starts (field setup). Auto aims at it at the launch spot |
+| `CELL_A_FACING_DEG`, `CELL_B_FACING_DEG` | 0, 0 | Which way each CELL's tag strip runs. Only the HIVE camera uses these (`CAMERA_GUIDE.md`) |
+
+**Safety limits.** In INIT, Auto shows a **PATH WARNING** for a path that breaks one (it still
+runs: fix the numbers). The TeleOp A/B buttons check only the HIVE box, and refuse a path that hits it.
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `OWN_SIDE_MARGIN_IN` | 9 | The robot's centre must stay this far from the middle line (x = 72), so no part of the robot crosses it (G402) |
+| `HIVE_KEEP_OUT_MIN_X_IN` / `MAX_X_IN` | 38 / 106 | The HIVE made bigger by half a robot: the robot's centre must stay outside this box (G409, G417) |
+| `HIVE_KEEP_OUT_MIN_Y_IN` / `MAX_Y_IN` | 43 / 101 | Same box, y |
+
+**Not used by Auto:**
+
+| Setting | Now | What it is |
+| --- | --- | --- |
+| `RESET_CORNER_X_IN`, `_Y_IN`, `_HEADING_DEG` | 9, 135, 0 | TeleOp "set pose here" (driver holds D-pad left): the robot's centre when its back touches the left wall and its side touches the far wall |
+| `FIELD_CENTRE_IN` | 72 | The middle of the field, which RED places are turned around for BLUE. **Do not change it** |
+
+## Choosing the start position
+
+The robot does **not** find its start position by itself. Two choices decide it:
+
+1. **`AutoConfig.START`**: `WALL_NEAR_GARDEN` (the default) or `WALL_MIDDLE`. Agree on it
+   with the alliance partner in the pits, so the two robots do not start in the same place.
+   Set it in `configurations/AutoConfig.java` (then deploy) or in the Dashboard
+   (http://192.168.43.1:8080/dash → AutoConfig → START). It **cannot** be changed with the
+   gamepad at the field. A Dashboard change is lost when the app restarts.
+2. **The alliance**: picked at the field in INIT with gamepad 1 D-pad left/right.
+
+At PLAY, `FieldPaths.startPose(START, alliance)` reads the matching `START_...` numbers above
+(turned half a turn for BLUE) and gives them to the drive as the robot's pose.
+
+Then **put the robot exactly on that spot**. The INIT screen shows `Start / delay` (for example
+`WALL_NEAR_GARDEN / 0.0 s`): check it matches where the robot really is before PLAY.
+
 ## Before the match
 
-Set in `AutoConfig` (in the pits, file or Dashboard): `START`
-(`WALL_NEAR_GARDEN` or `WALL_MIDDLE`) and `START_DELAY_S`. In INIT the screen shows them, and a
-**PATH WARNING** if a path leaves our side (G402) or hits the HIVE (G409, G417). The paths are
-drawn on the Dashboard field.
+Set in `AutoConfig` (in the pits, file or Dashboard): `START` (see above) and `START_DELAY_S`
+(0–10 s to wait after PLAY, to stay out of the partner's way). In INIT the screen shows them,
+and a **PATH WARNING** if a path leaves our side (G402) or hits the HIVE (G409, G417). The
+paths are drawn on the Dashboard field.
 
 ## Adding a step
 
