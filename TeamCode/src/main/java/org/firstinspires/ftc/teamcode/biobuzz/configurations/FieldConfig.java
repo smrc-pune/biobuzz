@@ -42,9 +42,9 @@ public class FieldConfig {
 
     // ---- Start positions for Autonomous (AutoConfig.START picks one). Rule G304: touching
     //      the wall, on our side, not in the LOADING ZONE, touching the 4 preloaded POLLEN. ----
-    public static double START_NEAR_GARDEN_X_IN = 9;      // back on the left wall
-    public static double START_NEAR_GARDEN_Y_IN = 36;
-    public static double START_NEAR_GARDEN_HEADING_DEG = 0;
+    public static double START_NEAR_GARDEN_X_IN = 58;      // back on the left wall
+    public static double START_NEAR_GARDEN_Y_IN = 10;
+    public static double START_NEAR_GARDEN_HEADING_DEG = 90;
     public static double START_MIDDLE_X_IN = 9;
     public static double START_MIDDLE_Y_IN = 84;
     public static double START_MIDDLE_HEADING_DEG = 0;
@@ -55,16 +55,16 @@ public class FieldConfig {
 
     // ---- Our launch spot (driver's A button, and Auto). LauncherConfig.LAUNCH_RPM is tuned
     //      from HERE, so launches land best from this spot. Move it? Retune LAUNCH_RPM. ----
-    public static double LAUNCH_SPOT_X_IN = 30;
-    public static double LAUNCH_SPOT_Y_IN = 72;
-    public static double LAUNCH_SPOT_HEADING_DEG = 0;
+    public static double LAUNCH_SPOT_X_IN = 58;
+    public static double LAUNCH_SPOT_Y_IN = 11;
+    public static double LAUNCH_SPOT_HEADING_DEG = 90;
 
     // ---- Our LOADING ZONE (driver's B button): drive toward the approach point, then park ----
-    public static double LOADING_APPROACH_X_IN = 36;
-    public static double LOADING_APPROACH_Y_IN = 108;
-    public static double LOADING_PARK_X_IN = 12;
-    public static double LOADING_PARK_Y_IN = 108;
-    public static double LOADING_PARK_HEADING_DEG = 0;
+    public static double LOADING_APPROACH_X_IN = 10;
+    public static double LOADING_APPROACH_Y_IN = 48;
+    public static double LOADING_PARK_X_IN = 10;
+    public static double LOADING_PARK_Y_IN = 106;
+    public static double LOADING_PARK_HEADING_DEG = 90;
 
     // ---- "Set pose here" (driver holds D-pad left): the robot's centre when its back
     //      touches the left wall and its side touches the far wall (top-left corner) ----
