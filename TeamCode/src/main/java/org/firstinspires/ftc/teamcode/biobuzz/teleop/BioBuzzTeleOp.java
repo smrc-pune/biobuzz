@@ -62,7 +62,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.PoseMemory;
 // @TeleOp puts this program on the Driver Station's TeleOp list, under this name and group.
 @TeleOp(name = "BioBuzz TeleOp", group = "BioBuzz")
 // "extends OpMode" means: this class IS an OpMode. The FTC SDK will call its init(), loop(), ...
-public class BioBuzzTeleOp extends OpMode{
+public class BioBuzzTeleOp extends OpMode {
 
     // ==================== FIELDS: things this OpMode remembers between loops ====================
     // "private" means only this file can use them. They are filled in during init().

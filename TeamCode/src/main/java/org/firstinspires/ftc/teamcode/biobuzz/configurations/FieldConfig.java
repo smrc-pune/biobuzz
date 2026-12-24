@@ -42,7 +42,7 @@ public class FieldConfig {
 
     // ---- Start positions for Autonomous (AutoConfig.START picks one). Rule G304: touching
     //      the wall, on our side, not in the LOADING ZONE, touching the 4 preloaded POLLEN. ----
-    public static double START_NEAR_GARDEN_X_IN = 58;      // back on the left wall
+    public static double START_NEAR_GARDEN_X_IN = 58;      // back on the audience wall (y = 0)
     public static double START_NEAR_GARDEN_Y_IN = 10;
     public static double START_NEAR_GARDEN_HEADING_DEG = 90;
     public static double START_MIDDLE_X_IN = 9;

@@ -23,7 +23,7 @@ public class AutoConfig {
 
     /** Where the robot is placed before the match (the places are in FieldConfig, RED side). */
     public enum Start {
-        WALL_NEAR_GARDEN,      // back on our wall, near our GARDEN (audience end)
+        WALL_NEAR_GARDEN,      // back on the audience wall, near our GARDEN
         WALL_MIDDLE            // back on our wall, between the GARDEN and the LOADING ZONE
     }
 

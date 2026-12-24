@@ -84,7 +84,7 @@ which is never deleted (the telemetry's "Log" line says where it went). Copy it 
 | `time_s`, `spin_up_timeout_s` | the spin-up time (-1 = not reached), and `SPIN_UP_TIMEOUT_MS` in seconds |
 | `max_rpm`, `overshoot_rpm` | the top RPM, and how far above the target it went |
 
-Use it to compare PIDF numbers side by side, and to spot the same nummbers getting slower over the
+Use it to compare PIDF numbers side by side, and to spot the same numbers getting slower over the
 weeks (battery, a worn motor, more friction). A file with older columns is renamed
 `spin_up_old_<date>.csv` and a new one started.
 
