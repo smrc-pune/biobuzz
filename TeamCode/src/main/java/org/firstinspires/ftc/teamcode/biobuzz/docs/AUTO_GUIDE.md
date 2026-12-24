@@ -22,12 +22,12 @@ one works every time.
           | reset corner                         |
           | LOADING ZONE (x 0-12, y 96-120)      |    origin = bottom-left corner (our GARDEN)
           |              +----------+            |    x to the right, y up, inches
-          |  launch      | CELL B   |            |    heading 0 deg = facing +x (the blue wall)
-          |  spot        |   HIVE   |            |    90 deg = facing the far wall
-          |  (30, 72)    | CELL A   |            |
+          |              | CELL B   |            |    heading 0 deg = facing +x (the blue wall)
+          |              |   HIVE   |            |    90 deg = facing the far wall
+          |              | CELL A   |            |
           |              +----------+            |    RED drivers along the left wall
-          | start (9, 36)                        |
-          | GARDEN (along the bottom wall)       |
+          |          launch spot (58, 11)        |
+          | GARDEN   start (58, 10)              |
   y = 0   +--------------------------------------+
          x = 0                                 x = 144
 ```
@@ -58,12 +58,12 @@ the 4 preloaded POLLEN. `AutoConfig.START` picks one ("Choosing the start positi
 
 | Setting | Now | What it is |
 | --- | --- | --- |
-| `START_NEAR_GARDEN_X_IN` | 9 | `WALL_NEAR_GARDEN`: distance from the left wall to the robot's centre (half the robot when its back touches the wall) |
-| `START_NEAR_GARDEN_Y_IN` | 36 | `WALL_NEAR_GARDEN`: distance from the audience wall |
-| `START_NEAR_GARDEN_HEADING_DEG` | 0 | `WALL_NEAR_GARDEN`: the way it faces (0 = toward the blue wall) |
-| `START_MIDDLE_X_IN` | 9 | `WALL_MIDDLE`: distance from the left wall |
+| `START_NEAR_GARDEN_X_IN` | 58 | `WALL_NEAR_GARDEN`: distance from the left wall to the robot's centre |
+| `START_NEAR_GARDEN_Y_IN` | 10 | `WALL_NEAR_GARDEN`: distance from the audience wall (about half the robot: its back touches this wall) |
+| `START_NEAR_GARDEN_HEADING_DEG` | 90 | `WALL_NEAR_GARDEN`: the way it faces (90 = toward the far wall) |
+| `START_MIDDLE_X_IN` | 9 | `WALL_MIDDLE`: distance from the left wall (half the robot: its back touches this wall) |
 | `START_MIDDLE_Y_IN` | 84 | `WALL_MIDDLE`: distance from the audience wall |
-| `START_MIDDLE_HEADING_DEG` | 0 | `WALL_MIDDLE`: the way it faces |
+| `START_MIDDLE_HEADING_DEG` | 0 | `WALL_MIDDLE`: the way it faces (0 = toward the blue wall) |
 
 These become the robot's pose at PLAY. The robot cannot see where it was put: it **believes**
 these numbers. If the robot is placed 3 in off, every path ends 3 in off.
@@ -72,9 +72,9 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
 | Setting | Now | What it is |
 | --- | --- | --- |
-| `LAUNCH_SPOT_X_IN` | 30 | Where the robot stops to launch: distance from the left wall |
-| `LAUNCH_SPOT_Y_IN` | 72 | Distance from the audience wall |
-| `LAUNCH_SPOT_HEADING_DEG` | 0 | The way it faces there, **TeleOp A button only**. Auto ignores it: it turns to face the upward CELL instead (`FieldPaths.leaveWall`, using the CELL places below and `LauncherConfig.AIM_OFFSET_DEG`) |
+| `LAUNCH_SPOT_X_IN` | 58 | Where the robot stops to launch: distance from the left wall |
+| `LAUNCH_SPOT_Y_IN` | 11 | Distance from the audience wall |
+| `LAUNCH_SPOT_HEADING_DEG` | 90 | The way it faces there, **TeleOp A button only**. Auto ignores it: it turns to face the upward CELL instead (`FieldPaths.leaveWall`, using the CELL places below and `LauncherConfig.AIM_OFFSET_DEG`) |
 
 `LauncherConfig.LAUNCH_RPM` is tuned from this spot. Move the spot? Tune `LAUNCH_RPM` again.
 
@@ -82,11 +82,11 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
 | Setting | Now | What it is |
 | --- | --- | --- |
-| `LOADING_APPROACH_X_IN` | 36 | A point the path curves **through** on the way in (the robot does not stop there) |
-| `LOADING_APPROACH_Y_IN` | 108 | Same point, distance from the audience wall |
-| `LOADING_PARK_X_IN` | 12 | Where the robot stops, inside our LOADING ZONE |
-| `LOADING_PARK_Y_IN` | 108 | Same, distance from the audience wall |
-| `LOADING_PARK_HEADING_DEG` | 0 | The way it faces when parked (it turns slowly to this along the whole path) |
+| `LOADING_APPROACH_X_IN` | 10 | A point the path curves **through** on the way in (the robot does not stop there) |
+| `LOADING_APPROACH_Y_IN` | 48 | Same point, distance from the audience wall |
+| `LOADING_PARK_X_IN` | 10 | Where the robot stops, inside our LOADING ZONE |
+| `LOADING_PARK_Y_IN` | 106 | Same, distance from the audience wall |
+| `LOADING_PARK_HEADING_DEG` | 90 | The way it faces when parked (it turns slowly to this along the whole path) |
 
 **The upward CELL** (where Auto aims, and the HIVE camera's position fix).
 
