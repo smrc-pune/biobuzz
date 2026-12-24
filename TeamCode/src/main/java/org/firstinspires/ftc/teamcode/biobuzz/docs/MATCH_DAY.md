@@ -19,7 +19,7 @@ about 5 minutes are enough. Check positions against **tile seams** (every 24 in)
 | 06 FieldCentric | Turn 90°, push the stick away: A = moved away, B = not | Check `DriveConfig` driver headings with Test: Drive |
 | 07 Brake | Nothing: the robot drives itself fast (4 clear tiles ahead and to the left) | Use the printed deceleration in `pedro/Constants.java` for this event, then re-run 08 |
 | 08 Line | Place on a seam; the robot drives 48 in | Adjust Auto end poses, or re-run Pedro's tuners |
-| 09 Square | Place on a seam crossing; the robot drives a square | Re-run Pedro's tuners (`TUNING.md`) |
+| 09 Square | Place on a seam crossing; the robot drives a square | Re-run Pedro's tuners (`PEDRO_TUNING.md`) |
 | 10 Wall | Flat on one wall (A), then flat on another (A) | The walls may not be square: don't trust wall resets here |
 | 11 Mechanisms | No balls, hands clear | Fix the FAULTED mechanism it names |
 | 12 Camera | Part 1: robot on our launch spot, facing the upward CELL. Part 2: show the object camera each ball colour (A after each) | HIVE camera: exposure, gain and the lights; wrong place: its mount numbers, calibration and the `FieldConfig` CELLS. Object camera: its training and the lights (`CAMERA_GUIDE.md`) |

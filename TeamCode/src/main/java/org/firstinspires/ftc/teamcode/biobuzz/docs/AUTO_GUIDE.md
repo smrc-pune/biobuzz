@@ -157,7 +157,7 @@ There is no simulator: Auto is tested on the robot, from the safest test to the 
 Do the steps in order; each one needs the ones before it.
 
 **First, these must be done:**
-- The drive is tuned (Pedro tuning: `TUNING.md`, "Drive tuning"). The paths are only as good
+- The drive is tuned (`PEDRO_TUNING.md`). The paths are only as good
   as the tuning.
 - The start position and the launch spot in `FieldConfig` are **measured**, not guessed
   ("Measuring a pose" above). A wrong start is the most common cause of a bad Auto.

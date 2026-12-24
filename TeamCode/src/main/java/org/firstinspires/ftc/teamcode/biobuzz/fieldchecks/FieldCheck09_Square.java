@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
  * Place the robot on a tile seam crossing, with 3 clear tiles ahead and to its left.
  * A = Pedro drives a SQUARE_SIDE_IN (48 in) square (ahead, left, back, right), same heading.
  * PASS: back within SQUARE_MAX_ERROR_IN (1.5 in) and SQUARE_MAX_HEADING_DEG (3 deg) of the start.
- * FAIL: re-run Pedro's tuners (translational and heading), docs/TUNING.md.
+ * FAIL: re-run Pedro's tuners (translational and heading), docs/PEDRO_TUNING.md.
  */
 // Hidden from the Driver Station for now (2026-12-08). To bring it back, delete @Disabled.
 @Disabled

@@ -46,7 +46,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  * (helpers/HealthMonitor). Assist buttons need it.
  *
  * TRACING A BUG: "DRIVE NOT SET UP" at INIT means pedro/Constants.java is still the
- * Quickstart stub (filled in at drive tuning, docs/TUNING.md).
+ * Quickstart stub (filled in at drive tuning, docs/PEDRO_TUNING.md).
  */
 public class Drive {
 
@@ -66,7 +66,7 @@ public class Drive {
         if (follower == null) {
             throw new RuntimeException("DRIVE NOT SET UP: pedro/Constants.create() returned null."
                     + " Constants.java is still the Quickstart stub. Fill it in during drive tuning"
-                    + " (docs/TUNING.md) before running a BioBuzz OpMode.");
+                    + " (docs/PEDRO_TUNING.md) before running a BioBuzz OpMode.");
         }
         // The SAME Pinpoint object Pedro reads (the hardwareMap keeps one object per device).
         // We only read its status; Pedro keeps it updated in follower.update().

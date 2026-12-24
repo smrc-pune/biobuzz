@@ -39,7 +39,7 @@ that students who are new to Java can read it, change it and own it.
 | --- | --- |
 | New to the code | [The student guide](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/README.md), then [Getting started](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/GETTING_STARTED.md) (install, build, deploy) |
 | Setting up a newly built robot | [New robot checklist](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/NEW_ROBOT_CHECKLIST.md): 14 steps from the wiring list to match-ready |
-| Tuning the drive | [Tuning](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/TUNING.md) and our [Pedro tuning kit](https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit) |
+| Tuning the drive | [Pedro tuning](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/PEDRO_TUNING.md) and our [Pedro tuning kit](https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit) |
 | Learning to change code | [First changes](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/FIRST_CHANGES.md) (five small exercises), [How to add a mechanism](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/HOW_TO_ADD_A_MECHANISM.md) |
 | On the drive team | [Controls](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/CONTROLS.md) (print it), [Match day](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/MATCH_DAY.md) |
 | Chasing a problem | [Debugging](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/DEBUGGING.md), [Match logs](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/biobuzz/docs/MATCH_LOGS.md) |

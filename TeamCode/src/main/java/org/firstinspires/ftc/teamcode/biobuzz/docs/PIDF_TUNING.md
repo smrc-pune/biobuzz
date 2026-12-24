@@ -5,7 +5,7 @@ This guide tunes the four numbers that make the flywheel hold its speed: `SPEED_
 and again after a change to the flywheel (motor, gearing, wheel, weight).
 
 > **Not for the drive.** The drive's PIDF numbers are tuned with our Pedro tuning kit
-> (`TUNING.md`, "Drive tuning"). This guide is only for the flywheel.
+> (`PEDRO_TUNING.md`). This guide is only for the flywheel.
 
 ## How it works
 

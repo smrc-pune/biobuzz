@@ -66,7 +66,7 @@ pits: one person watches the numbers and graphs on a big screen while another ch
 | Field-centric suddenly rotated | Pinpoint reset, an accidental Y, heading jump | `PINPOINT:` event, `ALERT:HEADING JUMP`, a `CHANGE:Drive` heading event | Secure the Pinpoint cable; check for a voltage dip then; Y facing away |
 | Field-centric slowly rotated | Gyro calibration at INIT, mounting | Heading creeps while still | Hands off in INIT; Y; remount; Field Check 03 |
 | "Unable to find a hardware device with name ..." at INIT | A name in `HardwareNames` doesn't match the robot configuration | – | Fix the name or the configuration; check the hub and port in the comment |
-| "DRIVE NOT SET UP" at INIT | `pedro/Constants.java` is still the Quickstart stub | – | Drive tuning (`TUNING.md`) |
+| "DRIVE NOT SET UP" at INIT | `pedro/Constants.java` is still the Quickstart stub | – | Drive tuning (`PEDRO_TUNING.md`) |
 | A or B (assists) only buzz | Position unknown (S1), or the path would hit the HIVE | `WARN:Drive: ... refused` | Set pose here in our reset corner, or stop under our upward CELL so the HIVE camera fixes the position |
 | The robot suddenly thinks it is somewhere else, near the HIVE | A wrong camera fix | `POSE_FIX` events and their size | `CameraConfig.POSE_FIX_ON = false` for now; then `CAMERA_GUIDE.md` step 7 |
 | The camera never fixes the position | One of the limits | `POSE_FIX_REFUSED:<reason>`; telemetry "Camera fix" (`TelemetryConfig.HIVE_CAMERA`) | The reason says which: calibration, tags, range, headings differ, jump too big |

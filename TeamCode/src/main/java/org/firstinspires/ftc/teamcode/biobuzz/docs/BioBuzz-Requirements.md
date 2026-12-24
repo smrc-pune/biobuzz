@@ -514,7 +514,7 @@ A new field is a new robot: tile grip, tile wear and walls differ from our pract
 - Results: **PASS** within tolerance, **WARN** between 1× and 2× tolerance (look at it), **FAIL** beyond 2× or an absolute limit broken (fix before matches). Each result is kept in a `static` field of `FieldCheckHelper` for the Summary, and logged as a `FIELDCHECK_<nn>` event so nothing is lost if the app restarts.
 - The field name (`home`, `event-practice-1`, …) is set in `FieldCheckConfig.FIELD_NAME` before the checks. Every Field Check writes a match log; its OpMode name is in the file name.
 - **Baseline:** the same tests run at home, and the values printed by the Summary are copied into `FieldCheckConfig` with the date. They MUST be re-recorded after any re-tune or hardware change.
-- A FAIL tells the student which tuning procedure to run next. That procedure lives in the Quickstart's `pedro/procedures/` and is written up in `docs/TUNING.md`. The first time the robot runs on a field, it MUST pass every test.
+- A FAIL tells the student which tuning procedure to run next. That procedure lives in the Quickstart's `pedro/procedures/` and is written up in `docs/PEDRO_TUNING.md`. The first time the robot runs on a field, it MUST pass every test.
 
 | Outcome | Action before qualification matches |
 | --- | --- |
@@ -713,7 +713,7 @@ Each mechanism and each state machine MUST have its own test OpMode, so a studen
 **Tuning** (the Quickstart's `pedro/Tuning.java` and `pedro/procedures/`)
 
 - Use the Quickstart's tuners where they are. Tuned values go into `pedro/Constants.java`, values only (see Base project and repository).
-- Drive tuning follows the team's Pedro tuning kit (https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit): its Tuning Checklist (stages 0–5 with a gate after each: drivetrain directions, Pinpoint directions and offsets, Foresight, wiring the Foresight config in, the follower tests), the Constants Explained guide and the tuning checker. `docs/TUNING.md` MUST point to the kit, summarise each stage with its gate, and say how it fits our code (the `Constants.java` structure the kit needs, `HardwareNames` directions, `UPSTREAM.md`). It does not copy the kit's steps, so there is one source.
+- Drive tuning follows the team's Pedro tuning kit (https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit): its Tuning Checklist (stages 0–5 with a gate after each: drivetrain directions, Pinpoint directions and offsets, Foresight, wiring the Foresight config in, the follower tests), the Constants Explained guide and the tuning checker. `docs/PEDRO_TUNING.md` MUST point to the kit, summarise each stage with its gate, and say how it fits our code (the `Constants.java` structure the kit needs, `HardwareNames` directions, `UPSTREAM.md`). It does not copy the kit's steps, so there is one source.
 - Mechanism tuning (velocity PIDF, servo positions, delays) is done live through Dashboard `*Config` values. Good values are then typed back into the config file. The guide says to commit them to git with the date and the field type.
 
 ## Documentation deliverables (R4, R5)
@@ -776,6 +776,7 @@ The conflicts, misalignments and game gaps found when the design changed, how ea
 | `docs/CONTROLS.md` | What does each button do? A printable diagram of both gamepads. |
 | `docs/DEBUGGING.md` | What is wrong? The 6 questions (from DecodeBot) plus ALERTs and how to read a match log. |
 | `docs/TUNING.md` | What order do I tune in, and what does good look like? |
+| `docs/PEDRO_TUNING.md` | How do I tune the drive (link to the team's Pedro tuning kit), and why is the position wrong? |
 | `docs/PIDF_TUNING.md` | How do I tune the flywheel's PIDF (`LauncherConfig.SPEED_F`, then `SPEED_P`) so it reaches its speed quickly and recovers after each ball? |
 | `docs/MATCH_DAY.md` | What do I check before and between matches, and what is the field check? |
 | `docs/MATCH_LOGS.md` | How do I get logs off the robot, read them, and find the cause of a bad match? |
