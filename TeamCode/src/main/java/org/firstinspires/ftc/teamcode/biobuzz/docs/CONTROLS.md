@@ -15,7 +15,7 @@ the same by hand.
  |   (INIT: < > = alliance)                 |   |                                          |
  |                                          |   |                                          |
  | Y  RESET HEADING                         |   | Y  SPIN UP                               |
- | X  FIELD / ROBOT-CENTRIC                 |   | X  -                                     |
+ | X  FIELD / ROBOT-CENTRIC                 |   | X  UNJAM (hold)                          |
  | B  LOADING ZONE (S2)                     |   | B  SPIT OUT (hold)                       |
  | A  LAUNCH SPOT (S2)                      |   | A  INTAKE ON / OFF                       |
  |                                          |   |                                          |
@@ -47,6 +47,7 @@ Moving **any** stick while the robot drives itself takes it back at once.
 | --- | --- |
 | A | Intake on / off |
 | B (hold) | Spit out (reverse the intake); also how opponent NECTAR goes back out |
+| X (hold) | Unjam: the windmill turns backwards to free a stuck POLLEN. Stops a launch: let go, then launch again |
 | Right trigger | Launch: empty the hopper (they land best from our launch spot: driver's A) |
 | Y | Spin the launcher up early |
 | Left bumper | "Our HIVE just TIPPED": press it EVERY time, so the robot aims at the right CELL |

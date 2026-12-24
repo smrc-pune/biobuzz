@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.statemachines.LaunchStateMachine;
  *   OpMode:  robot.shooter.launch()      robot.shooter.cancelLaunch()    robot.shooter.spinUp()
  *            robot.shooter.isLaunching() robot.shooter.isUpToSpeed()     robot.shooter.getAimHeadingDeg()
  *            robot.shooter.holdPreloads() (Auto INIT only)               robot.shooter.stop()
+ *            robot.shooter.unjam()       robot.shooter.stopUnjam()
  *   Robot:   setIntakeOn(...) every loop
  *
  * Owns: Feeder + Launcher, and LaunchStateMachine (which uses both). Because the state
@@ -49,6 +50,9 @@ public class ShooterSubsystem extends Subsystem {
 
     /** Launch everything in the hopper (best from our launch spot). */
     public void launch() {
+        if (feeder.isUnjamming()) {
+            return;   // the operator is holding X: let go first, then launch
+        }
         launchStateMachine.start();
     }
 
@@ -65,6 +69,17 @@ public class ShooterSubsystem extends Subsystem {
         launcher.spinUp();
     }
 
+    /** Free a stuck ball: windmill backwards while the operator holds X. Cancels a launch first. */
+    public void unjam() {
+        launchStateMachine.cancel();
+        feeder.unjam();
+    }
+
+    /** X let go: windmill stopped (setIntakeOn() starts the slow hold back again if it is needed). */
+    public void stopUnjam() {
+        feeder.hold();
+    }
+
     /** Auto INIT only: keep the 4 preloaded balls in (windmill stopped; it does not move, G304). */
     public void holdPreloads() {
         feeder.hold();
@@ -78,6 +93,9 @@ public class ShooterSubsystem extends Subsystem {
     public void setIntakeOn(boolean intakeOn) {
         if (launchStateMachine.isBusy()) {
             return;   // the state machine already controls the windmill
+        }
+        if (feeder.isUnjamming()) {
+            return;   // the operator is holding X
         }
         if (intakeOn || launcher.isLaunchSpeedWanted()) {
             feeder.holdBack();

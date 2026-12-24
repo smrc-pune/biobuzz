@@ -91,6 +91,10 @@ public class Feeder extends Mechanism {
         return holdingBack;
     }
 
+    public boolean isUnjamming() {
+        return unjamming;
+    }
+
     public double getPower() {
         return power;
     }

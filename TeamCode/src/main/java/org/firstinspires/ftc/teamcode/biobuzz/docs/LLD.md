@@ -395,7 +395,7 @@ public class Intake extends Mechanism {
 | --- | --- |
 | Devices | `SERVO_FEEDER` (`windmillServo`): a continuous servo turning the StarterBot's 4-paddle windmill (DESIGN-REVIEW section 14, H1) |
 | Verbs | `feed()` (turn: balls go into the flywheel one after another), `hold()` (power 0: the paddles keep the balls back), `holdBack()` (slowly backwards, so no ball reaches the flywheel; the same as `hold()` when `HOLD_BACK_ON` is false), `unjam()` (backwards); `stop()` = power 0 |
-| Questions | `isFeeding()`, `isHoldingBack()`, `getPower()` |
+| Questions | `isFeeding()`, `isHoldingBack()`, `isUnjamming()`, `getPower()` |
 | `update()` | Nothing (when and how long to feed is the state machine's job). A power is sent only when it changes |
 | Config | `FeederConfig.FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | Log | `feeder_power`; EVENT `FEEDER:power <p>` / `FEEDER:off` on each change |
@@ -594,6 +594,8 @@ private void handleOperator() {
     boolean intakeOnOff = operator.isAPressed();
     boolean spitOut = operator.isBHeld();
     boolean spitOutReleased = operator.wasBReleased();
+    boolean unjam = operator.isXHeld();
+    boolean unjamReleased = operator.wasXReleased();
     boolean launchAll = operator.isRightTriggerPressed();
     boolean tipped = operator.isLeftBumperPressed();
     boolean spinUp = operator.isYPressed();
@@ -607,6 +609,12 @@ private void handleOperator() {
     }
     if (spitOutReleased) {
         robot.intake.stop();
+    }
+    if (unjam) {
+        robot.shooter.unjam();   // frees a stuck ball; cancels a launch
+    }
+    if (unjamReleased) {
+        robot.shooter.stopUnjam();
     }
     if (launchAll) {
         robot.shooter.launch();   // lands best from our launch spot (driver's A)

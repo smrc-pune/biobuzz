@@ -17,13 +17,13 @@ runs. It changes at once, but is lost when the app restarts. That is why you typ
 
 ## Exercise 2 – change a button
 
-**Goal:** the operator spins the launcher up with X instead of Y.
+**Goal:** the operator spins the launcher up with the right bumper instead of Y.
 
 1. Open `teleop/BioBuzzTeleOp.java`, find `handleOperator()`.
-2. Change `boolean spinUp = operator.isYPressed();` to `boolean spinUp = operator.isXPressed();`.
+2. Change `boolean spinUp = operator.isYPressed();` to `boolean spinUp = operator.isRightBumperPressed();`.
 3. Update the three cheat sheets: the comment at the top of the same file,
    `TelemetryConfig.GAMEPAD2_HELP`, and `docs/CONTROLS.md`.
-4. Check: BioBuzz TeleOp, gamepad 2 X → the header says "launcher spinning".
+4. Check: BioBuzz TeleOp, gamepad 2 right bumper → the header says "launcher spinning".
 
 ## Exercise 3 – add a telemetry line
 

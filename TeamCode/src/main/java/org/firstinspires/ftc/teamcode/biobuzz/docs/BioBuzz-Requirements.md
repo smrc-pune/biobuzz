@@ -411,6 +411,7 @@ Gamepad 2 runs every mechanism, and only gamepad 2 does. The button map stays in
 | --- | --- |
 | A | Intake on / off (`robot.intake.toggle()`) |
 | B (hold) | Reverse the intake, to spit out (`robot.intake.reverse()`); also how opponent NECTAR is pushed out (G408) |
+| X (hold) | Unjam: windmill backwards to free a stuck ball (`robot.shooter.unjam()`, let go: `stopUnjam()`); cancels a launch |
 | Right trigger | Launch: empty the hopper (`robot.shooter.launch()`) |
 | Y | Spin the launcher up early (`robot.shooter.spinUp()`) |
 | Left bumper | "Our HIVE just TIPPED" (`MatchInfo.markHiveTipped()`) |

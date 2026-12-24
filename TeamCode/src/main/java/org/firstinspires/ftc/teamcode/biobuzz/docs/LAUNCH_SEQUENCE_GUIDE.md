@@ -290,7 +290,7 @@ example `EVENT,41.20,CHANGE:Launch: FEEDING -> SPINNING_UP  (flywheel too slow)`
 | All POLLEN short or long | | `LAUNCH_RPM`, or not on our launch spot, or a missed TIP press (wrong CELL) | Launch from the launch spot (driver's A); press TIP every time; retune `LAUNCH_RPM` |
 | The first POLLEN flies early, before the flywheel is up to speed | | It touched the flywheel: hold back is off or too weak | `HOLD_BACK_ON` = true; `HOLD_BACK_POWER` further from 0 (Test: Feeder, hold X) |
 | POLLEN jam while the intake runs, or the 4th does not fit | | The windmill pushes back too hard | `HOLD_BACK_POWER` closer to 0, or `HOLD_BACK_ON` = false |
-| The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | Test: Feeder, B = unjam; check the paddles and the hopper |
+| The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | In a match: operator holds X (unjam), then launches again. On the bench: Test: Feeder, B = unjam; check the paddles and the hopper |
 | The windmill visibly struggles or stalls with 4 POLLEN in | | The servo has not enough torque: `FEED_POWER` is already 1.0 | Hardware: paddle friction, hopper slope, a stronger servo |
 | Launch pressed, nothing happens | WARN `launch ignored: ...` | Already launching, or the feeder or launcher is FAULTED | Read the warning; Robot Check |
 | A pause after pressing TIPPED | `HIVE tipped` | `TIP_PAUSE_MS`: the rules make us wait | Nothing: this is correct |

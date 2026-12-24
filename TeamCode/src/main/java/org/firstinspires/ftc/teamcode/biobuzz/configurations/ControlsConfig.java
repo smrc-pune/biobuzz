@@ -23,6 +23,7 @@ import com.acmerobotics.dashboard.config.Config;
  *                        right bumper (hold) = aim at the upward CELL while driving
  *   GAMEPAD 2 (operator) A = intake on/off                B (hold) = spit out (reverse intake)
  *                        right trigger = launch all       Y = spin the launcher up early
+ *                        X (hold) = unjam (windmill backwards, stops a launch)
  *                        left bumper = "our HIVE just TIPPED"
  *                        D-pad down = STOP ALL mechanisms
  *                        Back/Share = mark a moment in the match log

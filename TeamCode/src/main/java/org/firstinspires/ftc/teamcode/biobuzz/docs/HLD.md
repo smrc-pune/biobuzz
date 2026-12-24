@@ -183,7 +183,7 @@ public void launch(int count) {
 | Subsystem | Owns | Menu (examples) |
 | --- | --- | --- |
 | `robot.intake` | Intake | `toggle()`, `collect()`, `reverse()`, `stop()`, `isOn()` |
-| `robot.shooter` | Feeder, Launcher, LaunchStateMachine | `launch()`, `cancelLaunch()`, `spinUp()`, `holdPreloads()`, `isLaunching()`, `getAimHeadingDeg()` |
+| `robot.shooter` | Feeder, Launcher, LaunchStateMachine | `launch()`, `cancelLaunch()`, `spinUp()`, `unjam()`, `stopUnjam()`, `holdPreloads()`, `isLaunching()`, `getAimHeadingDeg()` |
 | `robot.vision` | HiveCamera, ObjectCamera | questions only (which CELL is seen, where the robot is; which colours are seen) |
 
 Inside a subsystem, a mechanism is used by its name: `intake.collect()`.
@@ -251,6 +251,7 @@ All three stages are built. S2's assists and S3's Auto use the same `FieldPaths`
 | --- | --- |
 | A | Intake on / off |
 | B (hold) | Reverse the intake (spit out, also for opponent NECTAR) |
+| X (hold) | Unjam: the windmill turns backwards to free a stuck POLLEN. Stops a launch: let go, then launch again |
 | Right trigger | Launch: empty the hopper |
 | Left bumper | "Our HIVE just TIPPED" |
 | Y | Spin the launcher up early |

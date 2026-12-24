@@ -299,6 +299,7 @@ for 1 second. The gamepad buzzes and the header says "S2 ready".
 | --- | --- |
 | A | Intake on / off |
 | B (hold) | Spit out (reverse the intake); also how opponent NECTAR goes back out |
+| X (hold) | Unjam: the windmill turns backwards to free a stuck POLLEN. Stops a launch: let go, then launch again |
 | Right trigger | Launch: empty the hopper (they land best from our launch spot: driver's A) |
 | Y | Spin the launcher up early |
 | Left bumper | "Our HIVE just TIPPED": the other CELL faces up now |
@@ -470,7 +471,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | 18 | The camera position fix (Requirements v2.17, GR14): `drive/CameraPoseFix.java`, called by `Robot.update()`, corrects x and y from the HIVE camera when the robot is nearly still and every limit in `CameraConfig` (`FIX_*`) holds; events `POSE_FIX`, `POSE_FIX_REFUSED`, `CELL_MISMATCH` | Done (not yet run on the robot; off until the webcam is calibrated: `WEBCAM_CALIBRATED`) |
 | 16 | The real robot (Requirements v2.15): the goBILDA StarterBot with mecanum wheels. goBILDA's device names; intake side wheels; the windmill feeder on a continuous servo, so `robot.shooter.launch(4)` becomes `robot.shooter.launch()`; Pinpoint + pods being added (`docs/DESIGN-REVIEW.md`, section 14) | In progress: design decided; `HardwareNames` has goBILDA's names and the 3 continuous servos; Test: Parts spins continuous servos (left stick); the intake runs its two side wheels with the roller (`IntakeConfig.SIDE_*`); the feeder is the windmill on a continuous servo, `robot.shooter.launch()` feeds while the flywheel is fast enough for `FEED_TOTAL_MS`, launcher numbers from goBILDA; Field Check 11 also runs a launch (the windmill turns); all guides updated. Next: on the robot (`NEW_ROBOT_CHECKLIST.md`) |
 | 19 | One test per camera: Test: Camera is split into **Test: HIVE Camera** (`testing/HiveCameraTest.java`, the webcam) and **Test: Object Camera** (`testing/ObjectCameraTest.java`, the HuskyLens), so each camera is checked on its own | Done |
-| 20 | Hold back: the windmill turns slowly backwards while the intake is on and while the flywheel speeds up for the first ball, so no POLLEN is thrown too early. Switch `FeederConfig.HOLD_BACK_ON` (on), power `HOLD_BACK_POWER`; try it with Test: Feeder (hold X) | Done (not yet run on the robot) |
+| 20 | Hold back: the windmill turns slowly backwards while the intake is on and while the flywheel speeds up for the first ball, so no POLLEN is thrown too early. Switch `FeederConfig.HOLD_BACK_ON` (on), power `HOLD_BACK_POWER`; try it with Test: Feeder (hold X). Operator's **X (hold) = unjam** in BioBuzz TeleOp | Done (not yet run on the robot) |
 
 **Releases** (tags on `master`; how they are made: Requirements, "Branches and releases")
 
@@ -502,7 +503,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.13` | 2026-12-23 | `docs/AUTO_GUIDE.md`, **"Every FieldConfig setting"**: a table per group (start positions, launch spot, LOADING ZONE park, CELLs, safety limits, TeleOp-only) with the current number and what it moves; Auto ignores `LAUNCH_SPOT_HEADING_DEG` (it aims at the upward CELL). **"Choosing the start position"**: `AutoConfig.START` (file or Dashboard, not the gamepad) plus the INIT alliance pick; the robot believes the `START_...` numbers, so place it exactly. A PATH WARNING does not stop Auto; TeleOp A/B check only the HIVE box. Docs only |
 | `v0.3.14` | 2026-12-23 | Pedro Quickstart merged to `d06a187` (PR #161, logged in `UPSTREAM.md`): the Foresight tuner's braking steps run 10 trials (was 5), forward braking up to full power (0.35–1.0), strafe 0.4–1.0, and no longer stop on a trial that braked under 0.5 in. Only `pedro/procedures/ForesightTuner.java` changed; our `Constants.java`, `Tuning.java` and team code unchanged. Not run on the robot |
 | `v0.3.15` | 2026-12-24 | Numbers the team changed on 2026-12-22 and 2026-12-23. `LauncherConfig`: PIDF 1.162 / 0 / 0 / 11.62, `LAUNCH_RPM` 4400 (was 6000), `MIN_FEED_RPM` 4150, `IDLE_RPM` 4000, `FEED_TOTAL_MS` 4000 (was 2000). `FieldConfig` (RED): `START_NEAR_GARDEN` 58, 10, 90° (back on the **audience wall** now), launch spot 58, 11, 90°, LOADING ZONE approach 10, 48 and park 10, 106, 90°. `docs/AUTO_GUIDE.md` tables and field drawing match these numbers. Check on the robot: from `WALL_NEAR_GARDEN` the launch spot is only 1 in from the start, so make sure LEAVE finishes |
-| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Not run on the robot yet |
+| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Operator's X (hold) = **unjam**. Not run on the robot yet |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
