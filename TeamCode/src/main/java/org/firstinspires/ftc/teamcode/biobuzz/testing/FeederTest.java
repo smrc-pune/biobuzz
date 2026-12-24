@@ -23,7 +23,9 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Feeder;
  * Let go: it stops and keeps the balls back. Try FeederConfig.FEED_POWER and UNJAM_POWER
  * live in the Dashboard, then type good values into FeederConfig.java.
  * HOLD BACK: hold X and push 4 balls in by hand, one at a time. None may reach the flywheel,
- * all 4 must fit, nothing may jam. Servo doesn't turn: HOLD_BACK_POWER -0.2. Jams: closer to 0.
+ * all 4 must fit, nothing may jam. Watch the OTHER side of the windmill too: its paddles move
+ * toward the flywheel there, and must not carry a ball around. Do the same with B.
+ * Servo doesn't turn: HOLD_BACK_POWER -0.2. Jams: closer to 0.
  * The flywheel is NOT running here: to watch balls fly, use "Test: Launch Sequence".
  */
 @TeleOp(name = "Test: Feeder", group = "Tests")

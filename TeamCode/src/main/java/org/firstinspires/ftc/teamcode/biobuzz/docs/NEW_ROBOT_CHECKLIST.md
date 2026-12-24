@@ -131,7 +131,8 @@ file and commit them** (`TUNING.md`, "Mechanism tuning").
 
 - [ ] **Test: Intake**: `IntakeConfig.COLLECT_POWER`, `REVERSE_POWER`, and the side wheels' `SIDE_COLLECT_POWER`, `SIDE_REVERSE_POWER`.
 - [ ] **Test: Feeder**: `FeederConfig.FEED_POWER` (hold A: the windmill pushes balls toward
-      the flywheel), `UNJAM_POWER` (hold B).
+      the flywheel), `UNJAM_POWER` (hold B), `HOLD_BACK_POWER` (hold X: 4 balls fit, none reach
+      the flywheel, also not carried around the other side of the windmill).
 - [ ] **Tuning: Flywheel PIDF**: X measures and shows `LauncherConfig.SPEED_F`, a starting `SPEED_P` (I = 0), and
       the full-power time to `LAUNCH_RPM` (set `SPIN_UP_TIMEOUT_MS` above it);
       type them in, then check with **Test: Flywheel Speed**; check `TICKS_PER_REV`
@@ -226,7 +227,7 @@ is done, delete the TODO line it answers.
 | File | The TODO | Step |
 | --- | --- | --- |
 | `configurations/HardwareNames.java` | names, ports, directions, the localizer | 1, 4, 6 (kit Stage 1) |
-| `configurations/FeederConfig.java`, `mechanisms/Feeder.java` | windmill powers (`FEED_POWER`, `UNJAM_POWER`) | 4, 8 |
+| `configurations/FeederConfig.java`, `mechanisms/Feeder.java` | windmill powers (`FEED_POWER`, `UNJAM_POWER`, `HOLD_BACK_POWER`) and the `HOLD_BACK_ON` switch | 4, 8 |
 | `configurations/LauncherConfig.java` | the launch speed (`LAUNCH_RPM`) | 8 |
 | `configurations/CameraConfig.java`, `HardwareNames` (`USE_*`), `res/xml/teamwebcamcalibrations.xml` | the webcam's size, mount position, calibration, exposure; the HuskyLens's colour ids; switching each camera on | 9 |
 | `configurations/FieldConfig.java` (`CELL_*`) | the CELL places and directions, measured on a real field (the HIVE camera needs them) | 9, 11 |

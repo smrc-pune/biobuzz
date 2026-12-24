@@ -50,13 +50,15 @@ TODO(BioBuzz): every place in `FieldConfig` is a first guess from the field pict
 ## Every FieldConfig setting
 
 All of them are in `configurations/FieldConfig.java`, written for RED, in inches and degrees.
-"Used by" says what moves if you change the number.
+
+> **The numbers in this guide are only examples** (from 2026-12-24), also the places in the
+> drawing above. We keep measuring and moving them. The real ones are in `FieldConfig.java`.
 
 **Start positions** (Auto only). The robot's centre and heading when it is placed on the field
 before the match. Rule G304: touching our wall, on our side, not in the LOADING ZONE, touching
 the 4 preloaded POLLEN. `AutoConfig.START` picks one ("Choosing the start position" below).
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `START_NEAR_GARDEN_X_IN` | 58 | `WALL_NEAR_GARDEN`: distance from the left wall to the robot's centre |
 | `START_NEAR_GARDEN_Y_IN` | 10 | `WALL_NEAR_GARDEN`: distance from the audience wall (about half the robot: its back touches this wall) |
@@ -70,7 +72,7 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
 **Launch spot** (Auto LEAVE, and the driver's A button in TeleOp).
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `LAUNCH_SPOT_X_IN` | 58 | Where the robot stops to launch: distance from the left wall |
 | `LAUNCH_SPOT_Y_IN` | 11 | Distance from the audience wall |
@@ -80,7 +82,7 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
 **LOADING ZONE park** (Auto PARK, and the driver's B button in TeleOp).
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `LOADING_APPROACH_X_IN` | 10 | A point the path curves **through** on the way in (the robot does not stop there) |
 | `LOADING_APPROACH_Y_IN` | 48 | Same point, distance from the audience wall |
@@ -90,7 +92,7 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
 **The upward CELL** (where Auto aims, and the HIVE camera's position fix).
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `CELL_A_X_IN`, `CELL_A_Y_IN` | 59, 61 | The middle of CELL A (the one nearer the audience) |
 | `CELL_B_X_IN`, `CELL_B_Y_IN` | 59, 88 | The middle of CELL B |
@@ -100,7 +102,7 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 **Safety limits.** In INIT, Auto shows a **PATH WARNING** for a path that breaks one (it still
 runs: fix the numbers). The TeleOp A/B buttons check only the HIVE box, and refuse a path that hits it.
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `OWN_SIDE_MARGIN_IN` | 9 | The robot's centre must stay this far from the middle line (x = 72), so no part of the robot crosses it (G402) |
 | `HIVE_KEEP_OUT_MIN_X_IN` / `MAX_X_IN` | 38 / 106 | The HIVE made bigger by half a robot: the robot's centre must stay outside this box (G409, G417) |
@@ -108,7 +110,7 @@ runs: fix the numbers). The TeleOp A/B buttons check only the HIVE box, and refu
 
 **Not used by Auto:**
 
-| Setting | Now | What it is |
+| Setting | Example | What it is |
 | --- | --- | --- |
 | `RESET_CORNER_X_IN`, `_Y_IN`, `_HEADING_DEG` | 9, 135, 0 | TeleOp "set pose here" (driver holds D-pad left): the robot's centre when its back touches the left wall and its side touches the far wall |
 | `FIELD_CENTRE_IN` | 72 | The middle of the field, which RED places are turned around for BLUE. **Do not change it** |

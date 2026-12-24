@@ -16,7 +16,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class FeederConfig {
     public static double FEED_POWER = 1.0;    // windmill power while feeding (goBILDA's example: 1.0)
-    public static double UNJAM_POWER = -0.5;  // windmill power backwards, to free a stuck ball
+    public static double UNJAM_POWER = -0.5;  // windmill power backwards, to free a stuck ball (operator holds X)
 
     // ---- Hold back: turn slowly BACKWARDS, so no ball reaches the flywheel too early ----
     // Used while the intake is on, and while the flywheel speeds up before a launch.
