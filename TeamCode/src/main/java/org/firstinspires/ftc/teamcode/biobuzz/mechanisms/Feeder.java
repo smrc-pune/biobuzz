@@ -18,16 +18,19 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  *
  * THE HARDWARE (goBILDA StarterBot): a 4-paddle windmill turned by a CONTINUOUS servo.
  * While it turns, each paddle pushes the next ball into the flywheel. When it stops, the
- * paddles keep the balls back.
+ * paddles usually keep the balls back, but it can stop at any angle and leave a gap.
  *
  *   feed()      turn the windmill: balls go into the flywheel, one after another
  *   hold()      stop the windmill: balls stay in the hopper (the safe state)
+ *   holdBack()  turn slowly backwards: the paddles push balls away from the flywheel
+ *               (FeederConfig.HOLD_BACK_ON = false makes this the same as hold())
  *   unjam()     turn it backwards a little, to free a stuck ball
  * WHEN to feed is not decided here: LaunchStateMachine feeds only while the flywheel is
  * fast enough, and for how long (LauncherConfig.FEED_TOTAL_MS).
  *
  * TRACING A BUG: the windmill turns the wrong way -> flip SERVO_FEEDER_REVERSED in
- * HardwareNames. Balls jam or fly weakly -> FeederConfig.FEED_POWER, with "Test: Feeder".
+ * HardwareNames. Balls jam while the intake runs -> FeederConfig.HOLD_BACK_POWER closer to 0,
+ * or HOLD_BACK_ON = false. Balls jam or fly weakly -> FeederConfig.FEED_POWER, with "Test: Feeder".
  */
 public class Feeder extends Mechanism {
 
@@ -36,6 +39,7 @@ public class Feeder extends Mechanism {
     // power changed in the Dashboard is used at once.
     private boolean feeding = false;
     private boolean unjamming = false;
+    private boolean holdingBack = false;
     private double power = 0;    // what we asked for; kept so the log never reads hardware
 
     public Feeder(HardwareMap hardwareMap) {
@@ -53,24 +57,38 @@ public class Feeder extends Mechanism {
     public void feed() {
         feeding = true;
         unjamming = false;
+        holdingBack = false;
         applyPower();
     }
 
     public void hold() {
         feeding = false;
         unjamming = false;
+        holdingBack = false;
+        applyPower();
+    }
+
+    public void holdBack() {
+        feeding = false;
+        unjamming = false;
+        holdingBack = true;
         applyPower();
     }
 
     public void unjam() {
         feeding = false;
         unjamming = true;
+        holdingBack = false;
         applyPower();
     }
 
     // ---- What you can ask it ----
     public boolean isFeeding() {
         return feeding;
+    }
+
+    public boolean isHoldingBack() {
+        return holdingBack;
     }
 
     public double getPower() {
@@ -83,6 +101,8 @@ public class Feeder extends Mechanism {
             setPower(FeederConfig.FEED_POWER);
         } else if (unjamming) {
             setPower(FeederConfig.UNJAM_POWER);
+        } else if (holdingBack && FeederConfig.HOLD_BACK_ON) {
+            setPower(FeederConfig.HOLD_BACK_POWER);
         } else {
             setPower(0);
         }
@@ -113,6 +133,7 @@ public class Feeder extends Mechanism {
         }
         feeding = false;
         unjamming = false;
+        holdingBack = false;
         power = 0;
         windmill.setPower(0);
     }
@@ -120,11 +141,14 @@ public class Feeder extends Mechanism {
     @Override
     protected void addDetails(Telemetry t) {
         String what = "HOLDING";
-        if (power > 0) {
+        if (feeding) {
             what = "FEEDING";
         }
-        if (power < 0) {
+        if (unjamming) {
             what = "UNJAMMING";
+        }
+        if (holdingBack && FeederConfig.HOLD_BACK_ON) {
+            what = "HOLDING BACK";
         }
         t.addData("Feeder", what + String.format("  (windmill power %.2f)", power));
     }

@@ -82,6 +82,11 @@ public class Launcher extends Mechanism {
         return targetRpm > 0 && rpm >= LauncherConfig.MIN_FEED_RPM;
     }
 
+    /** True after spinUp(), until idle() or stop(). */
+    public boolean isLaunchSpeedWanted() {
+        return launchSpeedWanted;
+    }
+
     public double getRpm() {
         return rpm;
     }

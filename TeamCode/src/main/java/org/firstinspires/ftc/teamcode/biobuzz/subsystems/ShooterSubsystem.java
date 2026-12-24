@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.statemachines.LaunchStateMachine;
  *   OpMode:  robot.shooter.launch()      robot.shooter.cancelLaunch()    robot.shooter.spinUp()
  *            robot.shooter.isLaunching() robot.shooter.isUpToSpeed()     robot.shooter.getAimHeadingDeg()
  *            robot.shooter.holdPreloads() (Auto INIT only)               robot.shooter.stop()
+ *   Robot:   setIntakeOn(...) every loop
  *
  * Owns: Feeder + Launcher, and LaunchStateMachine (which uses both). Because the state
  * machine and the manual commands both live HERE, this is the one file that keeps them
@@ -67,6 +68,22 @@ public class ShooterSubsystem extends Subsystem {
     /** Auto INIT only: keep the 4 preloaded balls in (windmill stopped; it does not move, G304). */
     public void holdPreloads() {
         feeder.hold();
+    }
+
+    /**
+     * Robot.update() calls this every loop. While the intake is on, or the flywheel is spun up
+     * early (operator's Y), the windmill turns slowly backwards so no ball reaches the flywheel.
+     * Switch: FeederConfig.HOLD_BACK_ON.
+     */
+    public void setIntakeOn(boolean intakeOn) {
+        if (launchStateMachine.isBusy()) {
+            return;   // the state machine already controls the windmill
+        }
+        if (intakeOn || launcher.isLaunchSpeedWanted()) {
+            feeder.holdBack();
+        } else if (feeder.isHoldingBack()) {
+            feeder.hold();
+        }
     }
 
     // stop() comes from Subsystem: launch cancelled, feeder and flywheel stopped.

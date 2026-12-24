@@ -32,6 +32,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.mechanisms.Launcher;
  *
  * The flywheel always spins at ONE speed, LauncherConfig.LAUNCH_RPM, tuned from our launch
  * spot. So launches land best from that spot (where Auto and the driver's A button go).
+ * Before the first ball the windmill turns slowly backwards (feeder.holdBack()), so no ball
+ * touches the flywheel until it is up to speed. Later stops are plain stops.
  * After a HIVE TIP it does not feed for TIP_PAUSE_MS (game manual 10.5.1).
  * Uses: Feeder and Launcher (commands only). It never runs the intake (DESIGN-REVIEW 14, H2).
  * Lives in: ShooterSubsystem, which builds it and calls update() every loop.
@@ -47,7 +49,7 @@ public class LaunchStateMachine extends StateMachine {
     // ==================== 1. STATES ====================
     public enum State {
         IDLE,          // windmill stopped (balls held back); flywheel at idle speed
-        SPINNING_UP,   // windmill stopped; flywheel speeding up to LAUNCH_RPM
+        SPINNING_UP,   // windmill holding balls back; flywheel speeding up to LAUNCH_RPM
         FEEDING        // windmill turning: balls go into the flywheel
     }
 
@@ -98,7 +100,11 @@ public class LaunchStateMachine extends StateMachine {
 
             case SPINNING_UP:
                 // DO: asked every loop, so a new LAUNCH_RPM typed in the Dashboard counts at once.
-                feeder.hold();
+                if (fedMs == 0) {
+                    feeder.holdBack();   // before the first ball: push balls away from the flywheel
+                } else {
+                    feeder.hold();       // between balls: just stop, so the next ball stays close
+                }
                 launcher.spinUp();
                 // CHECK + GO
                 if (launcher.isUpToSpeed() && tipPauseOver) {

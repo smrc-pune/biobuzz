@@ -15,8 +15,10 @@ The code: `statemachines/LaunchStateMachine.java` (the steps), `mechanisms/Launc
   speed is in RPM (turns per minute). The motor controller holds the speed for us, using
   the PIDF numbers (`PIDF_TUNING.md`).
 - **The windmill** (`Feeder`): 4 paddles on a continuous servo. While it turns, each paddle
-  pushes the next POLLEN into the flywheel. While it is stopped, a paddle blocks the way to
-  the flywheel, so the POLLEN wait in the hopper and none can roll in by itself.
+  pushes the next POLLEN into the flywheel. When it stops, a paddle usually blocks the way, but
+  the servo can stop at any angle and leave a gap. So while the intake is on, and before the
+  first POLLEN of a launch, it turns slowly **backwards** ("hold back") and pushes the POLLEN
+  away from the flywheel. `FeederConfig.HOLD_BACK_ON` = false switches this off.
 
 The robot **cannot count POLLEN**. So it does not launch "4 POLLEN": it turns the windmill
 long enough for 4, and only while the flywheel is fast enough.
@@ -34,8 +36,8 @@ long enough for 4, and only while the flywheel is fast enough.
 
 | State | Windmill | Flywheel | Leaves when... |
 | --- | --- | --- | --- |
-| `IDLE` | stopped | `IDLE_RPM` (5500 now; 0 = stopped) | someone starts a launch |
-| `SPINNING_UP` | stopped | speeding up to `LAUNCH_RPM` | **up to speed** (and no TIP pause) → `FEEDING`; or `SPIN_UP_TIMEOUT_MS` runs out → `IDLE` |
+| `IDLE` | stopped (slowly backwards while the intake is on) | `IDLE_RPM` (5500 now; 0 = stopped) | someone starts a launch |
+| `SPINNING_UP` | slowly backwards before the first POLLEN, then stopped | speeding up to `LAUNCH_RPM` | **up to speed** (and no TIP pause) → `FEEDING`; or `SPIN_UP_TIMEOUT_MS` runs out → `IDLE` |
 | `FEEDING` | turning (`FEED_POWER`) | holding `LAUNCH_RPM` | windmill has turned `FEED_TOTAL_MS` in total → `IDLE` "hopper empty"; flywheel below `MIN_FEED_RPM` → `SPINNING_UP` "flywheel too slow"; a TIP → `SPINNING_UP` "HIVE tipped" |
 
 Who starts a launch: the operator's right trigger (TeleOp), Auto's `LAUNCH_PRELOADS` step,
@@ -57,7 +59,7 @@ RPM
       SPINNING_UP  FEED  SPIN  FEED  SPIN FEED  SPIN FEED  -> IDLE
 ```
 
-1. **Start.** `SPINNING_UP`: the windmill is stopped, the flywheel speeds up.
+1. **Start.** `SPINNING_UP`: the windmill turns slowly backwards, the flywheel speeds up.
 2. **Up to speed.** When the flywheel is between 5900 and 6100 (`isUpToSpeed()`), go to
    `FEEDING`: the windmill turns.
 3. **A POLLEN goes in.** To throw the POLLEN, the flywheel gives it some of its spin, so the
@@ -160,6 +162,8 @@ then type good values into the file (Dashboard edits are lost when the app resta
 | `TICKS_PER_REV` | 28 | Encoder ticks per flywheel turn: turns the motor's reading into RPM | The RPM shown is wrong, so every RPM number above is wrong | |
 | `FeederConfig.FEED_POWER` | 1.0 | Windmill power while feeding. **1.0 is the most**: it cannot go faster | The windmill turns slowly, POLLEN trickle in | (cannot be above 1.0) |
 | `FeederConfig.UNJAM_POWER` | −0.5 | Windmill power backwards, to free a stuck POLLEN (Test: Feeder) | | |
+| `FeederConfig.HOLD_BACK_ON` | true | Turn slowly backwards while the intake is on and before the first POLLEN. false = just stop | | |
+| `FeederConfig.HOLD_BACK_POWER` | −0.15 | How fast it turns backwards then (Test: Feeder, hold X) | (closer to 0) The servo doesn't turn: POLLEN get through | (further from 0) POLLEN jam, or the 4th does not fit |
 
 ## 5. How the numbers work together
 
@@ -284,6 +288,8 @@ example `EVENT,41.20,CHANGE:Launch: FEEDING -> SPINNING_UP  (flywheel too slow)`
 | The windmill stops after every POLLEN | `flywheel too slow` once per POLLEN; `DROP ... windmill_stopped=yes` | The drop is bigger than the gap, or the flywheel recovers slowly | Measure the drop (3.1); lower `MIN_FEED_RPM` a little if it still scores; tune `SPEED_P` |
 | POLLEN 1 lands well, the rest short | (no stops) | `MIN_FEED_RPM` too low: feeds while the flywheel is slow | Raise `MIN_FEED_RPM` (section 5.1, F) |
 | All POLLEN short or long | | `LAUNCH_RPM`, or not on our launch spot, or a missed TIP press (wrong CELL) | Launch from the launch spot (driver's A); press TIP every time; retune `LAUNCH_RPM` |
+| The first POLLEN flies early, before the flywheel is up to speed | | It touched the flywheel: hold back is off or too weak | `HOLD_BACK_ON` = true; `HOLD_BACK_POWER` further from 0 (Test: Feeder, hold X) |
+| POLLEN jam while the intake runs, or the 4th does not fit | | The windmill pushes back too hard | `HOLD_BACK_POWER` closer to 0, or `HOLD_BACK_ON` = false |
 | The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | Test: Feeder, B = unjam; check the paddles and the hopper |
 | The windmill visibly struggles or stalls with 4 POLLEN in | | The servo has not enough torque: `FEED_POWER` is already 1.0 | Hardware: paddle friction, hopper slope, a stronger servo |
 | Launch pressed, nothing happens | WARN `launch ignored: ...` | Already launching, or the feeder or launcher is FAULTED | Read the warning; Robot Check |

@@ -131,6 +131,9 @@ public class Robot {
     public void update() {
         clock.update();
 
+        // 0. The shooter keeps balls off the flywheel while the intake is on.
+        shooter.setIntakeOn(intake.isOn());
+
         // 1. SUBSYSTEMS: each one runs its state machines, then its mechanisms.
         for (Subsystem subsystem : subsystems) {
             subsystem.update();

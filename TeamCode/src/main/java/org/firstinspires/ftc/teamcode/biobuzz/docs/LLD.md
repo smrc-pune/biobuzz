@@ -394,10 +394,10 @@ public class Intake extends Mechanism {
 | | |
 | --- | --- |
 | Devices | `SERVO_FEEDER` (`windmillServo`): a continuous servo turning the StarterBot's 4-paddle windmill (DESIGN-REVIEW section 14, H1) |
-| Verbs | `feed()` (turn: balls go into the flywheel one after another), `hold()` (power 0: the paddles keep the balls back), `unjam()` (backwards); `stop()` = power 0 |
-| Questions | `isFeeding()`, `getPower()` |
+| Verbs | `feed()` (turn: balls go into the flywheel one after another), `hold()` (power 0: the paddles keep the balls back), `holdBack()` (slowly backwards, so no ball reaches the flywheel; the same as `hold()` when `HOLD_BACK_ON` is false), `unjam()` (backwards); `stop()` = power 0 |
+| Questions | `isFeeding()`, `isHoldingBack()`, `getPower()` |
 | `update()` | Nothing (when and how long to feed is the state machine's job). A power is sent only when it changes |
-| Config | `FeederConfig.FEED_POWER` (1.0), `UNJAM_POWER` (−0.5) |
+| Config | `FeederConfig.FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | Log | `feeder_power`; EVENT `FEEDER:power <p>` / `FEEDER:off` on each change |
 
 There is no Storage mechanism: the hopper has no sensors, so the robot does not know how many balls it holds or their colours. Storage sensing is a future improvement (section 14).
@@ -486,12 +486,14 @@ Every state machine has the same four sections (R3): **1. States** (the `enum`, 
 | State | DO | CHECK → GO | Timeout |
 | --- | --- | --- | --- |
 | `IDLE` | `feeder.hold()`, `launcher.idle()` (once, on entry) | – | – |
-| `SPINNING_UP` | `feeder.hold()`, `launcher.spinUp()` (every loop, so a Dashboard edit of `LAUNCH_RPM` counts at once) | up to speed and no TIP pause → `FEEDING` | `LauncherConfig.SPIN_UP_TIMEOUT_MS` → `IDLE` "spin-up timeout" (warn, and an urgent ALERT `LAUNCHER TIMEOUT`: the gamepads rumble) |
+| `SPINNING_UP` | `feeder.holdBack()` before the first ball, `feeder.hold()` after it; `launcher.spinUp()` (every loop, so a Dashboard edit of `LAUNCH_RPM` counts at once) | up to speed and no TIP pause → `FEEDING` | `LauncherConfig.SPIN_UP_TIMEOUT_MS` → `IDLE` "spin-up timeout" (warn, and an urgent ALERT `LAUNCHER TIMEOUT`: the gamepads rumble) |
 | `FEEDING` | `feeder.feed()`, keep the speed | fed in total (earlier FEEDINGs + this one) ≥ `FEED_TOTAL_MS` → `IDLE` "hopper empty"; else `!launcher.isFastEnoughToFeed()` → `SPINNING_UP` "flywheel too slow"; else a TIP pause → `SPINNING_UP` "HIVE tipped". Leaving FEEDING adds its time to the total (EVENT `LAUNCH:fed <ms> of <total> ms`) | `FEED_TOTAL_MS` itself |
 
 `start()` is refused with a warning when the feeder or launcher is FAULTED, or while already launching.
 
 The feeder is a windmill on a continuous servo (goBILDA StarterBot), run the way goBILDA's example runs it: nonstop while the flywheel is fast enough. Each ball slows the flywheel; below `MIN_FEED_RPM` the windmill stops until the flywheel is back up to speed (the old RECOVERING state is the same as SPINNING_UP, so it was merged). The robot cannot count balls, so it does not try: it feeds for `FEED_TOTAL_MS` in total, enough to empty a full hopper. It never runs the intake (DESIGN-REVIEW section 14, H2). Telemetry shows "Fed x of y s".
+
+**Hold back.** A continuous servo cannot stop at a chosen angle, so a stopped windmill may leave a gap and a ball can touch the flywheel early. Outside a launch, `Robot.update()` calls `shooter.setIntakeOn(intake.isOn())` every loop: with the intake on, or the flywheel spun up early (`spinUp()`), the windmill turns slowly backwards. During a launch only the state machine commands the feeder. `FeederConfig.HOLD_BACK_ON` switches it off.
 
 The flywheel always spins at `LAUNCH_RPM`, so the state machine does not need to know where the robot is (it does not use Drive). After the operator presses "TIPPED", `MatchInfo.secondsSinceTip()` stops the windmill for `LauncherConfig.TIP_PAUSE_MS` (manual 10.5.1).
 
@@ -719,7 +721,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | `FieldConfig` | `FIELD_CENTRE_IN`; `START_NEAR_GARDEN_*`, `START_MIDDLE_*`; `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
 | `AutoConfig` | `enum Start`; `START` (`WALL_NEAR_GARDEN`), `START_DELAY_S` (0) – decided before the match; `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
-| `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5) |
+| `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.145 / 0 / 0 / 11.45), `IDLE_RPM` (5500), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (6000), `MIN_FEED_RPM` (5750), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
 | `CameraConfig` | HIVE camera: `WEBCAM_*` size, exposure, gain, decimation, mount position, `WEBCAM_CALIBRATED`, `WEBCAM_NO_PICTURE_MS` (2000), `CELL_FRAME_MIRRORED`; the fix: `POSE_FIX_ON` (true), `FIX_MIN_TAGS` (2), `FIX_MAX_AGE_MS` (150), `FIX_MAX_RANGE_IN` (72), `FIX_MAX_SPEED_IN_PER_S` (2), `FIX_MAX_HEADING_DIFF_DEG` (10), `FIX_MAX_JUMP_IN` (12), `FIX_EVERY_MS` (500), `FIX_MIN_JUMP_IN` (0.5); the CELL AprilTag numbers and SDK names. Object camera: `OBJECT_SAMPLE_MS`, `OBJECT_IMAGE_WIDTH_PX`, `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` |
 | `ControlsConfig` | `TRIGGER_THRESHOLD`, `SET_POSE_HOLD_MS`, rumble lengths, match-time warnings, `PARTS_TEST_*`, `ROBOT_CHECK_MOTOR_*`, the button list as comments |

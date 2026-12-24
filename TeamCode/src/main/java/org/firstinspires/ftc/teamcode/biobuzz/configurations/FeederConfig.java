@@ -17,4 +17,10 @@ import com.acmerobotics.dashboard.config.Config;
 public class FeederConfig {
     public static double FEED_POWER = 1.0;    // windmill power while feeding (goBILDA's example: 1.0)
     public static double UNJAM_POWER = -0.5;  // windmill power backwards, to free a stuck ball
+
+    // ---- Hold back: turn slowly BACKWARDS, so no ball reaches the flywheel too early ----
+    // Used while the intake is on, and while the flywheel speeds up before a launch.
+    // The servo cannot stop at a chosen angle, so a stopped paddle may leave a gap.
+    public static boolean HOLD_BACK_ON = true;      // false = the windmill just stops instead, as before
+    public static double HOLD_BACK_POWER = -0.15;   // must be negative. TODO(BioBuzz): tune with Test: Feeder (hold X)
 }
