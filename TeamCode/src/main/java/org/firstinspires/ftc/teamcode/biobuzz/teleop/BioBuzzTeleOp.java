@@ -48,6 +48,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.PoseMemory;
  *                         INIT: D-pad left/right = switch alliance RED / BLUE
  *   GAMEPAD 2 (operator)  A = intake on/off                   B (hold) = spit out (reverse intake)
  *                         right trigger = launch all          Y = spin the launcher up early
+ *                         X (hold) = unjam (windmill backwards, stops a launch)
  *                         left bumper = "our HIVE just TIPPED"
  *                         D-pad down = STOP ALL mechanisms    Back/Share = mark a moment in the match log
  *
@@ -239,6 +240,8 @@ public class BioBuzzTeleOp extends OpMode {
         boolean intakeOnOff = operator.isAPressed();
         boolean spitOut = operator.isBHeld();             // every loop while held
         boolean spitOutReleased = operator.wasBReleased();   // the one loop B comes back up
+        boolean unjam = operator.isXHeld();                  // every loop while held
+        boolean unjamReleased = operator.wasXReleased();     // the one loop X comes back up
         boolean launchAll = operator.isRightTriggerPressed();
         boolean spinUp = operator.isYPressed();
         boolean tipped = operator.isLeftBumperPressed();
@@ -253,6 +256,12 @@ public class BioBuzzTeleOp extends OpMode {
         }
         if (spitOutReleased) {
             robot.intake.stop();
+        }
+        if (unjam) {
+            robot.shooter.unjam();   // frees a stuck ball; cancels a launch
+        }
+        if (unjamReleased) {
+            robot.shooter.stopUnjam();
         }
         if (launchAll) {
             robot.shooter.launch();   // lands best from our launch spot (driver's A)

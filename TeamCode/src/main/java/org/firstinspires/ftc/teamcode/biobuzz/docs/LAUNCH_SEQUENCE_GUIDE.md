@@ -164,7 +164,7 @@ The **Example** column shows what a value looks like, not our value now.
 | `SPEED_P`, `SPEED_I`, `SPEED_D`, `SPEED_F` | 1.145 / 0 / 0 / 11.45 | How the motor holds the speed (`PIDF_TUNING.md`) | Big drop, slow to recover after a POLLEN | Overshoot, the speed wobbles |
 | `TICKS_PER_REV` | 28 | Encoder ticks per flywheel turn: turns the motor's reading into RPM | The RPM shown is wrong, so every RPM number above is wrong | |
 | `FeederConfig.FEED_POWER` | 1.0 | Windmill power while feeding. **1.0 is the most**: it cannot go faster | The windmill turns slowly, POLLEN trickle in | (cannot be above 1.0) |
-| `FeederConfig.UNJAM_POWER` | −0.5 | Windmill power backwards, to free a stuck POLLEN (Test: Feeder) | | |
+| `FeederConfig.UNJAM_POWER` | −0.5 | Windmill power backwards, to free a stuck POLLEN (operator's X in a match; B in Test: Feeder) | | |
 
 ## 5. How the numbers work together
 
@@ -290,7 +290,7 @@ example `EVENT,41.20,CHANGE:Launch: FEEDING -> SPINNING_UP  (flywheel too slow)`
 | The windmill stops after every POLLEN | `flywheel too slow` once per POLLEN; `DROP ... windmill_stopped=yes` | The drop is bigger than the gap, or the flywheel recovers slowly | Measure the drop (3.1); lower `MIN_FEED_RPM` a little if it still scores; tune `SPEED_P` |
 | POLLEN 1 lands well, the rest short | (no stops) | `MIN_FEED_RPM` too low: feeds while the flywheel is slow | Raise `MIN_FEED_RPM` (section 5.1, F) |
 | All POLLEN short or long | | `LAUNCH_RPM`, or not on our launch spot, or a missed TIP press (wrong CELL) | Launch from the launch spot (driver's A); press TIP every time; retune `LAUNCH_RPM` |
-| The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | Test: Feeder, B = unjam; check the paddles and the hopper |
+| The windmill turns, a POLLEN doesn't move | | Jammed or mechanical | In a match: operator holds X (unjam), then launches again. On the bench: Test: Feeder, B = unjam; check the paddles and the hopper |
 | The windmill visibly struggles or stalls with 4 POLLEN in | | The servo has not enough torque: `FEED_POWER` is already 1.0 | Hardware: paddle friction, hopper slope, a stronger servo |
 | Launch pressed, nothing happens | WARN `launch ignored: ...` | Already launching, or the feeder or launcher is FAULTED | Read the warning; Robot Check |
 | A pause after pressing TIPPED | `HIVE tipped` | `TIP_PAUSE_MS`: the rules make us wait | Nothing: this is correct |

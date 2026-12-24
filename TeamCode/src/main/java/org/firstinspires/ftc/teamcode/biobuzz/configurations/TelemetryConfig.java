@@ -35,7 +35,7 @@ public class TelemetryConfig {
 
     // The controls cheat sheet. Keep it the same as BioBuzzTeleOp's header and docs/CONTROLS.md.
     public static String GAMEPAD1_HELP = "GP1: sticks=drive  Y=face-away  X=field/robot  A=launch spot  B=loading zone  RB(hold)=aim  Dpad-left(hold)=set pose  Back=mark";
-    public static String GAMEPAD2_HELP = "GP2: A=intake on/off  B(hold)=spit out  RT=launch all  Y=spin up  LB=HIVE tipped  Dpad-down=STOP ALL  Back=mark";
+    public static String GAMEPAD2_HELP = "GP2: A=intake on/off  B(hold)=spit out  X(hold)=unjam  RT=launch all  Y=spin up  LB=HIVE tipped  Dpad-down=STOP ALL  Back=mark";
 
     // ---- Timing ----
     public static double WARNING_SHOW_S = 4;           // seconds a log.warn(...) message stays on screen

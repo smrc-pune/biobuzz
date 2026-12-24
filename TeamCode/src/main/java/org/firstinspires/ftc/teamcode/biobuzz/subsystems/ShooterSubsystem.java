@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.statemachines.LaunchStateMachine;
  *   OpMode:  robot.shooter.launch()      robot.shooter.cancelLaunch()    robot.shooter.spinUp()
  *            robot.shooter.isLaunching() robot.shooter.isUpToSpeed()     robot.shooter.getAimHeadingDeg()
  *            robot.shooter.holdPreloads() (Auto INIT only)               robot.shooter.stop()
+ *            robot.shooter.unjam()       robot.shooter.stopUnjam()
  *
  * Owns: Feeder + Launcher, and LaunchStateMachine (which uses both). Because the state
  * machine and the manual commands both live HERE, this is the one file that keeps them
@@ -48,6 +49,9 @@ public class ShooterSubsystem extends Subsystem {
 
     /** Launch everything in the hopper (best from our launch spot). */
     public void launch() {
+        if (feeder.isUnjamming()) {
+            return;   // the operator is holding X: let go first, then launch
+        }
         launchStateMachine.start();
     }
 
@@ -62,6 +66,17 @@ public class ShooterSubsystem extends Subsystem {
             return;   // the state machine already controls the speed
         }
         launcher.spinUp();
+    }
+
+    /** Free a stuck ball: windmill backwards while the operator holds X. Cancels a launch first. */
+    public void unjam() {
+        launchStateMachine.cancel();
+        feeder.unjam();
+    }
+
+    /** X let go: windmill stopped. */
+    public void stopUnjam() {
+        feeder.hold();
     }
 
     /** Auto INIT only: keep the 4 preloaded balls in (windmill stopped; it does not move, G304). */
