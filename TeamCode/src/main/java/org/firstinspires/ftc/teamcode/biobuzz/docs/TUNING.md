@@ -35,10 +35,11 @@ Drive tuning follows our **Pedro tuning kit**, kept in its own repository:
 | [`tuning-checker/index.html`](https://github.com/smrc-pune/pedropathing/blob/main/pedro-tuning-kit/docs/pedro-tuning/tuning-checker/index.html) | Download it (GitHub shows its source; use **Download raw file**), open it in any browser, paste 2–3 Foresight runs: it checks, compares and averages them. Works offline |
 | [Staged `Tuning.java`](https://github.com/smrc-pune/pedropathing/blob/main/pedro-tuning-kit/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Tuning.java) | Replaces our `pedro/Tuning.java`. One part per stage, switched on as you go |
 
-Today our `pedro/Constants.java` and `pedro/Tuning.java` are the Quickstart's empty stubs, so
-every BioBuzz OpMode that drives stops at INIT with "DRIVE NOT SET UP".
+Our `pedro/Constants.java` and `pedro/Tuning.java` are filled in since the first calibration
+(2026-12-05). **Position looks wrong, or "y flipped"?** Read "The two odometry pods" below first.
 
-**Before Stage 0, once (a mentor):** give `Constants.java` its full structure, as in the
+**Before Stage 0, once (a mentor; already done on our robot, except the kit's staged
+`Tuning.java`):** give `Constants.java` its full structure, as in the
 DecodeBot code: three config blocks with **exactly** these names, `drivetrainConfig`
 (mecanum, motor names and directions from `HardwareNames`), `localizerConfig` (Pinpoint, name
 `HardwareNames.PINPOINT`) and `foresightConfig`, and the factory `create(hardwareMap)`. The
@@ -74,6 +75,31 @@ or hardware change.
 
 **A Field Check FAIL tells you which tuner to run:** 03–05 → the hardware first, then the
 kit's Stage 2 (Pinpoint); 07 → use the measured deceleration for this event; 08–09 → the kit's Stage 3 (Foresight).
+
+### The two odometry pods, and "y looks flipped"
+
+Stand **behind** the robot, facing the same way it drives forward. Left and right below are yours.
+
+| Pod | Its wheel rolls when the robot moves | Pinpoint port | Offset setting | Where to measure | + means | − means |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Forward pod** | forward / back | **X** | `xPodOffset` | how far **sideways** from the robot's centre | left | right |
+| **Sideways pod** | left / right | **Y** | `yPodOffset` | how far **forward or back** from the robot's centre | in front | behind |
+
+**Do these in order. Stop at the first one that fails and fix it.** Use Pedro's Tests → **Pose
+Test**, push the robot by hand, and restart the test before each check.
+
+| # | Do this | Good | Not good? |
+| --- | --- | --- | --- |
+| 1 | Push forward, no turning | x goes up, y stays near 0 | y changes instead: the two pod cables are swapped. x goes down: flip `xPodDirection` |
+| 2 | Push to its left, no turning | y goes up, x stays near 0 | y goes down: flip `yPodDirection` |
+| 3 | Turn it half a turn on the spot | x and y end near 0 | An **offset** is wrong, often its + or −. Measure both pods with a ruler |
+
+**The trap:** the Odometry Test says "yPod Direction: Flipped" when y is below 0 **after it has
+turned**. A wrong offset does that too. If checks 1 and 2 are good and 3 is not, do not flip a
+direction: fix the offset.
+
+The directions and offsets are in `pedro/Constants.java`, `localizerConfig`. All the steps are in
+the kit's checklist, **Stage 2**. If you change one, redo the gates of Stages 3 to 5.
 
 ## Mechanism tuning (live in the Dashboard)
 
