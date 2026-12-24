@@ -89,7 +89,7 @@ Run **Robot Check** (group "Tests"). A = next step, B = repeat.
 
 Until this step, every OpMode that drives stops at INIT with **"DRIVE NOT SET UP"**. That is
 expected. Drive tuning has its own kit and checklist, in a separate repository:
-**[smrc-pune/pedropathing → pedro-tuning-kit](https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit)**. `TUNING.md` explains how it
+**[smrc-pune/pedropathing → pedro-tuning-kit](https://github.com/smrc-pune/pedropathing/tree/main/pedro-tuning-kit)**. `PEDRO_TUNING.md` explains how it
 fits our code.
 
 - [ ] Print the kit's [**Tuning Checklist**](https://github.com/smrc-pune/pedropathing/blob/main/pedro-tuning-kit/docs/pedro-tuning/Tuning_Checklist.md) (there is a PDF).
@@ -97,7 +97,7 @@ fits our code.
 - [ ] **(mentor)** Give `pedro/Constants.java` its three blocks, `drivetrainConfig`,
       `localizerConfig`, `foresightConfig`, and `create(hardwareMap)`. Copy the kit's staged
       `Tuning.java` over `pedro/Tuning.java`. Write both changes in `UPSTREAM.md`
-      (`TUNING.md`, "Before Stage 0").
+      (`PEDRO_TUNING.md`, "Before Stage 0").
 - [ ] Stage 0 – Before you start. Gate 0 passed.
 - [ ] Stage 1 – Mecanum (motor directions). Gate 1 passed; **FRONT** taped on the robot.
       Put the directions it found into `HardwareNames.MOTOR_DRIVE_*_REVERSED`.
@@ -196,7 +196,7 @@ Follow `AUTO_GUIDE.md`, "Measuring a pose". Measure against **tile seams** (ever
 
 ## Step 13 – The home baseline
 
-`TUNING.md`, "Then record the home baseline", and `MATCH_DAY.md` for what each check does.
+`PEDRO_TUNING.md`, "Then record the home baseline", and `MATCH_DAY.md` for what each check does.
 
 - [ ] In `FieldCheckConfig`: `FIELD_NAME` = `home`.
 - [ ] A check in `FieldCheck11_Mechanisms` for every mechanism the robot has (today: intake, launcher, launch with the windmill).

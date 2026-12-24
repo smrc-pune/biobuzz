@@ -499,6 +499,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.13` | 2026-12-23 | `docs/AUTO_GUIDE.md`, **"Every FieldConfig setting"**: a table per group (start positions, launch spot, LOADING ZONE park, CELLs, safety limits, TeleOp-only) with the current number and what it moves; Auto ignores `LAUNCH_SPOT_HEADING_DEG` (it aims at the upward CELL). **"Choosing the start position"**: `AutoConfig.START` (file or Dashboard, not the gamepad) plus the INIT alliance pick; the robot believes the `START_...` numbers, so place it exactly. A PATH WARNING does not stop Auto; TeleOp A/B check only the HIVE box. Docs only |
 | `v0.3.14` | 2026-12-23 | Pedro Quickstart merged to `d06a187` (PR #161, logged in `UPSTREAM.md`): the Foresight tuner's braking steps run 10 trials (was 5), forward braking up to full power (0.35–1.0), strafe 0.4–1.0, and no longer stop on a trial that braked under 0.5 in. Only `pedro/procedures/ForesightTuner.java` changed; our `Constants.java`, `Tuning.java` and team code unchanged. Not run on the robot |
 | `v0.3.15` | 2026-12-24 | Numbers the team changed on 2026-12-22 and 2026-12-23. `LauncherConfig`: PIDF 1.162 / 0 / 0 / 11.62, `LAUNCH_RPM` 4400 (was 6000), `MIN_FEED_RPM` 4150, `IDLE_RPM` 4000, `FEED_TOTAL_MS` 4000 (was 2000). `FieldConfig` (RED): `START_NEAR_GARDEN` 58, 10, 90° (back on the **audience wall** now), launch spot 58, 11, 90°, LOADING ZONE approach 10, 48 and park 10, 106, 90°. `docs/AUTO_GUIDE.md` tables and field drawing match these numbers. Check on the robot: from `WALL_NEAR_GARDEN` the launch spot is only 1 in from the start, so make sure LEAVE finishes |
+| `v0.3.16` | 2026-12-24 | New guide **`docs/PEDRO_TUNING.md`**: drive tuning, split out of `TUNING.md`, with a table of the two odometry pods and three checks for "y looks flipped". The numbers in `LAUNCH_SEQUENCE_GUIDE.md` and `AUTO_GUIDE.md` are now marked as examples: the real ones are in the config files. Guides only: the robot runs the same (the "DRIVE NOT SET UP" message names the new guide) |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
@@ -601,7 +602,8 @@ each mechanism looks its numbers up again in `update()`, every loop (see section
 | `GETTING_STARTED.md` | install Android Studio, build, deploy, run an OpMode, open the Dashboard |
 | `FIRST_CHANGES.md` | do five small exercises: a speed, a button, a telemetry line, a state, an auto step |
 | `CONTROLS.md` | know what every button does (print it for the drive team) |
-| `TUNING.md` | tune the first numbers (start of the file), then the mechanisms; the drive with a mentor |
+| `TUNING.md` | tune the first numbers (start of the file), then the mechanisms |
+| `PEDRO_TUNING.md` | tune the drive, with a mentor; find out why the position is wrong ("y looks flipped") |
 | `PIDF_TUNING.md` | make the flywheel hold its speed: `LauncherConfig.SPEED_F`, then `SPEED_P`, step by step |
 | `LAUNCH_SEQUENCE_GUIDE.md` | understand a launch step by step: what each launch number does, how they work together, the tuning order, what each log reason means |
 | `NEW_ROBOT_CHECKLIST.md` | go from a newly built robot to a match-ready one, step by step (wiring, tests, tuning, camera, field places, Auto, baseline) |
