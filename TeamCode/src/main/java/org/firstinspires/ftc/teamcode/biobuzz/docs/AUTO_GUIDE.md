@@ -34,6 +34,35 @@ The walls are named from **our** side, so a name is true for both alliances:
 The drive team does not need to remember this table: in INIT, `PLACE ROBOT` names the real wall,
 for example `back on the NEAR WALL = AUDIENCE side`.
 
+## Pictures of the routines
+
+The robot is drawn 18 x 18 in, to scale. The **thick edge and the arrow are its front** (intake and
+launcher). Each label is the robot's centre (x, y) and heading.
+
+> The numbers in the pictures are **examples** from 2026-12-25. The pictures do not change when
+> `FieldConfig.java` does. For today's paths, press INIT and look at the Dashboard field.
+
+**Routine 1 (RED):** launch 4, park.
+
+![Routine 1, RED](images/auto_routine1_red.png)
+
+**Routine 2 (RED):** only park.
+
+![Routine 2, RED](images/auto_routine2_red.png)
+
+**Routine 3 (RED):** launch 4, collect our GARDEN, launch again, park. Dashed = back to the launch
+spot. Dotted = straight to the park if time runs out in the GARDEN.
+
+![Routine 3, RED](images/auto_routine3_red.png)
+
+**Routine 4 (RED):** wait for our partner's TIP, launch 4, park.
+
+![Routine 4, RED](images/auto_routine4_red.png)
+
+**All four for BLUE:** RED turned half a turn. The code does this by itself.
+
+![All four routines, BLUE](images/auto_routines_blue.png)
+
 ## How a routine runs
 
 Each step starts something on its first loop, checks if it is done, and checks its own timeout
