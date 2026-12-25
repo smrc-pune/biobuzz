@@ -37,29 +37,26 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class FieldConfig {
 
-    // The middle of the field. RED places are turned around this point for BLUE.
-    public static double FIELD_CENTRE_IN = 72;
+    // ==================== 1. WHERE AUTONOMOUS STARTS ====================
+    // Each routine (auto/routines/) uses one of these. Rule G304: touching the wall, on our
+    // side, not in the LOADING ZONE, not touching a FLOWER, touching the 4 preloaded POLLEN.
+    public static double AUDIENCE_WALL_START_X_IN = 58;      // back on the audience wall (BLUE: the opposite wall)
+    public static double AUDIENCE_WALL_START_Y_IN = 10;
+    public static double AUDIENCE_WALL_START_HEADING_DEG = 90;
+    public static double DRIVER_WALL_START_X_IN = 9;         // back on our drivers' wall (x = 0)
+    public static double DRIVER_WALL_START_Y_IN = 84;
+    public static double DRIVER_WALL_START_HEADING_DEG = 0;
 
-    // ---- Start positions for Autonomous (AutoConfig.START picks one). Rule G304: touching
-    //      the wall, on our side, not in the LOADING ZONE, touching the 4 preloaded POLLEN. ----
-    public static double START_NEAR_GARDEN_X_IN = 58;      // back on the audience wall (y = 0)
-    public static double START_NEAR_GARDEN_Y_IN = 10;
-    public static double START_NEAR_GARDEN_HEADING_DEG = 90;
-    public static double START_MIDDLE_X_IN = 9;
-    public static double START_MIDDLE_Y_IN = 84;
-    public static double START_MIDDLE_HEADING_DEG = 0;
-
-    // ---- Our side of the field for Autonomous (rule G402: columns A-C are RED). The robot's
-    //      CENTRE must stay this far from the middle line, so no part of it crosses. ----
-    public static double OWN_SIDE_MARGIN_IN = 9;
-
+    // ==================== 2. LAUNCH SPOT ====================
     // ---- Our launch spot (driver's A button, and Auto). LauncherConfig.LAUNCH_RPM is tuned
     //      from HERE, so launches land best from this spot. Move it? Retune LAUNCH_RPM. ----
     public static double LAUNCH_SPOT_X_IN = 58;
     public static double LAUNCH_SPOT_Y_IN = 11;
     public static double LAUNCH_SPOT_HEADING_DEG = 90;
 
-    // ---- Our LOADING ZONE (driver's B button): drive toward the approach point, then park ----
+    // ==================== 3. LOADING ZONE PARK ====================
+    // ---- Our LOADING ZONE (Auto's PARK, driver's B button). APPROACH is the bend of the curve:
+    //      the path is pulled toward it. APPROACH the same as PARK = a straight line. ----
     //      PARK counts when the robot is partly in the zone (x 0-12, y 96-120). LEAVE counts only
     //      if the robot does NOT touch the wall at the end of AUTO: keep a gap (PARK_X = half the
     //      robot's width + about 5). Y = 96 leaves the far end of the zone free for our partner.
@@ -68,6 +65,14 @@ public class FieldConfig {
     public static double LOADING_PARK_X_IN = 14;
     public static double LOADING_PARK_Y_IN = 96;
     public static double LOADING_PARK_HEADING_DEG = 90;
+
+    // ==================== 4. RARELY CHANGED ====================
+    // The middle of the field. RED places are turned around this point for BLUE.
+    public static double FIELD_CENTRE_IN = 72;
+
+    // ---- Our side of the field for Autonomous (rule G402: columns A-C are RED). The robot's
+    //      CENTRE must stay this far from the middle line, so no part of it crosses. ----
+    public static double OWN_SIDE_MARGIN_IN = 9;
 
     // ---- "Set pose here" (driver holds D-pad left): the robot's centre when its back
     //      touches the left wall and its side touches the far wall (top-left corner) ----

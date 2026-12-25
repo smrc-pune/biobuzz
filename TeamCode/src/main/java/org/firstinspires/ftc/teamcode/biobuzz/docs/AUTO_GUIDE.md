@@ -2,18 +2,24 @@
 
 ## How Auto works
 
-`auto/BioBuzzAuto.java` is a list of steps (`enum Step`) and a `switch` in `runStep()`.
-Each step starts something on its first loop, checks if it is done, and checks its own
-timeout from `AutoConfig`. A timeout writes `TIMEOUT:<step>` to the log and moves on.
-At `AutoConfig.PARK_BY_S` the robot goes to PARK, whatever it is doing.
+`auto/BioBuzzAuto.java` (the OpMode) is the same for every match:
 
-Auto always does the same thing:
+```
+WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
+```
 
-WAIT_DELAY → LEAVE → LAUNCH_PRELOADS → PARK → DONE
+**RUN_ROUTINE** runs the **routine** you picked: one file in `auto/routines/`, with its own steps.
 
-Leave the wall, launch the 4 preloads from our launch spot, park in our LOADING ZONE. Collecting
-our GARDEN and launching again is a future improvement (`LLD.md`, section 14): add it once this
-one works every time.
+| # | Routine (`AutoConfig.Routine`) | File | Its steps | Use it when |
+| --- | --- | --- | --- | --- |
+| 1 | `AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK` | `LaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH | normal |
+| 2 | `DRIVER_WALL_START_LOADING_ZONE_PARK` | `LoadingZoneParkRoutine` | none: it only parks | our partner needs that side, or our launcher is broken |
+
+**The name is the whole plan:** `<wall>_START`, then every action in order.
+
+Each step starts something on its first loop, checks if it is done, and checks its own timeout
+from `AutoConfig`. A timeout writes `TIMEOUT:<step>` to the log and moves on. When the routine is
+finished, or at `AutoConfig.PARK_BY_S`, the OpMode goes to PARK. A routine cannot forget to park.
 
 ## Field frame and RED poses
 
@@ -42,7 +48,7 @@ y → 144 − y, heading + 180°. You never write BLUE numbers.
 2. Measure from the **left wall** (x) and the **audience wall** (y) to the robot's **centre**,
    in inches. Tile seams are every 24 in: count tiles, then measure the rest.
 3. Heading: 0° = facing the blue wall, 90° = facing the far wall, 180° = facing our wall.
-4. Type the numbers into `FieldConfig` (for example `START_NEAR_GARDEN_X_IN`). Or check
+4. Type the numbers into `FieldConfig` (for example `AUDIENCE_WALL_START_X_IN`). Or check
    with the Dashboard: drive there in BioBuzz TeleOp after Auto and read the pose line.
 
 TODO(BioBuzz): every place in `FieldConfig` is a first guess from the field picture.
@@ -56,21 +62,22 @@ All of them are in `configurations/FieldConfig.java`, written for RED, in inches
 
 **Start positions** (Auto only). The robot's centre and heading when it is placed on the field
 before the match. Rule G304: touching our wall, on our side, not in the LOADING ZONE, touching
-the 4 preloaded POLLEN. `AutoConfig.START` picks one ("Choosing the start position" below).
+the 4 preloaded POLLEN. Each routine uses one of them.
+**The names are for RED:** turned half a turn, BLUE's `AUDIENCE_WALL` is the wall **opposite** the audience.
 
 | Setting | Example | What it is |
 | --- | --- | --- |
-| `START_NEAR_GARDEN_X_IN` | 58 | `WALL_NEAR_GARDEN`: distance from the left wall to the robot's centre |
-| `START_NEAR_GARDEN_Y_IN` | 10 | `WALL_NEAR_GARDEN`: distance from the audience wall (about half the robot: its back touches this wall) |
-| `START_NEAR_GARDEN_HEADING_DEG` | 90 | `WALL_NEAR_GARDEN`: the way it faces (90 = toward the far wall) |
-| `START_MIDDLE_X_IN` | 9 | `WALL_MIDDLE`: distance from the left wall (half the robot: its back touches this wall) |
-| `START_MIDDLE_Y_IN` | 84 | `WALL_MIDDLE`: distance from the audience wall |
-| `START_MIDDLE_HEADING_DEG` | 0 | `WALL_MIDDLE`: the way it faces (0 = toward the blue wall) |
+| `AUDIENCE_WALL_START_X_IN` | 58 | Routine 1: distance from the left wall to the robot's centre |
+| `AUDIENCE_WALL_START_Y_IN` | 10 | Routine 1: distance from the audience wall (about half the robot: its back touches this wall) |
+| `AUDIENCE_WALL_START_HEADING_DEG` | 90 | Routine 1: the way it faces (90 = toward the far wall) |
+| `DRIVER_WALL_START_X_IN` | 9 | Routine 2: distance from the left wall (half the robot: its back touches this wall) |
+| `DRIVER_WALL_START_Y_IN` | 84 | Routine 2: distance from the audience wall |
+| `DRIVER_WALL_START_HEADING_DEG` | 0 | Routine 2: the way it faces (0 = toward the blue wall) |
 
 These become the robot's pose at PLAY. The robot cannot see where it was put: it **believes**
 these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 
-**Launch spot** (Auto LEAVE, and the driver's A button in TeleOp).
+**Launch spot** (Auto's GO_TO_LAUNCH_SPOT, and the driver's A button in TeleOp).
 
 | Setting | Example | What it is |
 | --- | --- | --- |
@@ -84,18 +91,18 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 have zero length` if a line starts and ends at the same point. So `Drive.driveTo(...)` checks first:
 closer than `DriveConfig.MIN_PATH_IN` (example: 2 in), it makes no path. The robot holds the launch
 spot and only turns to face the CELL, until it is within `DriveConfig.TURN_DONE_DEG`. INIT then
-shows `Launch spot: already there`. In your own steps use `driveTo(...)` and `isAtTarget()` for a
+shows `GO_TO_LAUNCH_SPOT: already there, only turns`. In your own steps use `driveTo(...)` and `isAtTarget()` for a
 straight drive to a place, not your own `Paths.line(...)`.
 
 **LOADING ZONE park** (Auto PARK, and the driver's B button in TeleOp).
 
 | Setting | Example | What it is |
 | --- | --- | --- |
-| `LOADING_APPROACH_X_IN` | 10 | A point the path curves **through** on the way in (the robot does not stop there) |
+| `LOADING_APPROACH_X_IN` | 10 | The **bend** of the curve: the path is pulled toward this point, but does not pass through it. Routine 2 drives a straight line and does not use it |
 | `LOADING_APPROACH_Y_IN` | 48 | Same point, distance from the audience wall |
 | `LOADING_PARK_X_IN` | 14 | Where the robot stops, partly inside our LOADING ZONE, with a gap to the wall |
 | `LOADING_PARK_Y_IN` | 96 | Same, distance from the audience wall |
-| `LOADING_PARK_HEADING_DEG` | 90 | The way it faces when parked (it turns slowly to this along the whole path) |
+| `LOADING_PARK_HEADING_DEG` | 90 | The way it faces when parked (it turns slowly to this along the whole path). Routine 2 keeps the heading it started with |
 
 **Choosing the park place** (manual TU05, 10.5.4):
 - **PARK**: the robot must be at least **partly** in our LOADING ZONE (RED: x 0-12, y 96-120).
@@ -129,41 +136,81 @@ runs: fix the numbers). The TeleOp A/B buttons check only the HIVE box, and refu
 | `RESET_CORNER_X_IN`, `_Y_IN`, `_HEADING_DEG` | 9, 135, 0 | TeleOp "set pose here" (driver holds D-pad left): the robot's centre when its back touches the left wall and its side touches the far wall |
 | `FIELD_CENTRE_IN` | 72 | The middle of the field, which RED places are turned around for BLUE. **Do not change it** |
 
-## Choosing the start position
+## Choosing the routine
 
-The robot does **not** find its start position by itself. Two choices decide it:
+**In the pits**, ask our alliance partner one question: *"Can we have the side with our GARDEN?"*
+(the audience side for RED, the opposite side for BLUE). **Yes: routine 1. No: routine 2.**
+Agree on `AutoConfig.START_DELAY_S` too: the robot waits this long after PLAY (0-10 s), for
+example to let our partner launch first. Set it in the file (then deploy) or in the Dashboard.
 
-1. **`AutoConfig.START`**: `WALL_NEAR_GARDEN` (the default) or `WALL_MIDDLE`. Agree on it
-   with the alliance partner in the pits, so the two robots do not start in the same place.
-   Set it in `configurations/AutoConfig.java` (then deploy) or in the Dashboard
-   (http://192.168.43.1:8080/dash → AutoConfig → START). It **cannot** be changed with the
-   gamepad at the field. A Dashboard change is lost when the app restarts.
-2. **The alliance**: picked at the field in INIT with gamepad 1 D-pad left/right.
+**At the field**, press INIT. On gamepad 1:
+1. **D-pad left/right**: the alliance.
+2. **D-pad up/down**: the routine.
+3. **Read the screen.** `PLACE ROBOT` says which wall, `Plan` says what it does.
+4. **Put the robot exactly on that spot.** The robot cannot find its start by itself: it believes
+   the `..._START_...` numbers in `FieldConfig`.
 
-At PLAY, `FieldPaths.startPose(START, alliance)` reads the matching `START_...` numbers above
-(turned half a turn for BLUE) and gives them to the drive as the robot's pose.
+**The choice stays** for the next match, until somebody changes it or the app restarts (then it
+is the one in `AutoConfig.java`). So read the screen before EVERY match.
 
-Then **put the robot exactly on that spot**. The INIT screen shows `Start / delay` (for example
-`WALL_NEAR_GARDEN / 0.0 s`): check it matches where the robot really is before PLAY.
-
-## Before the match
-
-Set in `AutoConfig` (in the pits, file or Dashboard): `START` (see above) and `START_DELAY_S`
-(0–10 s to wait after PLAY, to stay out of the partner's way). In INIT the screen shows them,
-and a **PATH WARNING** if a path leaves our side (G402) or hits the HIVE (G409, G417). The
-paths are drawn on the Dashboard field.
+A **PATH WARNING** means a path leaves our side (G402) or hits the HIVE (G409, G417). Auto still
+runs: fix the numbers. The paths are drawn on the Dashboard field. The check does not know about
+FLOWERS or our partner's robot: look at the drawing for those.
 
 ## Adding a step
 
-1. A value in `enum Step` (with a comment). 2. A `case` in `runStep()`: first loop / done /
-timeout. 3. A timeout in `AutoConfig`. 4. The step table in `LLD.md`, section 9.2.
-Exercise 5 in `FIRST_CHANGES.md` walks through one.
+In the routine's file (`auto/routines/`): 1. A value in `enum Step` (with a comment). 2. A `case`
+in `update()`: first loop / done / timeout. 3. A timeout in `AutoConfig`. 4. The step table in
+`LLD.md`, section 9.2. Exercise 5 in `FIRST_CHANGES.md` walks through one.
 
-## Adding a start position
+## Adding a routine
 
-1. Places in `FieldConfig` (`START_..._X_IN`, `_Y_IN`, `_HEADING_DEG`). Rule G304: touching
-the wall, our side, not in the LOADING ZONE. 2. A value in `AutoConfig.Start`. 3. An `if` in
-`FieldPaths.startPose(...)`.
+Make one only when the ones we have work 3 times in a row, and only one at a time.
+
+1. **Copy** `auto/routines/TemplateRoutine.java`. Name the class after its actions.
+2. **Fill in** the steps, the start, the place text (RED and BLUE), the plan text, the park path,
+   and `checkMyPaths(...)`: every path, so that INIT draws and checks it.
+3. **Name it** in `AutoConfig.Routine`: `<wall>_START`, then every action in order.
+4. **Add a `case`** in `BioBuzzAuto.makeRoutine()`.
+
+New places go in `FieldConfig`, never in the routine: other routines and TeleOp share them.
+
+## Adding or bending a path
+
+**Line or curve?** Use a line, unless something is in the way.
+
+| | In `FieldPaths` | Example |
+| --- | --- | --- |
+| Line | `Paths.line(from, to)` | `lineToLoadingZone`: short, nothing in the way |
+| Curve | `Paths.curve(from, approach, to)` | `curveToLoadingZone`: a line from the launch spot would hit the HIVE box |
+
+**Bend a curve we have (no code):** press INIT, change `LOADING_APPROACH_X_IN` / `_Y_IN` in the
+Dashboard, and watch the drawing. The farther the approach point is from the straight line, the
+bigger the bend. The same numbers as the end point = no bend, a straight line. Type good numbers
+back into `FieldConfig.java`.
+
+**A new curve (a little code):** for example to our GARDEN. The numbers are examples, not measured.
+
+```java
+// 1. FieldConfig: the bend and the end
+public static double GARDEN_APPROACH_X_IN = 40;
+public static double GARDEN_APPROACH_Y_IN = 20;
+public static double GARDEN_X_IN = 14;
+public static double GARDEN_Y_IN = 12;
+public static double GARDEN_HEADING_DEG = 180;
+
+// 2. FieldPaths: copy curveToLoadingZone and change the names
+public static Path curveToGarden(Pose from, boolean isRed) {
+    Pose bend = place(FieldConfig.GARDEN_APPROACH_X_IN, FieldConfig.GARDEN_APPROACH_Y_IN,
+            FieldConfig.GARDEN_HEADING_DEG, isRed);
+    Pose to = place(FieldConfig.GARDEN_X_IN, FieldConfig.GARDEN_Y_IN,
+            FieldConfig.GARDEN_HEADING_DEG, isRed);
+    return Paths.curve(from, bend, to).linear(from, to);
+}
+
+// 3. The routine: in the step that uses it, and in checkMyPaths(...)
+robot.drive.followPath(FieldPaths.curveToGarden(robot.drive.getPose(), MatchInfo.isRed()));
+```
 
 ## Testing Autonomous
 
@@ -180,18 +227,18 @@ Do the steps in order; each one needs the ones before it.
 
 | Step | Where | What you do | Good when |
 | --- | --- | --- | --- |
-| 1. INIT only | anywhere | BioBuzz Auto: press INIT, **not** PLAY. Pick RED, then BLUE (gamepad 1 D-pad left/right), and each `AutoConfig.START` | No **PATH WARNING**; the Dashboard field draws every path where you expect |
+| 1. INIT only | anywhere | BioBuzz Auto: press INIT, **not** PLAY. Pick RED, then BLUE (gamepad 1 D-pad left/right), and each routine (D-pad up/down) | No **PATH WARNING**; the Dashboard field draws every path where you expect |
 | 2. On blocks | wheels off the floor, 4 POLLEN in the hopper | Press PLAY. Watch the **Step** line | The steps run in order, the 4 POLLEN launch, the robot stops at DONE (see below: TIMEOUTs are expected here) |
 | 3. On the floor, slowly | on the field, robot exactly on the start position | Lower `maxPathSpeed` in `pedro/Constants.java`, run Auto, **put it back** | It leaves, stops on the launch spot facing the upward CELL, launches, parks in our LOADING ZONE; no `TIMEOUT` in the log |
-| 4. Full speed | same | Normal speed, each start position, RED and BLUE | Same as step 3, 3 times in a row; POLLEN land in the CELL |
+| 4. Full speed | same | Normal speed, each routine, RED and BLUE | Same as step 3, 3 times in a row; POLLEN land in the CELL |
 | 5. Auto, then TeleOp | same | Right after Auto, start BioBuzz TeleOp | It says **"Pose from auto ... S2 ready"**; driver A drives to the launch spot |
 
 **On blocks, the robot does not know it is moving.** It finds where it is with the Pinpoint
 odometry pods, and on blocks they are off the floor too. So in step 2:
 - the drawn robot on the Dashboard field **stays at the start**: it does not follow the path;
-- LEAVE never arrives if it has a path to drive: the wheels spin until `DRIVE_TIMEOUT_MS` (4 s),
-  then `TIMEOUT:LEAVE`, and Auto goes on to the launch. If INIT said `Launch spot: already there`,
-  LEAVE only turns: when the robot already faces the CELL it is done at once, with no TIMEOUT;
+- GO_TO_LAUNCH_SPOT never arrives if it has a path to drive: the wheels spin until `DRIVE_TIMEOUT_MS` (4 s),
+  then `TIMEOUT:GO_TO_LAUNCH_SPOT`, and Auto goes on to the launch. If INIT said `already there, only turns`,
+  it only turns: when the robot already faces the CELL it is done at once, with no TIMEOUT;
 - PARK does the same: `TIMEOUT:PARK` after `PARK_TIMEOUT_MS` (4 s), then DONE;
 - the whole run takes at most about 4 + the launch + 4 s, well before `PARK_BY_S` (26 s).
 

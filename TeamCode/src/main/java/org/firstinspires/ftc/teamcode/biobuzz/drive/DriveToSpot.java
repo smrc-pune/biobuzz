@@ -49,7 +49,7 @@ public class DriveToSpot {
         if (!isPoseKnown("loading zone")) {
             return false;
         }
-        return start(FieldPaths.toLoadingZone(drive.getPose(), MatchInfo.isRed()), "loading zone");
+        return start(FieldPaths.curveToLoadingZone(drive.getPose(), MatchInfo.isRed()), "loading zone");
     }
 
     // ==================== the two checks ====================

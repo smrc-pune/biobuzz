@@ -60,22 +60,22 @@ runs. It changes at once, but is lost when the app restarts. That is why you typ
 
 ## Exercise 5 – add an auto step
 
-**Goal:** wait 1 s after LEAVE before launching (to let the robot settle).
+**Goal:** wait 1 s at the launch spot before launching (to let the robot settle).
 
-1. Open `auto/BioBuzzAuto.java`.
-2. **1. STEPS:** add `SETTLE,   // wait AutoConfig.SETTLE_S after LEAVE` after `LEAVE`.
+1. Open `auto/routines/LaunchLoadingZoneParkRoutine.java`.
+2. **1. STEPS:** add `SETTLE,   // wait AutoConfig.SETTLE_S at the launch spot` after `GO_TO_LAUNCH_SPOT`.
 3. **Config:** in `configurations/AutoConfig.java` add `public static double SETTLE_S = 1;`.
-4. In `case LEAVE:` change both `Step.LAUNCH_PRELOADS` to `Step.SETTLE`.
+4. In `case GO_TO_LAUNCH_SPOT:` change both `Step.LAUNCH` to `Step.SETTLE`.
 5. Add a case:
    ```java
    case SETTLE:
-       if (stepTimer.seconds() >= AutoConfig.SETTLE_S) {
-           goToStep(Step.LAUNCH_PRELOADS, "settled");
+       if (secondsInStep() >= AutoConfig.SETTLE_S) {
+           goToStep(Step.LAUNCH, "settled");
        }
        break;
    ```
-6. Check: run BioBuzz Auto with the robot on blocks (wheels off the floor). The Step line shows
-   SETTLE for 1 s. Update the step table in `LLD.md`, section 9.2.
+6. Check: run BioBuzz Auto with the robot on blocks (wheels off the floor). The Routine step line
+   shows SETTLE for 1 s. Update the step table in `LLD.md`, section 9.2.
 
 ---
 

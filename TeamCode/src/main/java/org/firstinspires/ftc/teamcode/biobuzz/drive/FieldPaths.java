@@ -5,7 +5,6 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.biobuzz.configurations.AutoConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.DriveConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.FieldConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.LauncherConfig;
@@ -75,14 +74,16 @@ public class FieldPaths {
                 FieldConfig.RESET_CORNER_HEADING_DEG, isRed);
     }
 
-    /** Where Autonomous starts (AutoConfig.START), turned for BLUE. */
-    public static Pose startPose(AutoConfig.Start start, boolean isRed) {
-        if (start == AutoConfig.Start.WALL_MIDDLE) {
-            return place(FieldConfig.START_MIDDLE_X_IN, FieldConfig.START_MIDDLE_Y_IN,
-                    FieldConfig.START_MIDDLE_HEADING_DEG, isRed);
-        }
-        return place(FieldConfig.START_NEAR_GARDEN_X_IN, FieldConfig.START_NEAR_GARDEN_Y_IN,
-                FieldConfig.START_NEAR_GARDEN_HEADING_DEG, isRed);
+    /** Autonomous start: back on the audience wall (BLUE: the opposite wall, after the half turn). */
+    public static Pose audienceWallStart(boolean isRed) {
+        return place(FieldConfig.AUDIENCE_WALL_START_X_IN, FieldConfig.AUDIENCE_WALL_START_Y_IN,
+                FieldConfig.AUDIENCE_WALL_START_HEADING_DEG, isRed);
+    }
+
+    /** Autonomous start: back on our drivers' wall. */
+    public static Pose driverWallStart(boolean isRed) {
+        return place(FieldConfig.DRIVER_WALL_START_X_IN, FieldConfig.DRIVER_WALL_START_Y_IN,
+                FieldConfig.DRIVER_WALL_START_HEADING_DEG, isRed);
     }
 
     /**
@@ -135,8 +136,13 @@ public class FieldPaths {
         return Paths.line(from, to).linear(from, to);
     }
 
-    /** A curve from where the robot is, toward the approach point, into our LOADING ZONE. */
-    public static Path toLoadingZone(Pose from, boolean isRed) {
+    /** A straight line into our LOADING ZONE. It keeps its heading, so it can't turn into the wall. */
+    public static Path lineToLoadingZone(Pose from, boolean isRed) {
+        return Paths.line(from, loadingPark(isRed)).constant(from.heading());
+    }
+
+    /** A curve from where the robot is, pulled toward the approach point, into our LOADING ZONE. */
+    public static Path curveToLoadingZone(Pose from, boolean isRed) {
         Pose to = loadingPark(isRed);
         return Paths.curve(from, loadingApproach(isRed), to).linear(from, to);
     }
