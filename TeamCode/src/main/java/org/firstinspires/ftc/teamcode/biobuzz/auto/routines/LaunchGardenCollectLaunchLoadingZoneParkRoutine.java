@@ -24,13 +24,12 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
  * LAUNCH_RPM is not tuned for it. Only the HIVE camera can see a TIP. Camera off or not working:
  * no check, the regular flow (launch again), as if there was no TIP.
  *
- * TWO WAYS INTO THE SAME GARDEN, so two names in AutoConfig.Routine use this file:
- *   alongNearWall = true    ..._NEAR_WALL_GARDEN_COLLECT_...       drives along the near wall
- *   alongNearWall = false   ..._ALLIANCE_WALL_GARDEN_COLLECT_...   comes down the alliance wall
+ * THE GARDEN: the 4 POLLEN lie in a row against the near wall. The robot faces that wall and
+ * drives straight at the row, so all 4 meet the intake together.
  *
  * TIME IS TIGHT: keep AutoConfig.START_DELAY_S near 0. If it gets late, the OpMode's park-by
  * guard stops this routine and parks.
- * LOCKED in the picker until its places are measured (FieldConfig.GARDEN_..._MEASURED).
+ * FieldConfig.GARDEN_MEASURED = false takes it out of the picker.
  */
 public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine {
 
@@ -45,23 +44,18 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
         LAUNCH_AGAIN           // intake off, launch what we collected
     }
 
-    private final boolean alongNearWall;
     private Step step = Step.GO_TO_LAUNCH_SPOT;
     private boolean canLaunchAgain = false;   // no TIP seen, or no camera to check with
 
-    public LaunchGardenCollectLaunchLoadingZoneParkRoutine(Robot robot, boolean alongNearWall) {
+    public LaunchGardenCollectLaunchLoadingZoneParkRoutine(Robot robot) {
         super(robot);
-        this.alongNearWall = alongNearWall;
     }
 
     // ==================== 2. THE PLAN (INIT screen, start, park) ====================
 
     @Override
     public boolean isMeasured() {
-        if (alongNearWall) {
-            return FieldConfig.GARDEN_NEAR_WALL_MEASURED;
-        }
-        return FieldConfig.GARDEN_ALLIANCE_WALL_MEASURED;
+        return FieldConfig.GARDEN_MEASURED;
     }
 
     @Override
@@ -71,15 +65,11 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
 
     @Override
     public String getPlanText() {
-        String way = "down the alliance wall";
-        if (alongNearWall) {
-            way = "along the near wall";
-        }
         String after = "launch again if no TIP";
         if (!robot.vision.isHiveCameraWorking()) {
             after = "launch again (HIVE camera off: no TIP check)";
         }
-        return "launch 4 > GARDEN " + way + " > " + after + " > park in the LOADING ZONE";
+        return "launch 4 > collect our GARDEN > " + after + " > park in the LOADING ZONE";
     }
 
     @Override
@@ -90,7 +80,7 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
     /** The park-by guard can stop us in the GARDEN: from there the path must go around the FLOWER. */
     @Override
     public Path parkPath(Pose from, boolean isRed) {
-        double toGardenIn = FieldPaths.distanceIn(from, FieldPaths.gardenStop(alongNearWall, isRed));
+        double toGardenIn = FieldPaths.distanceIn(from, FieldPaths.gardenStop(isRed));
         double toLaunchSpotIn = FieldPaths.distanceIn(from, FieldPaths.launchSpot(isRed));
         if (toGardenIn < toLaunchSpotIn) {
             return FieldPaths.gardenToLoadingZone(from, isRed);
@@ -101,12 +91,12 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
     @Override
     protected void checkMyPaths(boolean isRed) {
         Pose launchSpot = FieldPaths.launchSpotAimed(isRed);
-        Pose lineup = FieldPaths.gardenLineup(alongNearWall, isRed);
-        Pose stop = FieldPaths.gardenStop(alongNearWall, isRed);
+        Pose lineup = FieldPaths.gardenLineup(isRed);
+        Pose stop = FieldPaths.gardenStop(isRed);
         checkDriveTo("GO_TO_LAUNCH_SPOT", startPose(isRed), launchSpot, isRed);
         checkDriveTo("GO_TO_GARDEN", launchSpot, lineup, isRed);
-        checkPath("COLLECT", FieldPaths.collectGarden(lineup, alongNearWall, isRed), isRed);
-        checkPath("BACK_TO_LAUNCH_SPOT", FieldPaths.gardenToLaunchSpot(stop, alongNearWall, isRed), isRed);
+        checkPath("COLLECT", FieldPaths.collectGarden(lineup, isRed), isRed);
+        checkPath("BACK_TO_LAUNCH_SPOT", FieldPaths.gardenToLaunchSpot(stop, isRed), isRed);
         checkPath("PARK", parkPath(launchSpot, isRed), isRed);
         checkPath("PARK from the GARDEN", parkPath(stop, isRed), isRed);
     }
@@ -155,7 +145,7 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
 
             case GO_TO_GARDEN:
                 if (firstLoop) {
-                    robot.drive.driveTo(FieldPaths.gardenLineup(alongNearWall, isRed));
+                    robot.drive.driveTo(FieldPaths.gardenLineup(isRed));
                 }
                 if (robot.drive.isAtTarget()) {
                     goToStep(Step.COLLECT, "lined up");
@@ -168,7 +158,7 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
             case COLLECT:
                 if (firstLoop) {
                     robot.intake.collect();
-                    robot.drive.followPath(FieldPaths.collectGarden(here, alongNearWall, isRed));
+                    robot.drive.followPath(FieldPaths.collectGarden(here, isRed));
                 }
                 if (robot.drive.isPathDone()) {
                     leaveGarden("GARDEN collected");
@@ -180,7 +170,7 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
 
             case BACK_TO_LAUNCH_SPOT:                       // the intake stays on: it keeps the balls in
                 if (firstLoop) {
-                    robot.drive.followPath(FieldPaths.gardenToLaunchSpot(here, alongNearWall, isRed));
+                    robot.drive.followPath(FieldPaths.gardenToLaunchSpot(here, isRed));
                 }
                 if (robot.drive.isPathDone()) {
                     goToStep(Step.LAUNCH_AGAIN, "at launch spot");

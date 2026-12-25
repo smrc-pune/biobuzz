@@ -88,42 +88,35 @@ public class FieldPaths {
                 FieldConfig.ALLIANCE_WALL_START_HEADING_DEG, isRed);
     }
 
-    /** Autonomous start: back on the far wall. Routine 5 launches from here too. */
+    /** Autonomous start: back on the far wall. */
     public static Pose farWallStart(boolean isRed) {
         return place(FieldConfig.FAR_WALL_START_X_IN, FieldConfig.FAR_WALL_START_Y_IN,
                 FieldConfig.FAR_WALL_START_HEADING_DEG, isRed);
     }
 
-    /** The far wall start, but facing the CELL that is up now. */
+    /** Routine 4's launch place: just off the far wall, facing the CELL that is up now. */
     public static Pose farWallAimed(boolean isRed) {
-        Pose spot = farWallStart(isRed);
+        Pose spot = place(FieldConfig.FAR_WALL_START_X_IN, FieldConfig.FAR_WALL_LAUNCH_Y_IN,
+                FieldConfig.FAR_WALL_START_HEADING_DEG, isRed);
         return new Pose(spot.x(), spot.y(), Math.toRadians(aimHeadingDeg(spot, isRed)));
     }
 
-    /** The far end of our LOADING ZONE. Routine 5 keeps its heading, so this one is its start's. */
+    /** The far end of our LOADING ZONE. Routine 4 keeps its heading, so this one is its start's. */
     public static Pose loadingParkFarEnd(boolean isRed) {
         return place(FieldConfig.LOADING_PARK_X_IN, FieldConfig.LOADING_PARK_FAR_END_Y_IN,
                 FieldConfig.FAR_WALL_START_HEADING_DEG, isRed);
     }
 
-    /** In front of our GARDEN, facing the POLLEN: along the near wall, or down the alliance wall. */
-    public static Pose gardenLineup(boolean alongNearWall, boolean isRed) {
-        if (alongNearWall) {
-            return place(FieldConfig.GARDEN_NEAR_WALL_LINEUP_X_IN, FieldConfig.GARDEN_NEAR_WALL_LINEUP_Y_IN,
-                    FieldConfig.GARDEN_NEAR_WALL_HEADING_DEG, isRed);
-        }
-        return place(FieldConfig.GARDEN_ALLIANCE_WALL_LINEUP_X_IN, FieldConfig.GARDEN_ALLIANCE_WALL_LINEUP_Y_IN,
-                FieldConfig.GARDEN_ALLIANCE_WALL_HEADING_DEG, isRed);
+    /** In front of our GARDEN, facing the near wall and the POLLEN. */
+    public static Pose gardenLineup(boolean isRed) {
+        return place(FieldConfig.GARDEN_LINEUP_X_IN, FieldConfig.GARDEN_LINEUP_Y_IN,
+                FieldConfig.GARDEN_HEADING_DEG, isRed);
     }
 
-    /** In our GARDEN: the robot's centre when it has the last POLLEN. */
-    public static Pose gardenStop(boolean alongNearWall, boolean isRed) {
-        if (alongNearWall) {
-            return place(FieldConfig.GARDEN_NEAR_WALL_STOP_X_IN, FieldConfig.GARDEN_NEAR_WALL_STOP_Y_IN,
-                    FieldConfig.GARDEN_NEAR_WALL_HEADING_DEG, isRed);
-        }
-        return place(FieldConfig.GARDEN_ALLIANCE_WALL_STOP_X_IN, FieldConfig.GARDEN_ALLIANCE_WALL_STOP_Y_IN,
-                FieldConfig.GARDEN_ALLIANCE_WALL_HEADING_DEG, isRed);
+    /** In our GARDEN: the robot's centre when it has the POLLEN. */
+    public static Pose gardenStop(boolean isRed) {
+        return place(FieldConfig.GARDEN_STOP_X_IN, FieldConfig.GARDEN_STOP_Y_IN,
+                FieldConfig.GARDEN_HEADING_DEG, isRed);
     }
 
     /**
@@ -187,19 +180,20 @@ public class FieldPaths {
         return Paths.curve(from, loadingApproach(isRed), to).linear(from, to);
     }
 
-    /** Into the GARDEN. The curve ends driving straight the way the robot faces, so along the wall. */
-    public static Path collectGarden(Pose from, boolean alongNearWall, boolean isRed) {
-        Pose to = gardenStop(alongNearWall, isRed);
-        double halfWayIn = distanceIn(from, to) / 2;
-        Pose bend = new Pose(to.x() - halfWayIn * Math.cos(to.heading()),
-                to.y() - halfWayIn * Math.sin(to.heading()), to.heading());   // straight behind the stop
+    /** Into the GARDEN: sideways to the wall first, then straight on the way the robot faces. */
+    public static Path collectGarden(Pose from, boolean isRed) {
+        Pose to = gardenStop(isRed);
+        double cos = Math.cos(to.heading());
+        double sin = Math.sin(to.heading());
+        double backIn = (to.x() - from.x()) * cos + (to.y() - from.y()) * sin;   // how far straight back we start
+        Pose bend = new Pose(to.x() - backIn * cos, to.y() - backIn * sin, to.heading());
         return Paths.curve(from, bend, to).constant(to.heading());
     }
 
     /** Out of the GARDEN to our launch spot. It bends away from the wall, to have room to turn. */
-    public static Path gardenToLaunchSpot(Pose from, boolean alongNearWall, boolean isRed) {
+    public static Path gardenToLaunchSpot(Pose from, boolean isRed) {
         Pose to = launchSpotAimed(isRed);
-        return Paths.curve(from, gardenLineup(alongNearWall, isRed), to).linear(from, to);
+        return Paths.curve(from, gardenLineup(isRed), to).linear(from, to);
     }
 
     /** From the GARDEN straight to the park (time ran out): around the FLOWER, without turning. */
@@ -209,7 +203,7 @@ public class FieldPaths {
         return Paths.curve(from, bend, loadingPark(isRed)).constant(from.heading());
     }
 
-    /** Routine 5's park: away from the far wall first (a FLOWER is there), without turning. */
+    /** Routine 4's park: away from the far wall first (a FLOWER is there), without turning. */
     public static Path farWallToLoadingZone(Pose from, boolean isRed) {
         Pose bend = place(FieldConfig.LOADING_FAR_APPROACH_X_IN, FieldConfig.LOADING_FAR_APPROACH_Y_IN,
                 FieldConfig.FAR_WALL_START_HEADING_DEG, isRed);

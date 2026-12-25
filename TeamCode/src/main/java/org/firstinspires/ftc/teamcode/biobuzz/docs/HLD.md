@@ -270,7 +270,7 @@ The OpMode is the same for every routine:
 WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
 ```
 
-Each routine is one class in `auto/routines/` with its own steps (it extends `AutoRoutine`). Two are ready: `NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK` (go to the launch spot, launch 4) and `ALLIANCE_WALL_START_LOADING_ZONE_PARK` (no launch: the backup). Three more are written but locked until their places are measured: launch, collect our GARDEN and launch again (two ways in), and launch from the far wall after our partner's TIP. Walls are named from our side: near = our GARDEN's wall, far = across from it, alliance = our drivers' wall. Because the OpMode does the parking, no routine can forget it.
+Each routine is one class in `auto/routines/` with its own steps (it extends `AutoRoutine`). There are four: `NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK` (go to the launch spot, launch 4), `ALLIANCE_WALL_START_LOADING_ZONE_PARK` (no launch: the backup), one that also collects our GARDEN and launches again, and one that launches from the far wall after our partner's TIP. A `FieldConfig ..._MEASURED` switch takes one of the last two out of the picker. Walls are named from our side: near = our GARDEN's wall, far = across from it, alliance = our drivers' wall. Because the OpMode does the parking, no routine can forget it.
 
 The robot launches from our launch spot, facing the upward CELL, where `LAUNCH_RPM` was tuned. A step that runs out of time writes `TIMEOUT` to the match log and moves on. How to change poses and steps: `docs/AUTO_GUIDE.md`.
 

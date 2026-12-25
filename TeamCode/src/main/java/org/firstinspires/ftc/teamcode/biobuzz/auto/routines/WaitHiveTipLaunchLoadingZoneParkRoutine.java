@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * THE ROBOT DOES NOT SEE THE TIP. It waits until AutoConfig.HIVE_TIP_WAIT_S and then BELIEVES the
  * HIVE has tipped. If it has not, all 4 launches miss. So ask our partner how many seconds they
  * need, and add about 3. Not sure they will TIP it? Use the park-only routine.
- * LOCKED in the picker until its place is measured (FieldConfig.FAR_WALL_MEASURED).
+ * FieldConfig.FAR_WALL_MEASURED = false takes it out of the picker.
  */
 public class WaitHiveTipLaunchLoadingZoneParkRoutine extends AutoRoutine {
 
