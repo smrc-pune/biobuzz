@@ -5,7 +5,7 @@
 
 Dec 7, 2026 · @Girish
 
-**Version 2.17**
+**Version 2.18**
 
 ## Contents
 
@@ -90,6 +90,7 @@ A 7th grader who has never used Java MUST be able to read any file in the studen
 | `extends Mechanism`: every mechanism extends this team base class, and overrides its hook methods with `@Override` | `public class Intake extends Mechanism { ... }` |
 | `extends Subsystem`: every subsystem extends this team base class; its constructor calls `addMechanism(...)` and `addStateMachine(...)` | `public class IntakeSubsystem extends Subsystem { ... }` |
 | `extends StateMachine`: every state machine extends this team base class, and overrides all five of its methods with `@Override` | `public class LaunchStateMachine extends StateMachine { ... }` |
+| `extends AutoRoutine`: every Autonomous routine extends this team base class | `public class LoadingZoneParkRoutine extends AutoRoutine { ... }` |
 | `switch` on the state enum, with one `case` per state | `switch (state) { case IDLE: ... break; }` |
 | `if` / `else`, ALWAYS with `{` and `}` and the body on its own lines, even when the body is one line | `if (isFaulted()) {` / `    return;` / `}` |
 | Fixed-size arrays | `Mechanism[] mechanisms = { intake, feeder, launcher };` |
@@ -103,7 +104,7 @@ A 7th grader who has never used Java MUST be able to read any file in the studen
 
 - Lambdas, method references and the streams API: `x -> ...`, `::`, `.stream()`.
 - Generics written by the team, such as `class Machine<T>`. Using an SDK `List<String>` is acceptable only inside `helpers/` and inside `subsystems/Subsystem.java` (mentor zone).
-- Any team base class other than `mechanisms/Mechanism.java`, `subsystems/Subsystem.java` and `statemachines/StateMachine.java`, inheritance deeper than one level, and abstract classes. All three are plain classes; nothing extends a mechanism, a subsystem or a state machine. The other superclasses used are the SDK's `OpMode` and `LinearOpMode`.
+- Any team base class other than `mechanisms/Mechanism.java`, `subsystems/Subsystem.java`, `statemachines/StateMachine.java` and `auto/routines/AutoRoutine.java`, inheritance deeper than one level, and abstract classes. All four are plain classes; nothing extends a mechanism, a subsystem, a state machine or a routine. The other superclasses used are the SDK's `OpMode` and `LinearOpMode`.
 - Interfaces, anonymous classes, inner classes and static nested classes. State machines extend `StateMachine` and follow the shared section layout.
 - `Optional`, `var`, ternary chains, bit operations, reflection and annotations other than the FTC ones (`@TeleOp`, `@Autonomous`, `@Config`, `@Override`, `@Disabled`).
 - Threads, `sleep()` and busy-wait loops anywhere in team code. Waiting is done with `StateTimer`.
@@ -200,7 +201,7 @@ teamcode/biobuzz/
     DriveConfig.java      stick deadzone, driver headings, assist values
     ControlsConfig.java   trigger threshold, rumble lengths, which button does what (as comments)
     FieldConfig.java      every field pose (inches, degrees, RED side), HIVE keep-out, start positions
-    AutoConfig.java       step timeouts, park-by time, start and delay
+    AutoConfig.java       step timeouts, park-by time, routine and delay
     TelemetryConfig.java  on/off switches
     LogConfig.java        match-log switches and rate
     HealthConfig.java     alert, heading-safeguard and battery thresholds
@@ -215,7 +216,7 @@ teamcode/biobuzz/
   statemachines/          StateMachine.java (base class) + <Task>StateMachine.java: tasks that take time
                           and may use several mechanisms of one subsystem
   teleop/                 BioBuzzTeleOp.java: both match gamepad maps (driver + operator), stages S1 and S2
-  auto/                   BioBuzzAuto.java: the step list (stage S3)
+  auto/                   BioBuzzAuto.java: delay, routine, PARK (stage S3); routines/: AutoRoutine.java (base class) + one class per routine
   testing/                Test: Drive, one test per mechanism and per state machine, Parts, RobotCheck,
                           LogViewer (+ MatchSimulator, TODO)
   fieldchecks/            FieldCheck01_Hardware ... FieldCheck13_Summary: one OpMode per new-field test
@@ -232,7 +233,7 @@ tools/plot_match.py       laptop only, mentor-side (repo root, not built into th
 
 | Student zone (change these) | Mentor zone (read, don't change) |
 | --- | --- |
-| `configurations/` (every tunable number and name), except `HealthConfig` and `LogConfig` | `mechanisms/Mechanism.java`, `subsystems/Subsystem.java`, `statemachines/StateMachine.java` (the base classes); `configurations/HealthConfig.java` and `LogConfig.java` (set from our match logs) |
+| `configurations/` (every tunable number and name), except `HealthConfig` and `LogConfig` | `mechanisms/Mechanism.java`, `subsystems/Subsystem.java`, `statemachines/StateMachine.java`, `auto/routines/AutoRoutine.java` (the base classes); `configurations/HealthConfig.java` and `LogConfig.java` (set from our match logs) |
 | `subsystems/`, `mechanisms/` (one file per subsystem / mechanism) | `drive/Drive.java` (talks to Pedro) |
 | `statemachines/` | `helpers/` |
 | `teleop/`, `auto/` | `fieldchecks/`, `testing/RobotCheck.java`, `testing/LogViewer.java` |
@@ -341,7 +342,7 @@ These come from the BIOBUZZ Competition Manual TU05. Rule numbers (G…, R…) a
 | GR6 | `helpers/MatchInfo` MUST know which of our two CELLS faces up (`MatchInfo.isCellAUp()`): the setup position at Auto `init()`, flipped by each TIP (`MatchInfo.markHiveTipped()`), kept from Auto to TeleOp like the rest of `MatchInfo`. A TIP is entered by the operator (gamepad 2 left bumper); the HIVE camera MAY confirm it later. After a TIP, launching pauses for `LauncherConfig.TIP_PAUSE_MS` | 9.6, 10.5.1 |
 | GR7 | BIOBUZZ has no launch zones: the robot may launch from anywhere. The aim heading MUST follow the upward CELL. The launcher MUST use ONE speed, `LauncherConfig.LAUNCH_RPM`, tuned from our launch spot (`FieldConfig.LAUNCH_SPOT`), where Auto and the S2 assist launch: one number is easy for rookies to tune. The robot does not know which ball is next (POLLEN 2.8 in or NECTAR 3.6 in), so one speed serves both. The feeder is a windmill turned by a continuous servo: `robot.shooter.launch()` spins up, runs the windmill while the flywheel is at least `LauncherConfig.MIN_FEED_RPM` (pausing it while the speed recovers), and stops after `LauncherConfig.FEED_TOTAL_MS` of feeding, enough to empty the hopper. The shooter never runs the intake (`docs/DESIGN-REVIEW.md`, section 14, H1–H2). A speed that follows the distance to the upward CELL (a table), and tables per ball type, are future improvements | 9.6, 9.8 |
 | GR8 | Every auto path MUST be checked at INIT: it stays on our side of the field (columns A–C red, D–F blue) and out of the HIVE footprint plus `FieldConfig` margin. A failing path shows a red warning on the INIT screen | G402, G409, G417 |
-| GR9 | Start positions MUST be a fixed list in `FieldConfig` (touching the wall, our side, not in the LOADING ZONE); the one used is set in `AutoConfig.START` before the match | G304 |
+| GR9 | Start positions MUST be a fixed list in `FieldConfig` (touching the wall, our side, not in the LOADING ZONE); each Autonomous routine uses one of them | G304 |
 | GR10 | Poses are written for RED, the default alliance. BLUE poses MUST be the RED pose turned 180° about the field centre (72, 72), because the field is rotationally symmetric (agreed, Q7). `FieldPaths.place(...)` (named `forAlliance` in earlier versions) does it by chaining both reflections: `PoseFactory` `mirrorX(72.0).mirrorY(72.0)` | 9.3 |
 | GR11 | TeleOp MUST rumble both gamepads at 1:00 left (NECTAR may be entered, FLOWERS open) and gamepad 1 at 0:20 left (time to PARK). The header shows how many NECTAR the human player may enter (one per TIP before 1:00 left) | G410, G426 |
 | GR12 | The robot MUST stay within 8 motors and 8 servos, one Control Hub and at most one Expansion Hub. `HardwareNames` keeps the count in its header. The StarterBot uses 6 motors (so the Expansion Hub is needed) and 3 servos | R503, R701 |
@@ -439,9 +440,9 @@ Autonomous (stage S3) is a step list that drives the same `Robot` as teleop. It 
 **Pre-match selection**
 
 - **Only the alliance is picked at the field.** It changes every match (the schedule assigns it), so it is picked during INIT on the Driver Station, in both Auto and TeleOp: gamepad 1 D-pad left or right switches RED / BLUE, and the INIT screen shows it. It is kept in `MatchInfo`, so TeleOp starts with what Auto had.
-- **Everything else is decided before the match**, when working out the plan with the alliance partner, and set in `configurations/AutoConfig.java`: `START` (one of the start positions in `FieldConfig`) and `START_DELAY_S` (0 to 10 s, to stay out of a partner's way). They are changed in the pits, through FTC Dashboard or by editing the file and deploying; Dashboard edits are lost when the app restarts, so values meant to last are typed into the file. There is no INIT menu.
-- Auto has ONE plan: leave the wall, launch the 4 preloads from our launch spot, park (`LAUNCH_PARK`). A second plan that also collects our GARDEN and launches again (`LAUNCH_COLLECT_PARK`) is a future improvement, added with an `enum Routine` once the first plan works every time.
-- The INIT screen shows the alliance and, in Auto, the start and delay from `AutoConfig`, so the drive team can check them before PLAY. They are written to the match log header.
+- **The routine** (one plan for the 30 seconds) is picked in INIT too, with gamepad 1 D-pad up/down. It changes `AutoConfig.ROUTINE`, so the choice stays until it is changed or the app restarts. Each routine has its own start position. `START_DELAY_S` (0 to 10 s) is agreed with the alliance partner and set in `AutoConfig` before the match.
+- Auto has TWO routines: `AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK` (launch the 4 preloads from our launch spot, park) and `DRIVER_WALL_START_LOADING_ZONE_PARK` (no launch: the backup). Every routine is one class in `auto/routines/`; the OpMode does the delay, the path checks and the PARK for all of them. Collecting our GARDEN and launching again is a future improvement.
+- The INIT screen shows the alliance and, in Auto, the routine, where to place the robot, the plan and the delay, so the drive team can check them before PLAY. They are written to the match log header.
 
 **Vision** (up to two cameras, GR13, GR14). `vision` owns both: `mechanisms/HiveCamera.java` (the webcam, looking up at the CELL tags) and `mechanisms/ObjectCamera.java` (the HuskyLens, colours of NECTAR and POLLEN). Each answers questions only. Robot decides whether to use an answer: today it uses one, the HIVE camera's pose fix (GR14). The aim button and the S2 assists then work from the corrected pose, unchanged. `docs/CAMERA_GUIDE.md` explains mounting and switching on each camera, calibrating the webcam and measuring where it sits on the robot, and training the HuskyLens.
 
@@ -837,6 +838,7 @@ The team MUST give the AI the facts below before it writes BioBuzz-specific code
 ## Revision history
 
 | Version | Date | Changes |
+| 2.18 | 2026-12-25 | **Autonomous routines** (`docs/DESIGN-REVIEW.md`, section 16). R3: a fourth plain base class, `auto/routines/AutoRoutine.java`. The routine is picked in INIT (gamepad 1 D-pad up/down) and has its own start: `AutoConfig.ROUTINE` replaces `AutoConfig.START`. Two routines: launch 4 + park, and park only. GR9 reworded. Start places renamed `AUDIENCE_WALL_START`, `DRIVER_WALL_START`. |
 | 2.17 | 2026-12-07 | The camera pose fix as built (`docs/DESIGN-REVIEW.md`, section 15, "As built"). **GR14:** the fix lives in `drive/CameraPoseFix.java`, called by `Robot.update()` after the drive; also needs the Pinpoint `READY`; at most every `FIX_EVERY_MS`; corrections under `FIX_MIN_JUMP_IN` skipped; a webcam with no pictures for `WEBCAM_NO_PICTURE_MS` is FAULTED. |
 | 2.16 | 2026-12-07 | **Two cameras, each optional** (`docs/DESIGN-REVIEW.md`, section 15; replaces section 12, V1 and V2). **GR13:** a USB webcam is the HIVE camera (the team's Arducam OV9281, named generically so another webcam fits) and reads the CELL tag clusters with `VisionPortal`; the HuskyLens becomes the object camera (`ObjectCamera`), in colour recognition for red NECTAR, blue NECTAR and POLLEN, answers only at first. Each has its own switch in `HardwareNames`, and a missing one is FAULTED, not a crash. **GR14 (new): camera pose fix**, x/y only, only inside its limits, logged. Field Check 12 has a part for each camera. Open items: camera hardware facts and measured CELL positions. Robot configuration: `hiveCamera` becomes a Webcam, the HuskyLens is renamed `objectCamera`. The code follows (section 15, implementation order). |
 | --- | --- | --- |

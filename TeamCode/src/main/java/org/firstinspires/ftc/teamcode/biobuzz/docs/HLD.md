@@ -30,7 +30,7 @@ Words in CAPITALS (POLLEN, CELL, …) are game words from the BIOBUZZ Competitio
 
 | Action | Auto | TeleOp | How |
 | --- | --- | --- | --- |
-| LEAVE (move off the wall) | 3 | – | First auto step |
+| LEAVE (not touching the wall at the end of AUTO) | 3 | – | Auto parks clear of the wall |
 | HIVE TIP | 20 each | 20 each | Launch into the upward CELL |
 | Ball left in an upward CELL at the end | – | 2 each | Launching |
 | PARK in the LOADING ZONE | 5 | 5 | Last auto step; a one-button assist in TeleOp |
@@ -262,15 +262,17 @@ All three stages are built. S2's assists and S3's Auto use the same `FieldPaths`
 
 ## 7. Autonomous plan
 
-Auto is one OpMode. In INIT the drive team picks only the alliance (RED or BLUE): it changes every match. The start position and start delay are agreed with the alliance partner before the match and set in `AutoConfig`. Each step starts something on its first loop, then checks "done?" and "out of time?". A **park-by guard** jumps to PARK at `AutoConfig.PARK_BY_S`, whatever step is running, because PARK and LEAVE feed the SWARM ranking point.
+Auto is one OpMode. In INIT the drive team picks the alliance (RED or BLUE) and the **routine** (one plan, gamepad 1 D-pad up/down). The start delay is agreed with the alliance partner before the match and set in `AutoConfig`. Each step starts something on its first loop, then checks "done?" and "out of time?". A **park-by guard** jumps to PARK at `AutoConfig.PARK_BY_S`, whatever step is running, because PARK and LEAVE feed the SWARM ranking point.
 
-There are no launch zones, so the robot launches its preloads right after it leaves the wall:
+The OpMode is the same for every routine:
 
 ```
-WAIT_DELAY -> LEAVE -> LAUNCH_PRELOADS -> PARK -> DONE
+WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
 ```
 
-LEAVE ends at our launch spot already facing the upward CELL, where `LAUNCH_RPM` was tuned. There is one plan, so there is nothing to pick; collecting our GARDEN and launching again is a future improvement. A step that runs out of time writes `TIMEOUT` to the match log and moves on. How to change poses and steps: `docs/AUTO_GUIDE.md`.
+Each routine is one class in `auto/routines/` with its own steps (it extends `AutoRoutine`). There are two: `AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK` (go to the launch spot, launch 4) and `DRIVER_WALL_START_LOADING_ZONE_PARK` (no launch: the backup). Because the OpMode does the parking, no routine can forget it.
+
+The robot launches from our launch spot, facing the upward CELL, where `LAUNCH_RPM` was tuned. Collecting our GARDEN and launching again is a future improvement. A step that runs out of time writes `TIMEOUT` to the match log and moves on. How to change poses and steps: `docs/AUTO_GUIDE.md`.
 
 Every position is written once, **for RED**, in `FieldConfig`. For BLUE, `FieldPaths` turns it 180° around the middle of the field (`mirrorX(72).mirrorY(72)`), because the field looks the same from both sides after a half turn. Every path is checked at INIT: it must stay on our side (G402) and away from the HIVE (G409, G417).
 
@@ -357,7 +359,7 @@ Professional programmers have names for designs that work well. You don't need t
 | **State pattern** (enum + switch) | `LaunchStateMachine`, Auto's steps | The object behaves differently depending on its current state |
 | **Mediator** | A subsystem's menu methods cancel its state machine when they share a mechanism (`spinUp()` waits while launching) | Parts that could clash don't talk to each other; one coordinator does |
 | **Dependency injection** | `new LaunchStateMachine(feeder, launcher, drive)` | A class is given what it needs; it doesn't go and find it |
-| **Factory method** | `FieldPaths.toLoadingZone(from, isRed)` | One method makes every path of one kind, so everyone gets the same one |
+| **Factory method** | `FieldPaths.curveToLoadingZone(from, isRed)` | One method makes every path of one kind, so everyone gets the same one |
 | **Third-party library** | Pedro Pathing, FTC SDK, FTC Dashboard | Use well-tested code as it comes, behind one or two of our own classes |
 
-**Not used, on purpose:** the Command pattern and command schedulers (FTCLib, NextFTC), interfaces and lambdas. They are powerful, but they hide what runs when, and our team is new to Java. Where several classes must look the same to the code that runs them, they extend one plain team base class instead (`Mechanism`, `Subsystem`, `StateMachine`).
+**Not used, on purpose:** the Command pattern and command schedulers (FTCLib, NextFTC), interfaces and lambdas. They are powerful, but they hide what runs when, and our team is new to Java. Where several classes must look the same to the code that runs them, they extend one plain team base class instead (`Mechanism`, `Subsystem`, `StateMachine`, `AutoRoutine`).

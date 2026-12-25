@@ -7,13 +7,14 @@ import com.acmerobotics.dashboard.config.Config;
  *
  * AutoConfig.java  -  the Autonomous plan for the next match, and its time limits.   ROLE: config
  *
- * Auto always does the same thing: leave the wall, launch the 4 preloads from our launch
- * spot, and park in our LOADING ZONE.
- * DECIDE BEFORE THE MATCH, with the alliance partner: which START position, and how long to
- * wait first (START_DELAY_S, to stay out of the partner's way). Set them
- * here (or in the Dashboard: http://192.168.43.1:8080/dash -> AutoConfig) in the pits.
- * Only the alliance (RED / BLUE) is picked at the field, with gamepad 1 D-pad in INIT.
- * The INIT screen shows all of them, so the drive team can check before PLAY.
+ * A ROUTINE is one plan for the 30 seconds. Its steps are in auto/routines/ (one file each).
+ * BEFORE THE MATCH, ask our partner: "Can we have the side with our GARDEN?"  Yes = routine 1,
+ * no = 2. (That is the audience side for RED, the opposite side for BLUE.)
+ * Agree on START_DELAY_S too (to stay out of the partner's way) and set it here, or in the
+ * Dashboard (http://192.168.43.1:8080/dash -> AutoConfig), in the pits.
+ * AT THE FIELD, in INIT, gamepad 1 picks the alliance (D-pad left/right) and the routine
+ * (D-pad up/down). THE CHOICE STAYS for the next match until somebody changes it or the app
+ * restarts, so read the INIT screen every time.
  *
  * Live edits in FTC Dashboard are LOST when the app restarts; type values meant to last
  * back in here and deploy.
@@ -21,19 +22,24 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class AutoConfig {
 
-    /** Where the robot is placed before the match (the places are in FieldConfig, RED side). */
-    public enum Start {
-        WALL_NEAR_GARDEN,      // back on the audience wall, near our GARDEN
-        WALL_MIDDLE            // back on our wall, between the GARDEN and the LOADING ZONE
+    /**
+     * NAMES: <wall>_START, then EVERY action in order. The name is the whole plan. Walls are
+     * RED's, like every place in FieldConfig: for BLUE, AUDIENCE_WALL is the opposite wall.
+     * The INIT screen ("PLACE ROBOT") says the real wall for the alliance you picked.
+     * Adding one? It also needs a "case" in BioBuzzAuto.makeRoutine().
+     */
+    public enum Routine {
+        AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK,   // normal: launch 4, park
+        DRIVER_WALL_START_LOADING_ZONE_PARK             // backup: no launch, only park
     }
 
     // ---- The plan (decided before the match) ----
-    public static Start START = Start.WALL_NEAR_GARDEN;
+    public static Routine ROUTINE = Routine.AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK;
     public static double START_DELAY_S = 0;          // 0 to 10 s: wait this long after PLAY
 
-    // ---- Time limits for each step. A step that runs out of time logs "TIMEOUT" and moves on. ----
-    public static double DRIVE_TIMEOUT_MS = 4000;    // LEAVE
-    public static double LAUNCH_TIMEOUT_MS = 6000;   // LAUNCH_PRELOADS
+    // ---- Time limits, shared by every routine. Out of time = "TIMEOUT" in the log, and go on. ----
+    public static double DRIVE_TIMEOUT_MS = 4000;    // GO_TO_LAUNCH_SPOT
+    public static double LAUNCH_TIMEOUT_MS = 6000;   // LAUNCH
     public static double PARK_TIMEOUT_MS = 4000;     // PARK
 
     // ---- Always PARK in time (rule 10.5, SWARM RP): whatever step is running, go to PARK at ----

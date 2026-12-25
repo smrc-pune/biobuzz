@@ -186,7 +186,7 @@ Follow `AUTO_GUIDE.md`, "Measuring a pose". Measure against **tile seams** (ever
 - [ ] **INIT only:** BioBuzz Auto, RED and BLUE, each start: no PATH WARNING.
 - [ ] **On blocks:** BioBuzz Auto with 4 POLLEN. The Step line goes through every step and
       the POLLEN launch. The Dashboard robot stays at the start (the odometry pods are off the
-      floor too), so `TIMEOUT:LEAVE` and `TIMEOUT:PARK` are expected here, and only those.
+      floor too), so `TIMEOUT:GO_TO_LAUNCH_SPOT` and `TIMEOUT:PARK` are expected here, and only those.
 - [ ] **On the floor, slowly:** lower `maxPathSpeed` in `pedro/Constants.java`, run Auto, then
       put it back. The match log has no `TIMEOUT` lines.
 - [ ] Right after Auto, BioBuzz TeleOp says **"Pose from auto ... S2 ready"**. Driver A drives

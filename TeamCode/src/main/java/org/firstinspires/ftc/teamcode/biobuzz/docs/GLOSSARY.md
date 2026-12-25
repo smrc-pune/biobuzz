@@ -53,7 +53,7 @@
 | State pattern (enum + switch) | `LaunchStateMachine`, Auto's steps |
 | Mediator | A subsystem's menu methods cancel its state machine when they share a mechanism |
 | Dependency injection | `new LaunchStateMachine(feeder, launcher)` |
-| Factory method | `FieldPaths.toLoadingZone(...)` |
+| Factory method | `FieldPaths.curveToLoadingZone(...)` |
 
 ## Game words (BIOBUZZ)
 
@@ -67,6 +67,7 @@
 | GARDEN | Our corner line of 4 POLLEN |
 | LOADING ZONE | Our box on our wall: PARK here; NECTAR is picked up here |
 | FLOWER | Scoring places on the walls in the last 60 s (not planned for our robot) |
+| Routine | One plan for Autonomous: a file in `auto/routines/`, picked in INIT with gamepad 1 D-pad up/down |
 | LEAVE / PARK | Auto points for moving off the wall / ending in the LOADING ZONE |
 | SWARM, POLLINATOR | Ranking points (LEAVE + PARK; 4 and 7 TIPS) |
 | AUTO / TELEOP | The 30 s autonomous period / the 2:00 driver period, 8 s apart |

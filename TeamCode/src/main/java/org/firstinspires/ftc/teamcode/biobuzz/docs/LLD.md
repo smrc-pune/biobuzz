@@ -51,7 +51,7 @@ teamcode/biobuzz/
     DriveConfig.java             stick deadzone, driver headings, assist timeout
     ControlsConfig.java          trigger threshold, rumble lengths, button list (comments)
     FieldConfig.java             every field pose (RED), LAUNCH_SPOT, HIVE keep-out, start positions
-    AutoConfig.java              enum Start; START, START_DELAY_S; step timeouts, PARK_BY_S
+    AutoConfig.java              enum Routine; ROUTINE, START_DELAY_S; step timeouts, PARK_BY_S
     IntakeConfig.java  FeederConfig.java  LauncherConfig.java  CameraConfig.java
     TelemetryConfig.java  LogConfig.java  HealthConfig.java  FieldCheckConfig.java
     TemplateConfig.java          numbers for template/ (copied with it)
@@ -70,7 +70,8 @@ teamcode/biobuzz/
     StateMachine.java            MENTORS: the base class every state machine extends
     LaunchStateMachine.java      Feeder + Launcher + Drive (where we are); the HIVE from MatchInfo
   teleop/BioBuzzTeleOp.java
-  auto/BioBuzzAuto.java
+  auto/BioBuzzAuto.java        the frame: pick a routine, delay, run it, PARK
+  auto/routines/               AutoRoutine (MENTORS: base class), one class per routine, TemplateRoutine
   testing/   DriveTest, IntakeTest, FeederTest, LauncherTest, FlywheelPidfTuning, HiveCameraTest, ObjectCameraTest,
              LaunchTest, PartsTest, RobotCheck, LogViewer
   fieldchecks/  FieldCheck01_Hardware ... FieldCheck13_Summary
@@ -227,7 +228,7 @@ GR14. Built by Robot with `drive` and `vision`; Robot calls `update()` after `dr
 
 ## 4. The `Mechanism` base class
 
-**Zone:** mentors. Students never edit this file; they only fill in the four hooks in their own mechanism. **Job:** the fixed frame every mechanism shares: name, FAULTED flag, safe update and stop, telemetry and log wrappers. **Pattern:** Template Method. It is the only team base class (R3), it is not abstract, and nothing extends a mechanism further.
+**Zone:** mentors. Students never edit this file; they only fill in the four hooks in their own mechanism. **Job:** the fixed frame every mechanism shares: name, FAULTED flag, safe update and stop, telemetry and log wrappers. **Pattern:** Template Method. It is one of the four team base classes (R3), it is not abstract, and nothing extends a mechanism further.
 
 ```java
 public class Mechanism {
@@ -520,13 +521,14 @@ Which of our two CELLS faces up, and how many TIPS we have, are match facts like
 | Method | Path |
 | --- | --- |
 | `place(xIn, yIn, headingDeg, isRed)` | RED: the pose as written. BLUE: turned 180° about (72, 72), `PoseFactory.degrees().mirrorX(72).mirrorY(72)`. (The Requirements call this `forAlliance`.) `launchSpot`, `loadingPark`, `loadingApproach`, `resetCorner` use it |
-| `startPose(start, isRed)` | `FieldConfig.START_NEAR_GARDEN_*` or `START_MIDDLE_*`, from `AutoConfig.Start` |
+| `audienceWallStart(isRed)`, `driverWallStart(isRed)` | `FieldConfig.AUDIENCE_WALL_START_*`, `DRIVER_WALL_START_*`: where Auto starts. The names are RED's: BLUE's audience wall start is on the opposite wall |
 | `upCellPose(isRed)` | `FieldConfig.CELL_A_*` or `CELL_B_*`, from `MatchInfo.isCellAUp()` |
 | `aimHeadingDeg(robot, isRed)` | For the aim button |
-| `launchSpotAimed(isRed)` | A place: `FieldConfig.LAUNCH_SPOT_*`, but facing the upward CELL (Auto's LEAVE) |
+| `launchSpotAimed(isRed)` | A place: `FieldConfig.LAUNCH_SPOT_*`, but facing the upward CELL (Auto's GO_TO_LAUNCH_SPOT) |
 | `isAlreadyAt(here, target)` | true closer than `DriveConfig.MIN_PATH_IN`: make no line |
-| `lineTo(from, to)` | Straight line, turning on the way (launch spot: A button and LEAVE) |
-| `toLoadingZone(from, isRed)` | Curve through `LOADING_APPROACH` to `LOADING_PARK` |
+| `lineTo(from, to)` | Straight line, turning on the way (launch spot: A button and Auto) |
+| `curveToLoadingZone(from, isRed)` | Curve pulled toward `LOADING_APPROACH`, to `LOADING_PARK` |
+| `lineToLoadingZone(from, isRed)` | Straight line to `LOADING_PARK`, constant heading (a turn so close to the wall would push a corner into it) |
 | `straightAhead(from, in)`, `square(from, sideIn)` | Field Checks 08 and 09, from wherever the robot is, constant heading |
 | `isOnOwnSide(path, isRed)` | Samples 20 points: the centre stays `OWN_SIDE_MARGIN_IN` inside our half (G402) |
 | `avoidsHive(path)` | Samples 20 points: none inside `FieldConfig.HIVE_KEEP_OUT_*` (G409, G417) |
@@ -646,19 +648,26 @@ private void rumbleForEvents() {
 }
 ```
 
-### 9.2 BioBuzzAuto
+### 9.2 BioBuzzAuto and the routines (`auto/routines/`)
 
-INIT: gamepad 1 D-pad left/right switches the alliance; the screen also shows `AutoConfig.START` and `START_DELAY_S` (set before the match; no menu). `init()`: build Robot, `MatchInfo.resetForNewMatch()`, `PoseMemory.clear()`, `robot.shooter.holdPreloads()` (the only actuator move in any INIT). `init_loop()`: alliance, then build Auto's paths (LEAVE, PARK) from the planned places for the chosen alliance, draw them, and show `!!! PATH WARNING` if any path fails `isOnOwnSide` or `avoidsHive`. `start()`: `robot.startMatch("BioBuzzAuto", MatchClock.AUTO_S, "start=... delay_s=...")`, `drive.setStartingPose(...)`, EVENT `AUTO_PATH_OFFSIDE` if INIT warned. `loop()`: park-by guard, `runStep()`, `robot.update()`, `PoseMemory.save(...)`, telemetry. `stop()`: `robot.endMatch()`, save the pose. Paths are built when their step starts, from where the robot really is.
+**BioBuzzAuto** is the frame every routine shares. `init()`: build Robot, `MatchInfo.resetForNewMatch()`, `PoseMemory.clear()`, `robot.shooter.holdPreloads()` (the only actuator move in any INIT). `init_loop()`: D-pad left/right = alliance, D-pad up/down = `AutoConfig.ROUTINE` (the Dashboard edits the same field); a changed value makes a new routine object (`makeRoutine(name)`, one `case` per name). Then `routine.checkPaths(isRed)` builds its paths from the planned places, draws them and shows `!!! PATH WARNING` if one fails `isOnOwnSide` or `avoidsHive`. The routine the INIT screen showed last is the one that runs. `start()`: `robot.startMatch("BioBuzzAuto", MatchClock.AUTO_S, "routine=... delay_s=...")`, `drive.setStartingPose(routine.startPose(isRed))`, EVENT `AUTO_PATH_OFFSIDE` if INIT warned. `loop()`: park-by guard, `runStep()`, `robot.update()`, `PoseMemory.save(...)`, telemetry. `stop()`: `robot.endMatch()`, save the pose.
 
 | Step | First loop | Done when | Timeout (`AutoConfig`) |
 | --- | --- | --- | --- |
-| `WAIT_DELAY` | – | `AutoConfig.START_DELAY_S` passed | – |
-| `LEAVE` | `drive.driveTo(FieldPaths.launchSpotAimed(isRed))` (already there: only turns) | `drive.isAtTarget()` | `DRIVE_TIMEOUT_MS` → `holdHere()`, go on |
-| `LAUNCH_PRELOADS` | `robot.shooter.launch()` (from where the robot is: no launch zones) | `!robot.shooter.isLaunching()` | `LAUNCH_TIMEOUT_MS` → cancel, go on |
-| `PARK` | `robot.stopMechanisms()`, `followPath(toLoadingZone)` | path done | `PARK_TIMEOUT_MS` |
+| `WAIT_DELAY` | – | `START_DELAY_S` passed | – |
+| `RUN_ROUTINE` | `routine.begin()` | `routine.isFinished()` | each routine step has its own |
+| `PARK` | `robot.stopMechanisms()`, `followPath(routine.parkPath(here, isRed))`; already there: `holdHere()`; EVENT `PATH_WARNING` if the path from here hits the HIVE (it still drives) | path done | `PARK_TIMEOUT_MS` |
 | `DONE` | – | – | – |
 
-Park-by guard: `if (robot.clock.secondsSinceStart() > AutoConfig.PARK_BY_S && step is before PARK) goToStep(PARK, "park-by time")`, with EVENT `PARK_BY:<step>`. Every timeout writes EVENT `TIMEOUT:<step>`; every step change is a `CHANGE:Auto` EVENT (`StateLog`).
+**AutoRoutine** (mentors, plain base class, Template Method). A routine fills in `getPlaceText(isRed)`, `getPlanText()`, `startPose(isRed)`, `parkPath(from, isRed)`, `checkMyPaths(isRed)`, `update()`, `getStepName()`, and keeps its own `enum Step` and `goToStep(...)`. The base gives it `isFirstLoop()`, `stepChanged(...)` (log + timer), `secondsInStep()`, `isTimedOut(ms)`, `stopDriveOnTimeout()`, `stopLaunchOnTimeout()`, `finish(reason)`, `checkDriveTo(...)`, `checkPath(...)`.
+
+| Routine | Step | First loop | Done when | Timeout |
+| --- | --- | --- | --- | --- |
+| `LaunchLoadingZoneParkRoutine` | `GO_TO_LAUNCH_SPOT` | `drive.driveTo(FieldPaths.launchSpotAimed(isRed))` (already there: only turns) | `drive.isAtTarget()` | `DRIVE_TIMEOUT_MS` → `holdHere()`, go on |
+| | `LAUNCH` | `robot.shooter.launch()` | `!robot.shooter.isLaunching()` | `LAUNCH_TIMEOUT_MS` → cancel, finish |
+| `LoadingZoneParkRoutine` | (none) | – | at once | – |
+
+Park-by guard: `if (robot.clock.secondsSinceStart() > AutoConfig.PARK_BY_S && step is before PARK) goToStep(PARK, "park-by time")`, with EVENT `PARK_BY:<step> <routine step>`. Every timeout writes EVENT `TIMEOUT:<step>`; every step change, of the OpMode and of the routine, is a `CHANGE:Auto` EVENT (`StateLog`).
 
 ### 9.3 Test OpModes (group "Tests")
 
@@ -726,8 +735,8 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | --- | --- |
 | `HardwareNames` | device names with hub and port; `ALL_DEVICES` array; motor and servo count (≤ 8 each); the camera switches `USE_HIVE_WEBCAM`, `USE_OBJECT_HUSKYLENS` (both false until fitted) and `isSwitchedOff(name)` |
 | `DriveConfig` | `STICK_DEADZONE` (0.05), `RED_DRIVER_HEADING_DEG` (0), `BLUE_DRIVER_HEADING_DEG` (180), `AIM_P` (1.0), `AIM_D` (0.05), `MIN_PATH_IN` (2), `TURN_DONE_DEG` (2) |
-| `FieldConfig` | `FIELD_CENTRE_IN`; `START_NEAR_GARDEN_*`, `START_MIDDLE_*`; `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
-| `AutoConfig` | `enum Start`; `START` (`WALL_NEAR_GARDEN`), `START_DELAY_S` (0) – decided before the match; `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
+| `FieldConfig` | `FIELD_CENTRE_IN`; `AUDIENCE_WALL_START_*`, `DRIVER_WALL_START_*`; `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
+| `AutoConfig` | `enum Routine`; `ROUTINE` (`AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK`), `START_DELAY_S` (0); `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
 | `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.145 / 0 / 0 / 11.45), `IDLE_RPM` (5500), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (6000), `MIN_FEED_RPM` (5750), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
@@ -827,7 +836,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | **Version line at INIT** | Anyone can see which code is on the robot ("BioBuzz v0.2 · adcdc3c"): one robot, many laptops | The release tag and commit written into `BuildConfig` by Gradle (a few lines in `TeamCode/build.gradle`, a Quickstart file: record it in `UPSTREAM.md`), shown in the telemetry header | Before students deploy from their own laptops |
 | Config snapshot in the log header | Know every tuned value of a run | One hand-written line per value (no reflection) | When tuning values change often between matches |
 | **Storage sensing** (a Storage mechanism) | Knowing how many balls are held and their colours: stop the intake at 4 (G407), push opponent NECTAR out automatically (G408), launch exactly what is held, pick a speed table per ball type | Sensors in the hopper (a colour sensor at the mouth, or one per slot); a `Storage` mechanism and a `CollectStateMachine` (intake until 4, reject opponent NECTAR) | When the robot's hopper gets sensors |
-| **Auto: collect and launch again** (`LAUNCH_COLLECT_PARK`) | 4 more balls in Autonomous | Steps `COLLECT_GARDEN` (intake on, a path through our GARDEN), `DRIVE_TO_LAUNCH` (back to the launch spot: the GARDEN path ends facing away from the CELL), `LAUNCH_AGAIN`; GARDEN places in `FieldConfig`; `COLLECT_TIMEOUT_MS`; an `enum Routine` in `AutoConfig` to pick it. Built and taken out in v2.12 (commit `295413f` has it) | When `LAUNCH_PARK` works every time and fits in 30 s with time to spare |
+| **Auto: collect and launch again** (a new routine) | 4 more balls in Autonomous | Steps `COLLECT_GARDEN` (intake on, a path through our GARDEN), `DRIVE_TO_LAUNCH` (back to the launch spot: the GARDEN path ends facing away from the CELL), `LAUNCH_AGAIN`; GARDEN places in `FieldConfig`; `COLLECT_TIMEOUT_MS`; a routine class in `auto/routines/` (section 9.2). Built and taken out in v2.12 (commit `295413f` has it) | When `LAUNCH_PARK` works every time and fits in 30 s with time to spare |
 | **Launch speed by distance** (a speed table) | Launch from anywhere, not only the launch spot | `LauncherConfig.DISTANCE_IN[]` / `RPM[]` measured from 4–5 distances; `Launcher.spinUpFor(distanceIn)` with straight-line in-between values; `FieldPaths.distanceToUpCellIn()`; a default distance when the pose is unknown (S1); `LaunchStateMachine` asks Drive where we are again. Built and then taken out in v2.11 (commit `054aa10` has it) | When the students tune `LAUNCH_RPM` easily and want more launch spots |
 | Launch while moving | Faster cycles | Needs velocity-aware aiming and the speed table | After consistent stationary launching |
 | FLOWER placer | Bottom NECTAR Bonus, FLOWER ownership | A new mechanism (checklist in section 11) | If the team builds one |

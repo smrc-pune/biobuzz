@@ -7,6 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.biobuzz.Robot;
+import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.AutoRoutine;
+import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.LaunchLoadingZoneParkRoutine;
+import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.LoadingZoneParkRoutine;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.AutoConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.FieldPaths;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.DashboardTelemetry;
@@ -20,25 +23,23 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateLog;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.StateTimer;
 
 /**
- * STUDENTS: you will change this file.
+ * STUDENTS: you will change makeRoutine() in this file when you add a routine.
  *
  * BioBuzzAuto.java  -  the 30-second Autonomous (stage S3).                     ROLE: OpMode
  * PATTERN: a step list (enum Step + switch), laid out like a state machine.
  *
- *   WAIT_DELAY -> LEAVE -> LAUNCH_PRELOADS -> PARK -> DONE
- * (Collecting our GARDEN and launching again is a future improvement: docs/LLD.md, section 14.)
- * EACH STEP: on its first loop it STARTS something (a path, a launch); then it CHECKS
- * whether that is done; then it checks its own TIMEOUT (AutoConfig). A step that runs out
- * of time writes "TIMEOUT" to the match log and moves on, so one jam does not waste the
- * whole Autonomous. At AutoConfig.PARK_BY_S, whatever is running, the robot goes to PARK.
+ *   WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
  *
- * BEFORE THE MATCH: start and delay are set in AutoConfig. In INIT, gamepad 1
- * D-pad left/right picks the alliance; the screen shows the plan and checks every path
+ * This file is the same for EVERY routine: the delay, the path checks, the park and the log.
+ * What the robot does in RUN_ROUTINE is in auto/routines/ (one file for each routine).
+ * At AutoConfig.PARK_BY_S, whatever is running, the robot goes to PARK.
+ *
+ * AT THE FIELD, in INIT, gamepad 1:  D-pad left/right = alliance,  D-pad up/down = routine.
+ * Then READ THE SCREEN: it says where to put the robot, shows the plan, and checks every path
  * (stays on our side, misses the HIVE). PLACE THE ROBOT EXACTLY at the start position:
  * a wrong start is the most common cause of a bad Autonomous.
  *
- * TO ADD A STEP: a Step value, a "case" (first loop, done, timeout), a timeout in AutoConfig,
- * and the step table in docs/LLD.md (section 9.2). docs/AUTO_GUIDE.md explains more.
+ * TO ADD A ROUTINE: docs/AUTO_GUIDE.md, "Adding a routine".
  */
 @Autonomous(name = "BioBuzz Auto", group = "BioBuzz", preselectTeleOp = "BioBuzz TeleOp")
 public class BioBuzzAuto extends OpMode {
@@ -46,8 +47,7 @@ public class BioBuzzAuto extends OpMode {
     // ==================== 1. STEPS ====================
     private enum Step {
         WAIT_DELAY,        // wait AutoConfig.START_DELAY_S (to stay out of our partner's way)
-        LEAVE,             // go to our launch spot, facing the upward CELL (already there: only turn)
-        LAUNCH_PRELOADS,   // launch the 4 balls we started with
+        RUN_ROUTINE,       // the chosen routine does its own steps (auto/routines/)
         PARK,              // stop the mechanisms, drive into our LOADING ZONE (PARK points)
         DONE               // hold still until the end of AUTO
     }
@@ -55,14 +55,43 @@ public class BioBuzzAuto extends OpMode {
     private Telemetry t;
     private GamepadInput driver;
     private Robot robot;
+    private AutoRoutine routine;                    // the one that will run
+    private AutoConfig.Routine routineName;         // its name (AutoConfig.ROUTINE when it was made)
     private Step step = Step.WAIT_DELAY;
     private boolean stepStarted = false;            // false until a step's first loop has run
     private final StateTimer stepTimer = new StateTimer();
     private final StateLog log = new StateLog("Auto");
-    private String pathWarnings = "";               // INIT: paths that leave our side or hit the HIVE
-    private boolean startsAtLaunchSpot = false;     // INIT: LEAVE needs no path, the robot only turns
 
-    // ==================== 2. THE OPMODE ====================
+    // ==================== 2. WHICH ROUTINE ====================
+
+    /** ADD A ROUTINE HERE: one "case" for each name in AutoConfig.Routine. */
+    private AutoRoutine makeRoutine(AutoConfig.Routine name) {
+        switch (name) {
+            case DRIVER_WALL_START_LOADING_ZONE_PARK:
+                return new LoadingZoneParkRoutine(robot);
+            case AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK:
+            default:
+                return new LaunchLoadingZoneParkRoutine(robot);
+        }
+    }
+
+    /** INIT: D-pad up/down goes through the list. The Dashboard changes the same value. */
+    private void pickRoutine() {
+        AutoConfig.Routine[] all = AutoConfig.Routine.values();
+        int number = AutoConfig.ROUTINE.ordinal();
+        if (driver.isDpadDownPressed()) {
+            number = (number + 1) % all.length;
+        } else if (driver.isDpadUpPressed()) {
+            number = (number + all.length - 1) % all.length;
+        }
+        AutoConfig.ROUTINE = all[number];
+        if (routine == null || routineName != AutoConfig.ROUTINE) {
+            routineName = AutoConfig.ROUTINE;
+            routine = makeRoutine(routineName);
+        }
+    }
+
+    // ==================== 3. THE OPMODE ====================
 
     @Override
     public void init() {
@@ -72,6 +101,7 @@ public class BioBuzzAuto extends OpMode {
         MatchInfo.resetForNewMatch();   // a new match: the HIVE as set up, no TIPS
         PoseMemory.clear();             // TeleOp must not use the last match's pose
         robot.shooter.holdPreloads();   // the ONLY move allowed in INIT (rule G304)
+        pickRoutine();
     }
 
     @Override
@@ -79,17 +109,23 @@ public class BioBuzzAuto extends OpMode {
         if (driver.isDpadLeftPressed() || driver.isDpadRightPressed()) {
             MatchInfo.switchAlliance();
         }
-        checkPaths();
-        t.addData("Alliance (D-pad left/right to change)", MatchInfo.alliance);
-        t.addData("Start / delay", AutoConfig.START + " / " + AutoConfig.START_DELAY_S + " s   (set in AutoConfig)");
+        pickRoutine();
+        routine.checkPaths(MatchInfo.isRed());
+
+        t.addData("Alliance (D-pad left/right)", MatchInfo.alliance);
+        t.addData("Routine " + (routineName.ordinal() + 1) + " of " + AutoConfig.Routine.values().length
+                + " (D-pad up/down)", routineName);
+        t.addData("PLACE ROBOT", routine.getPlaceText(MatchInfo.isRed()));
+        t.addData("Plan", routine.getPlanText());
+        t.addData("Start delay", AutoConfig.START_DELAY_S + " s   (set in AutoConfig)");
         t.addData("Up CELL at start", MatchInfo.getUpCellName());
-        if (pathWarnings.isEmpty()) {
+        if (routine.getPathWarnings().isEmpty()) {
             t.addLine("Paths: all on our side and clear of the HIVE");
         } else {
-            t.addLine("!!! PATH WARNING: " + pathWarnings + " - check FieldConfig !!!");
+            t.addLine("!!! PATH WARNING: " + routine.getPathWarnings() + " - check FieldConfig !!!");
         }
-        if (startsAtLaunchSpot) {
-            t.addLine("Launch spot: already there, LEAVE only turns to the CELL");
+        if (!routine.getPathNotes().isEmpty()) {
+            t.addLine(routine.getPathNotes());
         }
         t.addData("Battery", "%.1f V", robot.battery.getVoltage());
         FieldDrawing.send();
@@ -98,12 +134,13 @@ public class BioBuzzAuto extends OpMode {
 
     @Override
     public void start() {
-        robot.startMatch("BioBuzzAuto", MatchClock.AUTO_S, "start=" + AutoConfig.START
+        // The routine the INIT screen showed is the one that runs, whatever the Dashboard does now.
+        robot.startMatch("BioBuzzAuto", MatchClock.AUTO_S, "routine=" + routineName
                 + " delay_s=" + AutoConfig.START_DELAY_S);
         robot.drive.setAlliance(MatchInfo.isRed());
-        robot.drive.setStartingPose(FieldPaths.startPose(AutoConfig.START, MatchInfo.isRed()));
-        if (!pathWarnings.isEmpty()) {
-            MatchLogger.event("AUTO_PATH_OFFSIDE", pathWarnings);
+        robot.drive.setStartingPose(routine.startPose(MatchInfo.isRed()));
+        if (!routine.getPathWarnings().isEmpty()) {
+            MatchLogger.event("AUTO_PATH_OFFSIDE", routine.getPathWarnings());
         }
         goToStep(Step.WAIT_DELAY, "PLAY");
     }
@@ -112,7 +149,7 @@ public class BioBuzzAuto extends OpMode {
     public void loop() {
         // PARK-BY GUARD: always PARK in time, whatever step is running (rule 10.5).
         if (robot.clock.secondsSinceStart() > AutoConfig.PARK_BY_S && step.ordinal() < Step.PARK.ordinal()) {
-            MatchLogger.event("PARK_BY", step.toString());
+            MatchLogger.event("PARK_BY", step + " " + routine.getStepName());
             goToStep(Step.PARK, "park-by time");
         }
         runStep();
@@ -120,7 +157,9 @@ public class BioBuzzAuto extends OpMode {
         PoseMemory.save(robot.drive.getPose());   // every loop, so TeleOp has it even if Auto is cut short
 
         t.addData("Step", step + String.format("  (%.1f s)", stepTimer.seconds()));
-        if (!log.getLastChange().isEmpty()) {
+        if (step == Step.RUN_ROUTINE) {
+            routine.addTelemetry(t);
+        } else if (!log.getLastChange().isEmpty()) {
             t.addData("Auto last change", log.getLastChange());
         }
         robot.addTelemetry(t);
@@ -133,52 +172,40 @@ public class BioBuzzAuto extends OpMode {
         PoseMemory.save(robot.drive.getPose());   // TeleOp starts from here (pose known: S2)
     }
 
-    // ==================== 3. THE STEPS ====================
+    // ==================== 4. THE STEPS ====================
 
     private void runStep() {
         boolean firstLoop = !stepStarted;
         stepStarted = true;
-        boolean isRed = MatchInfo.isRed();
-        Pose here = robot.drive.getPose();
 
         switch (step) {
             case WAIT_DELAY:
                 if (stepTimer.seconds() >= AutoConfig.START_DELAY_S) {
-                    goToStep(Step.LEAVE, "delay over");
+                    goToStep(Step.RUN_ROUTINE, "delay over");
                 }
                 break;
 
-            case LEAVE:
+            case RUN_ROUTINE:
                 if (firstLoop) {
-                    robot.drive.driveTo(FieldPaths.launchSpotAimed(isRed));
+                    routine.begin();
                 }
-                if (robot.drive.isAtTarget()) {
-                    goToStep(Step.LAUNCH_PRELOADS, "at launch spot");
-                } else if (isTimedOut(AutoConfig.DRIVE_TIMEOUT_MS)) {
-                    driveTimedOut(Step.LAUNCH_PRELOADS);
-                }
-                break;
-
-            case LAUNCH_PRELOADS:
-                if (firstLoop) {
-                    robot.shooter.launch();
-                }
-                if (!robot.shooter.isLaunching()) {
-                    goToStep(Step.PARK, "launched");
-                } else if (isTimedOut(AutoConfig.LAUNCH_TIMEOUT_MS)) {
-                    launchTimedOut(Step.PARK);
+                routine.update();
+                if (routine.isFinished()) {
+                    goToStep(Step.PARK, routine.getFinishReason());
                 }
                 break;
 
             case PARK:
                 if (firstLoop) {
                     robot.stopMechanisms();
-                    robot.drive.followPath(FieldPaths.toLoadingZone(here, isRed));
+                    startParking();
                 }
                 if (robot.drive.isPathDone()) {
                     goToStep(Step.DONE, "parked");
-                } else if (isTimedOut(AutoConfig.PARK_TIMEOUT_MS)) {
-                    driveTimedOut(Step.DONE);
+                } else if (stepTimer.isTimeUp(AutoConfig.PARK_TIMEOUT_MS)) {
+                    robot.drive.holdHere();
+                    MatchLogger.event("TIMEOUT", step.toString());
+                    goToStep(Step.DONE, "TIMEOUT");
                 }
                 break;
 
@@ -188,57 +215,27 @@ public class BioBuzzAuto extends OpMode {
         }
     }
 
-    // ==================== 4. BOOKKEEPING ====================
+    /** Drive the routine's park path from where the robot REALLY is. */
+    private void startParking() {
+        boolean isRed = MatchInfo.isRed();
+        Pose here = robot.drive.getPose();
+        if (FieldPaths.isAlreadyAt(here, FieldPaths.loadingPark(isRed))) {
+            robot.drive.holdHere();   // already parked: no path (Pedro refuses a line of zero length)
+            return;
+        }
+        Path park = routine.parkPath(here, isRed);
+        if (!FieldPaths.avoidsHive(park)) {
+            MatchLogger.event("PATH_WARNING", "PARK hits the HIVE from here");   // it still drives
+        }
+        robot.drive.followPath(park);
+    }
+
+    // ==================== 5. BOOKKEEPING ====================
 
     private void goToStep(Step newStep, String reason) {
         log.record(step, newStep, reason);
         step = newStep;
         stepStarted = false;
         stepTimer.reset();
-    }
-
-    private boolean isTimedOut(double timeoutMs) {
-        return stepTimer.isTimeUp(timeoutMs);
-    }
-
-    /** A drive step ran out of time: stop where we are, write it down, go on. */
-    private void driveTimedOut(Step next) {
-        robot.drive.holdHere();
-        MatchLogger.event("TIMEOUT", step.toString());
-        goToStep(next, "TIMEOUT");
-    }
-
-    /** A launch ran out of time: stop launching, write it down, go on. */
-    private void launchTimedOut(Step next) {
-        robot.shooter.cancelLaunch();
-        MatchLogger.event("TIMEOUT", step.toString());
-        goToStep(next, "TIMEOUT");
-    }
-
-    /**
-     * INIT: build Auto's paths from the planned places (for this alliance), draw them
-     * on the Dashboard field, and check each one (rules G402, G409, G417).
-     */
-    private void checkPaths() {
-        boolean isRed = MatchInfo.isRed();
-        Pose start = FieldPaths.startPose(AutoConfig.START, isRed);
-        Pose launchSpot = FieldPaths.launchSpotAimed(isRed);
-        pathWarnings = "";
-        startsAtLaunchSpot = FieldPaths.isAlreadyAt(start, launchSpot);
-        if (!startsAtLaunchSpot) {
-            checkOnePath("LEAVE", FieldPaths.lineTo(start, launchSpot), isRed);
-        }
-        checkOnePath("PARK", FieldPaths.toLoadingZone(launchSpot, isRed), isRed);
-        FieldDrawing.drawRobot(start.x(), start.y(), Math.toDegrees(start.heading()));
-    }
-
-    private void checkOnePath(String name, Path path, boolean isRed) {
-        FieldDrawing.drawPath(path);
-        if (!FieldPaths.isOnOwnSide(path, isRed)) {
-            pathWarnings += name + " leaves our side. ";
-        }
-        if (!FieldPaths.avoidsHive(path)) {
-            pathWarnings += name + " hits the HIVE. ";
-        }
     }
 }

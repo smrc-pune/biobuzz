@@ -135,7 +135,7 @@ Each pattern below is a standard one. The HLD names it where it is used, so stud
 | **State pattern (enum + switch form)** | Each class in `statemachines/` and Auto's step list | The classic "class per state" State pattern is replaced by its simplest form, an `enum` and a `switch`, because R3 forbids interfaces |
 | **Mediator** | `Robot.startLaunching()` cancels `CollectStateMachine` first, because both use Storage | State machines never call each other; the one place that knows about conflicts is Robot |
 | **Dependency injection** (constructor injection) + **Composition root** | Robot builds the mechanisms, then passes them into each state machine's constructor | A state machine can be tested with just the mechanisms it needs; nothing finds its own dependencies |
-| **Factory method** | `FieldPaths.lineTo(from, to)`, `FieldPaths.toLoadingZone(from, ...)` | One place builds paths; TeleOp and Auto get the same spot |
+| **Factory method** | `FieldPaths.lineTo(from, to)`, `FieldPaths.curveToLoadingZone(from, ...)` | One place builds paths; TeleOp and Auto get the same spot |
 | **Monostate / shared static state** | `MatchInfo`, `PoseMemory` (static fields that survive from Auto to TeleOp) | Used only where the SDK gives no other way to pass data between OpModes; named as a known risk |
 
 **Not used, on purpose:** the Command pattern and command schedulers (FTCLib, NextFTC), because they need lambdas and interfaces and hide the flow (R3); Observer/event buses, because direct calls are easier to trace; Strategy with interfaces, because auto routines are an `enum` plus a `switch`.
@@ -338,3 +338,18 @@ Devices: 6 motors (needs the Expansion Hub: the Control Hub has 4 motor ports) a
 **On the robot, before any of the code is trusted:** the SDK's ConceptAprilTag sample shows the BIOBUZZ tags with the Arducam on the Control Hub; the lens calibrated and its entry added; the camera's mount position (x, y, z, yaw, pitch, roll) measured; `FieldConfig` CELL A / CELL B positions measured on a real field, and which way each tag strip faces; the HuskyLens trained on the three colours. **The robot configuration changes:** `hiveCamera` becomes a Webcam and the HuskyLens is renamed `objectCamera`.
 
 **Implementation order** on `biobuzz-dev`, docs and the student guide in the same commit as each change: (1) this section, Requirements v2.16, HLD section 8, LLD sections 13 and 14; (2) the cameras: `HardwareNames` switches and names (this folds in the uncommitted HuskyLens on/off switch), `HiveCamera` on `VisionPortal` with answers only, the new `ObjectCamera`, `VisionSubsystem`, `CameraConfig`, `TelemetryConfig`, Test: Camera, Test: Parts, Field Checks 01 and 12, LLD sections 5, 9 and 10, `CAMERA_GUIDE`, `NEW_ROBOT_CHECKLIST`, README; (3) the pose fix (GR14): `Robot.update()`, its limits, events and log columns, `HealthMonitor` watching for stopped frames, `TUNING`, `MATCH_LOGS`. The fix stays off (`WEBCAM_CALIBRATED = false`) until the robot facts above are in.
+
+## 16. Autonomous routines (Dec 25, 2026, Requirements v2.18)
+
+The students want more than one Autonomous, depending on the strategy, and each may have its own steps.
+
+| # | Decision | Why | Rejected |
+| --- | --- | --- | --- |
+| U1 | One OpMode (delay, path checks, PARK, log) and one class per routine, extending a plain base class, `AutoRoutine`. R3 amended: four base classes | Changing one routine cannot break another, and none can forget to park | One big `switch` for all routines; one OpMode per routine (the safety code gets copied) |
+| U2 | The routine is picked at the field, in INIT (D-pad up/down). It replaces `AutoConfig.START`; each routine has its own start | The partner's plan changes every match. A routine and its start can no longer disagree | Only the alliance at the field (v2.5) |
+| U3 | Two routines to begin with, with no new numbers: launch + park, and park only (the backup) | More routines and places would be too much for a rookie team. Add one at a time, after the others work 3 times in a row | Every combination of start, launch spot and GARDEN |
+| U4 | A name is the whole plan: `<wall>_START`, then every action. Walls are RED's; INIT shows the real wall for the chosen alliance | BLUE is turned half a turn, so its "audience wall" start is on the opposite wall | Short names (`LAUNCH_PARK`) |
+| U5 | Numbers belong to places (`FieldConfig`), never to routines | Two routines and the driver's B button share the park place | A config or position file per routine |
+| U6 | The park-only routine drives a straight line with a constant heading | 13 in is too short to turn next to the wall | The same curve as the launch routine (it bends the wrong way first) |
+
+**Later, if needed:** launch from the opposite wall after our partner's TIP (needs that place measured, and a test that their 4 balls TIP the HIVE); collect our GARDEN (LLD section 14).

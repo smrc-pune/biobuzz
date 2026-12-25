@@ -44,7 +44,7 @@ long enough for 4, and only while the flywheel is fast enough.
 | `SPINNING_UP` | slowly backwards before the first POLLEN, then stopped | speeding up to `LAUNCH_RPM` | **up to speed** (and no TIP pause) → `FEEDING`; or `SPIN_UP_TIMEOUT_MS` runs out → `IDLE` |
 | `FEEDING` | turning (`FEED_POWER`) | holding `LAUNCH_RPM` | windmill has turned `FEED_TOTAL_MS` in total → `IDLE` "hopper empty"; flywheel below `MIN_FEED_RPM` → `SPINNING_UP` "flywheel too slow"; a TIP → `SPINNING_UP` "HIVE tipped" |
 
-Who starts a launch: the operator's right trigger (TeleOp), Auto's `LAUNCH_PRELOADS` step,
+Who starts a launch: the operator's right trigger (TeleOp), Auto's `LAUNCH` step,
 A in **Test: Launch Sequence**.
 
 ## 3. A launch of 4 POLLEN, step by step

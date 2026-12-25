@@ -12,7 +12,7 @@ the same by hand.
  | LT  -                RT  -               |   | LT  -                RT  LAUNCH ALL      |
  |                                          |   |                                          |
  | D-pad <  SET POSE (hold 1 s)             |   | D-pad v  STOP ALL                        |
- |   (INIT: < > = alliance)                 |   |                                          |
+ |   (INIT: < > alliance, Auto ^ v routine) |   |                                          |
  |                                          |   |                                          |
  | Y  RESET HEADING                         |   | Y  SPIN UP                               |
  | X  FIELD / ROBOT-CENTRIC                 |   | X  UNJAM (hold)                          |
@@ -38,6 +38,7 @@ the same by hand.
 | D-pad left (hold 1 s) | Set pose here: robot backed into our reset corner (long buzz = S2 ready) |
 | Back / Share | MARK: "something odd just happened" (find it in the match log) |
 | D-pad left / right (INIT only) | Switch alliance |
+| D-pad up / down (INIT of BioBuzz Auto only) | Pick the Autonomous routine |
 
 Moving **any** stick while the robot drives itself takes it back at once.
 
