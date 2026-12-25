@@ -100,12 +100,6 @@ public class FieldPaths {
         return new Pose(spot.x(), spot.y(), Math.toRadians(aimHeadingDeg(spot, isRed)));
     }
 
-    /** Our park place, but facing the CELL that is up now (after a TIP: the nearer one from here). */
-    public static Pose loadingParkAimed(boolean isRed) {
-        Pose spot = loadingPark(isRed);
-        return new Pose(spot.x(), spot.y(), Math.toRadians(aimHeadingDeg(spot, isRed)));
-    }
-
     /** The far end of our LOADING ZONE. Routine 5 keeps its heading, so this one is its start's. */
     public static Pose loadingParkFarEnd(boolean isRed) {
         return place(FieldConfig.LOADING_PARK_X_IN, FieldConfig.LOADING_PARK_FAR_END_Y_IN,

@@ -224,7 +224,7 @@ GARDEN (`CHECK_HIVE_TIP`). It waits `AutoConfig.HIVE_CHECK_MS`, then asks the HI
 | The camera sees | It means | After the GARDEN |
 | --- | --- | --- |
 | only the same CELL | no TIP | back to the launch spot, launch again, park |
-| only our other CELL | TIP (counted for TeleOp: the operator does **not** press left bumper for it) | keep the 4 POLLEN for TeleOp, park (or launch them from the park place: below) |
+| only our other CELL | TIP (counted for TeleOp: the operator does **not** press left bumper for it) | keep the 4 POLLEN for TeleOp, park |
 | no CELL, or both | can't tell | keep the 4 POLLEN for TeleOp, park |
 | (camera off or not working) | not checked | the regular flow: back to the launch spot, launch again, park |
 
@@ -232,18 +232,6 @@ Why not launch at the other CELL? It is much farther from our launch spot, and `
 tuned for it. **Without the camera the robot cannot know:** if our first 4 TIP the HIVE, the second
 launch misses. To switch the check on: `HardwareNames.USE_HIVE_WEBCAM` (`CAMERA_GUIDE.md`); it only
 reads which tags the camera sees. The answer is in the match log: `HIVE_CHECK`.
-
-**Launching from the park place (switched OFF).** After a TIP, the CELL that is up is only about
-46 in from our park place. With `AutoConfig.LAUNCH_FROM_PARK_AFTER_TIP = true`, routines 3 and 4
-drive from the GARDEN to the park place, turn to that CELL and launch: the robot is then already
-parked. It needs the camera (it must SEE the TIP). **Test the shot by hand first**, in TeleOp:
-
-1. Tip the HIVE by hand, and put the robot on the park place (after Auto: driver's B).
-2. Operator: left bumper once ("HIVE TIPPED"). Driver: hold right bumper to aim. Operator: right
-   trigger.
-3. 3 times with 4 POLLEN, RED and BLUE. Watch if the HIVE's frame is in the way.
-
-Most of them go in? Set the switch to true in `AutoConfig.java`. If not, leave it off.
 
 **Routines 3 and 4: time is tight.** If every step used its whole time limit, it would be about
 30 s, so keep `START_DELAY_S` at 0. If it gets late, the park-by guard skips the last launch and parks.
