@@ -14,7 +14,7 @@ WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
 | --- | --- | --- | --- | --- |
 | 1 | `NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK` | `LaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH | normal |
 | 2 | `ALLIANCE_WALL_START_LOADING_ZONE_PARK` | `LoadingZoneParkRoutine` | none: it only parks | our partner needs that side, or our launcher is broken |
-| 3 | `NEAR_WALL_START_LAUNCH_NEAR_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK` | `LaunchGardenCollectLaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH, GO_TO_GARDEN, COLLECT, BACK_TO_LAUNCH_SPOT, LAUNCH_AGAIN | **LOCKED.** 4 more POLLEN. Keep `START_DELAY_S` at 0 |
+| 3 | `NEAR_WALL_START_LAUNCH_NEAR_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK` | `LaunchGardenCollectLaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH, CHECK_HIVE_TIP, GO_TO_GARDEN, COLLECT; unless a TIP was seen: BACK_TO_LAUNCH_SPOT, LAUNCH_AGAIN | **LOCKED.** 4 more POLLEN. Keep `START_DELAY_S` at 0 |
 | 4 | `NEAR_WALL_START_LAUNCH_ALLIANCE_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK` | the same file | the same | **LOCKED.** The same, if the intake collects better this way |
 | 5 | `FAR_WALL_START_WAIT_HIVE_TIP_LAUNCH_LOADING_ZONE_PARK` | `WaitHiveTipLaunchLoadingZoneParkRoutine` | WAIT_HIVE_TIP, AIM, LAUNCH | **LOCKED.** Our partner has the GARDEN side and will TIP the HIVE |
 
@@ -207,7 +207,7 @@ Unlock one at a time, and only when routine 1 works 3 times in a row.
 | --- | --- | --- |
 | 3 | Pushed along the near wall with the intake on, does the robot pick up all 4 POLLEN? | try 4 |
 | 4 | Pushed down the alliance wall, does it? | do not use 3 or 4 |
-| 3 and 4 | Do our first 4 launches leave the HIVE **not** tipped (it starts with 3 NECTAR in the CELL)? | the second launch aims at the wrong CELL: do not use 3 or 4 yet |
+| 3 and 4 | From the launch spot, does **Test: HIVE Camera** see the CELL that is up? Tip the HIVE by hand: does it see only the **other** CELL now? | leave the camera off; use 3 or 4 only if our first 4 do not TIP the HIVE |
 | 5 | Do our partner's 4 TIP the HIVE, also when one misses? | use routine 2 |
 | 5 | From the far wall, do our 4 land in the CELL that is up **after** the TIP? | use routine 2 |
 
@@ -218,8 +218,23 @@ Unlock one at a time, and only when routine 1 works 3 times in a row.
 3. Run it slowly, then at full speed ("Testing Autonomous" below).
 4. It works 3 times in a row? Set `..._MEASURED = true` in `FieldConfig.java` and deploy.
 
+**Routines 3 and 4: did our first launch TIP the HIVE?** The robot checks before it goes to the
+GARDEN (`CHECK_HIVE_TIP`). It waits `AutoConfig.HIVE_CHECK_MS`, then asks the HIVE camera:
+
+| The camera sees | It means | After the GARDEN |
+| --- | --- | --- |
+| only the same CELL | no TIP | back to the launch spot, launch again, park |
+| only our other CELL | TIP (counted for TeleOp: the operator does **not** press left bumper for it) | keep the 4 POLLEN for TeleOp, park |
+| no CELL, or both | can't tell | keep the 4 POLLEN for TeleOp, park |
+| (camera off or not working) | not checked | the regular flow: back to the launch spot, launch again, park |
+
+Why not launch at the other CELL? It is much farther from our launch spot, and `LAUNCH_RPM` is not
+tuned for it. **Without the camera the robot cannot know:** if our first 4 TIP the HIVE, the second
+launch misses. To switch the check on: `HardwareNames.USE_HIVE_WEBCAM` (`CAMERA_GUIDE.md`); it only
+reads which tags the camera sees. The answer is in the match log: `HIVE_CHECK`.
+
 **Routines 3 and 4: time is tight.** If every step used its whole time limit, it would be about
-28 s, so keep `START_DELAY_S` at 0. If it gets late, the park-by guard skips the last launch and parks.
+30 s, so keep `START_DELAY_S` at 0. If it gets late, the park-by guard skips the last launch and parks.
 
 **Routine 5: the robot does not see the TIP.** It launches at `AutoConfig.HIVE_TIP_WAIT_S` seconds
 after PLAY and believes the HIVE has tipped. Ask our partner how many seconds they need, and add
