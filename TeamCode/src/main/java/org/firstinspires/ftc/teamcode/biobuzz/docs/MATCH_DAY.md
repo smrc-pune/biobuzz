@@ -35,7 +35,7 @@ changing any tuning.
    - [ ] Charged battery in, strapped down; spare charged
    - [ ] Pinpoint light on; Pinpoint mounted firmly
    - [ ] Every connector seated (drive motors, Expansion Hub RS-485 cable, cameras, the 3 servos: windmill and both intake side wheels)
-   - [ ] Partner asked: "Can we have the side with our GARDEN?" (yes = routine 1, no = routine 2, or 5 once unlocked: then also set `HIVE_TIP_WAIT_S`). `START_DELAY_S` agreed and set. At INIT: alliance (D-pad left/right), routine (D-pad up/down), robot where `PLACE ROBOT` says
+   - [ ] Partner asked: "Can we have the side with our GARDEN?" (yes = routine 1 or 3, no = routine 2 or 4; for 4 also set `HIVE_TIP_WAIT_S`). `START_DELAY_S` agreed and set. At INIT: alliance (D-pad left/right), routine (D-pad up/down), robot where `PLACE ROBOT` says
    - [ ] Nothing loose; bumpers on with the right alliance colour
 3. At the field, in **INIT** of BioBuzz Auto: pick the alliance (D-pad left/right), read the
    plan on screen, no PATH WARNING. **Place the robot exactly on its start position.**

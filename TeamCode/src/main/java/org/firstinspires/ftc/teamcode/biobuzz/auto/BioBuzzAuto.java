@@ -71,10 +71,8 @@ public class BioBuzzAuto extends OpMode {
         switch (name) {
             case ALLIANCE_WALL_START_LOADING_ZONE_PARK:
                 return new LoadingZoneParkRoutine(robot);
-            case NEAR_WALL_START_LAUNCH_NEAR_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK:
-                return new LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, true);
-            case NEAR_WALL_START_LAUNCH_ALLIANCE_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK:
-                return new LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, false);
+            case NEAR_WALL_START_LAUNCH_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK:
+                return new LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot);
             case FAR_WALL_START_WAIT_HIVE_TIP_LAUNCH_LOADING_ZONE_PARK:
                 return new WaitHiveTipLaunchLoadingZoneParkRoutine(robot);
             case NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK:
