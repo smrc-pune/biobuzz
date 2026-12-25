@@ -67,6 +67,7 @@
 | GARDEN | Our corner line of 4 POLLEN |
 | LOADING ZONE | Our box on our wall: PARK here; NECTAR is picked up here |
 | FLOWER | Scoring places on the walls in the last 60 s (not planned for our robot) |
+| NEAR WALL / FAR WALL / ALLIANCE WALL | The wall our GARDEN runs along / the wall across from it / the wall our drivers stand behind. RED's near wall is the audience side; BLUE's is opposite the audience (`AUTO_GUIDE.md`) |
 | Routine | One plan for Autonomous: a file in `auto/routines/`, picked in INIT with gamepad 1 D-pad up/down |
 | LEAVE / PARK | Auto points for moving off the wall / ending in the LOADING ZONE |
 | SWARM, POLLINATOR | Ranking points (LEAVE + PARK; 4 and 7 TIPS) |

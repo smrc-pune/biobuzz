@@ -37,15 +37,28 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class FieldConfig {
 
+    // THE WALLS are named from OUR side, so the names are true for RED and BLUE:
+    //   NEAR_WALL      the wall our GARDEN runs along   RED: audience side    BLUE: opposite the audience
+    //   FAR_WALL       the wall across from it          RED: opposite the audience    BLUE: audience side
+    //   ALLIANCE_WALL  the wall our drivers stand behind
+
     // ==================== 1. WHERE AUTONOMOUS STARTS ====================
     // Each routine (auto/routines/) uses one of these. Rule G304: touching the wall, on our
     // side, not in the LOADING ZONE, not touching a FLOWER, touching the 4 preloaded POLLEN.
-    public static double AUDIENCE_WALL_START_X_IN = 58;      // back on the audience wall (BLUE: the opposite wall)
-    public static double AUDIENCE_WALL_START_Y_IN = 10;
-    public static double AUDIENCE_WALL_START_HEADING_DEG = 90;
-    public static double DRIVER_WALL_START_X_IN = 9;         // back on our drivers' wall (x = 0)
-    public static double DRIVER_WALL_START_Y_IN = 84;
-    public static double DRIVER_WALL_START_HEADING_DEG = 0;
+    public static double NEAR_WALL_START_X_IN = 58;      // back on the near wall (y = 0)
+    public static double NEAR_WALL_START_Y_IN = 10;
+    public static double NEAR_WALL_START_HEADING_DEG = 90;
+    public static double ALLIANCE_WALL_START_X_IN = 9;         // back on the alliance wall (x = 0)
+    public static double ALLIANCE_WALL_START_Y_IN = 84;
+    public static double ALLIANCE_WALL_START_HEADING_DEG = 0;
+
+    // Routine 5 starts AND launches here. GUESSES from the field picture: measure them, test the
+    // launch, then set MEASURED = true (that unlocks the routine). A FLOWER is on this wall at
+    // x = 48 (about 45 to 51): the robot must not touch it (G304), and must stay on our side (x < 72).
+    public static boolean FAR_WALL_MEASURED = false;
+    public static double FAR_WALL_START_X_IN = 62;           // back on the far wall (y = 144)
+    public static double FAR_WALL_START_Y_IN = 134;
+    public static double FAR_WALL_START_HEADING_DEG = 270;
 
     // ==================== 2. LAUNCH SPOT ====================
     // ---- Our launch spot (driver's A button, and Auto). LauncherConfig.LAUNCH_RPM is tuned
@@ -66,7 +79,38 @@ public class FieldConfig {
     public static double LOADING_PARK_Y_IN = 96;
     public static double LOADING_PARK_HEADING_DEG = 90;
 
-    // ==================== 4. RARELY CHANGED ====================
+    // ---- Routine 5 parks at the far end of the zone (same X). It first drives away from the far
+    //      wall, toward this approach point, because of the FLOWER on that wall. GUESSES. ----
+    public static double LOADING_PARK_FAR_END_Y_IN = 120;
+    public static double LOADING_FAR_APPROACH_X_IN = 62;
+    public static double LOADING_FAR_APPROACH_Y_IN = 110;
+
+    // ==================== 4. OUR GARDEN (routines 3 and 4) ====================
+    // The 4 POLLEN lie in a row against the near wall, in the corner with the alliance wall.
+    // LINEUP: where the robot stops first, facing the POLLEN. STOP: its centre when it has the last one.
+    // GUESSES from the field picture: measure them, then set MEASURED = true (that unlocks the routine).
+
+    // ---- Routine 3: along the near wall ----
+    public static boolean GARDEN_NEAR_WALL_MEASURED = false;
+    public static double GARDEN_NEAR_WALL_LINEUP_X_IN = 36;
+    public static double GARDEN_NEAR_WALL_LINEUP_Y_IN = 18;
+    public static double GARDEN_NEAR_WALL_STOP_X_IN = 12;
+    public static double GARDEN_NEAR_WALL_STOP_Y_IN = 10.5;
+    public static double GARDEN_NEAR_WALL_HEADING_DEG = 180;
+
+    // ---- Routine 4: down the alliance wall. The LINEUP must be below the FLOWER (y about 45 to 51). ----
+    public static boolean GARDEN_ALLIANCE_WALL_MEASURED = false;
+    public static double GARDEN_ALLIANCE_WALL_LINEUP_X_IN = 13;
+    public static double GARDEN_ALLIANCE_WALL_LINEUP_Y_IN = 33;
+    public static double GARDEN_ALLIANCE_WALL_STOP_X_IN = 12;
+    public static double GARDEN_ALLIANCE_WALL_STOP_Y_IN = 11;
+    public static double GARDEN_ALLIANCE_WALL_HEADING_DEG = 270;
+
+    // ---- Time ran out in the GARDEN: the park path bends toward here, around that FLOWER ----
+    public static double GARDEN_PARK_APPROACH_X_IN = 37;
+    public static double GARDEN_PARK_APPROACH_Y_IN = 40;
+
+    // ==================== 5. RARELY CHANGED ====================
     // The middle of the field. RED places are turned around this point for BLUE.
     public static double FIELD_CENTRE_IN = 72;
 

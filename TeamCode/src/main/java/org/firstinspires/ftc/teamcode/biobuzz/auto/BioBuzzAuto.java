@@ -8,8 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.biobuzz.Robot;
 import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.AutoRoutine;
+import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.LaunchGardenCollectLaunchLoadingZoneParkRoutine;
 import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.LaunchLoadingZoneParkRoutine;
 import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.LoadingZoneParkRoutine;
+import org.firstinspires.ftc.teamcode.biobuzz.auto.routines.WaitHiveTipLaunchLoadingZoneParkRoutine;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.AutoConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.FieldPaths;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.DashboardTelemetry;
@@ -67,22 +69,40 @@ public class BioBuzzAuto extends OpMode {
     /** ADD A ROUTINE HERE: one "case" for each name in AutoConfig.Routine. */
     private AutoRoutine makeRoutine(AutoConfig.Routine name) {
         switch (name) {
-            case DRIVER_WALL_START_LOADING_ZONE_PARK:
+            case ALLIANCE_WALL_START_LOADING_ZONE_PARK:
                 return new LoadingZoneParkRoutine(robot);
-            case AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK:
+            case NEAR_WALL_START_LAUNCH_NEAR_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK:
+                return new LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, true);
+            case NEAR_WALL_START_LAUNCH_ALLIANCE_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK:
+                return new LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, false);
+            case FAR_WALL_START_WAIT_HIVE_TIP_LAUNCH_LOADING_ZONE_PARK:
+                return new WaitHiveTipLaunchLoadingZoneParkRoutine(robot);
+            case NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK:
             default:
                 return new LaunchLoadingZoneParkRoutine(robot);
         }
     }
 
-    /** INIT: D-pad up/down goes through the list. The Dashboard changes the same value. */
+    /**
+     * INIT: D-pad up/down goes through the list and skips the LOCKED routines (places not measured
+     * yet). The Dashboard changes the same value; a locked one there becomes the first routine.
+     */
     private void pickRoutine() {
         AutoConfig.Routine[] all = AutoConfig.Routine.values();
         int number = AutoConfig.ROUTINE.ordinal();
+        int move = 0;
         if (driver.isDpadDownPressed()) {
-            number = (number + 1) % all.length;
+            move = 1;
         } else if (driver.isDpadUpPressed()) {
-            number = (number + all.length - 1) % all.length;
+            move = all.length - 1;   // one back, going around the end of the list
+        }
+        if (move != 0) {
+            number = (number + move) % all.length;
+            while (!makeRoutine(all[number]).isMeasured()) {
+                number = (number + move) % all.length;   // always ends: the first routine is never locked
+            }
+        } else if (!makeRoutine(all[number]).isMeasured()) {
+            number = 0;
         }
         AutoConfig.ROUTINE = all[number];
         if (routine == null || routineName != AutoConfig.ROUTINE) {
@@ -104,6 +124,17 @@ public class BioBuzzAuto extends OpMode {
         pickRoutine();
     }
 
+    /** INIT screen: how many routines the picker skips because their places are not measured. */
+    private int countLockedRoutines() {
+        int locked = 0;
+        for (AutoConfig.Routine name : AutoConfig.Routine.values()) {
+            if (!makeRoutine(name).isMeasured()) {
+                locked++;
+            }
+        }
+        return locked;
+    }
+
     @Override
     public void init_loop() {
         if (driver.isDpadLeftPressed() || driver.isDpadRightPressed()) {
@@ -115,6 +146,9 @@ public class BioBuzzAuto extends OpMode {
         t.addData("Alliance (D-pad left/right)", MatchInfo.alliance);
         t.addData("Routine " + (routineName.ordinal() + 1) + " of " + AutoConfig.Routine.values().length
                 + " (D-pad up/down)", routineName);
+        if (countLockedRoutines() > 0) {
+            t.addLine(countLockedRoutines() + " locked: places not measured (FieldConfig ..._MEASURED)");
+        }
         t.addData("PLACE ROBOT", routine.getPlaceText(MatchInfo.isRed()));
         t.addData("Plan", routine.getPlanText());
         t.addData("Start delay", AutoConfig.START_DELAY_S + " s   (set in AutoConfig)");
@@ -219,7 +253,7 @@ public class BioBuzzAuto extends OpMode {
     private void startParking() {
         boolean isRed = MatchInfo.isRed();
         Pose here = robot.drive.getPose();
-        if (FieldPaths.isAlreadyAt(here, FieldPaths.loadingPark(isRed))) {
+        if (FieldPaths.isAlreadyAt(here, routine.parkPlace(isRed))) {
             robot.drive.holdHere();   // already parked: no path (Pedro refuses a line of zero length)
             return;
         }
