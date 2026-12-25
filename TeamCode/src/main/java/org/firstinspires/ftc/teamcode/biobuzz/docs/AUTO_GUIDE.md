@@ -93,9 +93,16 @@ straight drive to a place, not your own `Paths.line(...)`.
 | --- | --- | --- |
 | `LOADING_APPROACH_X_IN` | 10 | A point the path curves **through** on the way in (the robot does not stop there) |
 | `LOADING_APPROACH_Y_IN` | 48 | Same point, distance from the audience wall |
-| `LOADING_PARK_X_IN` | 10 | Where the robot stops, inside our LOADING ZONE |
-| `LOADING_PARK_Y_IN` | 106 | Same, distance from the audience wall |
+| `LOADING_PARK_X_IN` | 14 | Where the robot stops, partly inside our LOADING ZONE, with a gap to the wall |
+| `LOADING_PARK_Y_IN` | 96 | Same, distance from the audience wall |
 | `LOADING_PARK_HEADING_DEG` | 90 | The way it faces when parked (it turns slowly to this along the whole path) |
+
+**Choosing the park place** (manual TU05, 10.5.4):
+- **PARK**: the robot must be at least **partly** in our LOADING ZONE (RED: x 0-12, y 96-120).
+- **LEAVE**: the robot must **not touch the wall** at the end of AUTO. Parked against the wall =
+  no LEAVE points. A good `LOADING_PARK_X_IN` is half the robot's width plus about 5 in.
+- **Our partner parks too**: agree who takes which end of the zone. The example (y = 96) is the
+  end we arrive from; the far end stays free.
 
 **The upward CELL** (where Auto aims, and the HIVE camera's position fix).
 

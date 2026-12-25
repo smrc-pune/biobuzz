@@ -60,10 +60,13 @@ public class FieldConfig {
     public static double LAUNCH_SPOT_HEADING_DEG = 90;
 
     // ---- Our LOADING ZONE (driver's B button): drive toward the approach point, then park ----
+    //      PARK counts when the robot is partly in the zone (x 0-12, y 96-120). LEAVE counts only
+    //      if the robot does NOT touch the wall at the end of AUTO: keep a gap (PARK_X = half the
+    //      robot's width + about 5). Y = 96 leaves the far end of the zone free for our partner.
     public static double LOADING_APPROACH_X_IN = 10;
     public static double LOADING_APPROACH_Y_IN = 48;
-    public static double LOADING_PARK_X_IN = 10;
-    public static double LOADING_PARK_Y_IN = 106;
+    public static double LOADING_PARK_X_IN = 14;
+    public static double LOADING_PARK_Y_IN = 96;
     public static double LOADING_PARK_HEADING_DEG = 90;
 
     // ---- "Set pose here" (driver holds D-pad left): the robot's centre when its back
