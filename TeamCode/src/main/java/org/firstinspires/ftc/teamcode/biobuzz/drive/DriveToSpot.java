@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz.drive;
 
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
@@ -34,7 +35,13 @@ public class DriveToSpot {
         if (!isPoseKnown("launch spot")) {
             return false;
         }
-        return start(FieldPaths.toLaunchSpot(drive.getPose(), MatchInfo.isRed()), "launch spot");
+        Pose spot = FieldPaths.launchSpot(MatchInfo.isRed());
+        if (FieldPaths.isAlreadyAt(drive.getPose(), spot)) {
+            drive.driveTo(spot);   // no path needed: it only turns to the launch heading
+            MatchLogger.event("ASSIST", "launch spot (already there)");
+            return true;
+        }
+        return start(FieldPaths.lineTo(drive.getPose(), spot), "launch spot");
     }
 
     /** Drive into our LOADING ZONE (to park, or to pick up NECTAR). @return false if refused. */

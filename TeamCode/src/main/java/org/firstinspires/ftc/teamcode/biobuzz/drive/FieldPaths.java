@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.AutoConfig;
+import org.firstinspires.ftc.teamcode.biobuzz.configurations.DriveConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.FieldConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.LauncherConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
@@ -26,6 +27,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  *   Paths.curve(from, middle, to)    a smooth curve pulled toward the middle point
  *   .linear(from, to)                turn smoothly from the start heading to the end heading
  * Every Pedro path MUST say how the robot turns (.linear here), or Pedro stops with an error.
+ * A line from a place to the SAME place is an error too ("Line cannot have zero length"): ask
+ * isAlreadyAt(...) before you make a line. Drive.driveTo(...) does that for you.
  *
  * TO ADD AN ASSIST: add the place to FieldConfig, a method here, a method in Robot, and
  * one line in BioBuzzTeleOp.handleDriver().
@@ -49,6 +52,12 @@ public class FieldPaths {
     public static Pose launchSpot(boolean isRed) {
         return place(FieldConfig.LAUNCH_SPOT_X_IN, FieldConfig.LAUNCH_SPOT_Y_IN,
                 FieldConfig.LAUNCH_SPOT_HEADING_DEG, isRed);
+    }
+
+    /** Our launch spot, but facing the CELL that is up now (Autonomous). */
+    public static Pose launchSpotAimed(boolean isRed) {
+        Pose spot = launchSpot(isRed);
+        return new Pose(spot.x(), spot.y(), Math.toRadians(aimHeadingDeg(spot, isRed)));
     }
 
     public static Pose loadingPark(boolean isRed) {
@@ -107,6 +116,11 @@ public class FieldPaths {
         return Math.hypot(a.x() - b.x(), a.y() - b.y());
     }
 
+    /** true if the two places are too close together to need a path (only x and y count). */
+    public static boolean isAlreadyAt(Pose here, Pose target) {
+        return distanceIn(here, target) < DriveConfig.MIN_PATH_IN;
+    }
+
     /** The heading (degrees) that points the launcher at the upward CELL from this spot. */
     public static double aimHeadingDeg(Pose robot, boolean isRed) {
         Pose cell = upCellPose(isRed);
@@ -116,9 +130,8 @@ public class FieldPaths {
 
     // ==================== PATHS ====================
 
-    /** A straight line from where the robot is to our launch spot. */
-    public static Path toLaunchSpot(Pose from, boolean isRed) {
-        Pose to = launchSpot(isRed);
+    /** A straight line, turning smoothly on the way. Check isAlreadyAt(from, to) first. */
+    public static Path lineTo(Pose from, Pose to) {
         return Paths.line(from, to).linear(from, to);
     }
 
@@ -126,13 +139,6 @@ public class FieldPaths {
     public static Path toLoadingZone(Pose from, boolean isRed) {
         Pose to = loadingPark(isRed);
         return Paths.curve(from, loadingApproach(isRed), to).linear(from, to);
-    }
-
-    /** Autonomous LEAVE: off the wall to our launch spot, turning to face the upward CELL. */
-    public static Path leaveWall(Pose start, boolean isRed) {
-        Pose spot = launchSpot(isRed);
-        Pose to = new Pose(spot.x(), spot.y(), Math.toRadians(aimHeadingDeg(spot, isRed)));
-        return Paths.line(start, to).linear(start, to);
     }
 
     // ==================== FIELD CHECK PATHS (fieldchecks/): they start wherever the robot is ====================

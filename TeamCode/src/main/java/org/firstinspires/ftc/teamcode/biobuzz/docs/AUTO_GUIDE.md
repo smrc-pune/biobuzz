@@ -76,9 +76,16 @@ these numbers. If the robot is placed 3 in off, every path ends 3 in off.
 | --- | --- | --- |
 | `LAUNCH_SPOT_X_IN` | 58 | Where the robot stops to launch: distance from the left wall |
 | `LAUNCH_SPOT_Y_IN` | 11 | Distance from the audience wall |
-| `LAUNCH_SPOT_HEADING_DEG` | 90 | The way it faces there, **TeleOp A button only**. Auto ignores it: it turns to face the upward CELL instead (`FieldPaths.leaveWall`, using the CELL places below and `LauncherConfig.AIM_OFFSET_DEG`) |
+| `LAUNCH_SPOT_HEADING_DEG` | 90 | The way it faces there, **TeleOp A button only**. Auto ignores it: it turns to face the upward CELL instead (`FieldPaths.launchSpotAimed`, using the CELL places below and `LauncherConfig.AIM_OFFSET_DEG`) |
 
 `LauncherConfig.LAUNCH_RPM` is tuned from this spot. Move the spot? Tune `LAUNCH_RPM` again.
+
+**The start and the launch spot may be the same place.** Pedro stops with the error `Line cannot
+have zero length` if a line starts and ends at the same point. So `Drive.driveTo(...)` checks first:
+closer than `DriveConfig.MIN_PATH_IN` (example: 2 in), it makes no path. The robot holds the launch
+spot and only turns to face the CELL, until it is within `DriveConfig.TURN_DONE_DEG`. INIT then
+shows `Launch spot: already there`. In your own steps use `driveTo(...)` and `isAtTarget()` for a
+straight drive to a place, not your own `Paths.line(...)`.
 
 **LOADING ZONE park** (Auto PARK, and the driver's B button in TeleOp).
 
@@ -175,12 +182,13 @@ Do the steps in order; each one needs the ones before it.
 **On blocks, the robot does not know it is moving.** It finds where it is with the Pinpoint
 odometry pods, and on blocks they are off the floor too. So in step 2:
 - the drawn robot on the Dashboard field **stays at the start**: it does not follow the path;
-- LEAVE never arrives: the wheels spin until `DRIVE_TIMEOUT_MS` (4 s), then
-  `TIMEOUT:LEAVE`, and Auto goes on to the launch;
+- LEAVE never arrives if it has a path to drive: the wheels spin until `DRIVE_TIMEOUT_MS` (4 s),
+  then `TIMEOUT:LEAVE`, and Auto goes on to the launch. If INIT said `Launch spot: already there`,
+  LEAVE only turns: when the robot already faces the CELL it is done at once, with no TIMEOUT;
 - PARK does the same: `TIMEOUT:PARK` after `PARK_TIMEOUT_MS` (4 s), then DONE;
-- the whole run takes about 4 + the launch + 4 s, well before `PARK_BY_S` (26 s).
+- the whole run takes at most about 4 + the launch + 4 s, well before `PARK_BY_S` (26 s).
 
-Those two TIMEOUTs are normal on blocks. What step 2 checks: the steps and their order, the
+Those TIMEOUTs are normal on blocks. What step 2 checks: the steps and their order, the
 timeouts, the launch inside Auto, and that nothing is FAULTED. Any other TIMEOUT, an ALERT,
 or POLLEN left in the hopper: fix it before step 3.
 

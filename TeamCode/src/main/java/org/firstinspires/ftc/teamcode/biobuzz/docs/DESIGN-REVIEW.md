@@ -135,7 +135,7 @@ Each pattern below is a standard one. The HLD names it where it is used, so stud
 | **State pattern (enum + switch form)** | Each class in `statemachines/` and Auto's step list | The classic "class per state" State pattern is replaced by its simplest form, an `enum` and a `switch`, because R3 forbids interfaces |
 | **Mediator** | `Robot.startLaunching()` cancels `CollectStateMachine` first, because both use Storage | State machines never call each other; the one place that knows about conflicts is Robot |
 | **Dependency injection** (constructor injection) + **Composition root** | Robot builds the mechanisms, then passes them into each state machine's constructor | A state machine can be tested with just the mechanisms it needs; nothing finds its own dependencies |
-| **Factory method** | `FieldPaths.toLaunchSpot(from, ...)`, `FieldPaths.toLoadingZone(from, ...)` | One place builds paths; TeleOp and Auto get the same spot |
+| **Factory method** | `FieldPaths.lineTo(from, to)`, `FieldPaths.toLoadingZone(from, ...)` | One place builds paths; TeleOp and Auto get the same spot |
 | **Monostate / shared static state** | `MatchInfo`, `PoseMemory` (static fields that survive from Auto to TeleOp) | Used only where the SDK gives no other way to pass data between OpModes; named as a known risk |
 
 **Not used, on purpose:** the Command pattern and command schedulers (FTCLib, NextFTC), because they need lambdas and interfaces and hide the flow (R3); Observer/event buses, because direct calls are easier to trace; Strategy with interfaces, because auto routines are an `enum` plus a `switch`.
