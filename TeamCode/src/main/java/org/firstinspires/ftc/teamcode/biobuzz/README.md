@@ -146,7 +146,7 @@ teamcode/
         AutoRoutine.java                    what every routine has in common (base class)
         LaunchLoadingZoneParkRoutine.java   normal: launch 4, then park
         LoadingZoneParkRoutine.java         backup: no launch, only park
-        LaunchGardenCollectLaunchLoadingZoneParkRoutine.java   LOCKED: collect our GARDEN, launch again
+        LaunchGardenCollectLaunchLoadingZoneParkRoutine.java   LOCKED: collect our GARDEN, launch again (not after a TIP)
         WaitHiveTipLaunchLoadingZoneParkRoutine.java           LOCKED: launch after our partner's TIP
         TemplateRoutine.java                copy it to make a new routine
     testing/

@@ -49,6 +49,7 @@ public class AutoConfig {
     public static double DRIVE_TIMEOUT_MS = 4000;    // GO_TO_LAUNCH_SPOT, GO_TO_GARDEN, BACK_TO_LAUNCH_SPOT, AIM
     public static double LAUNCH_TIMEOUT_MS = 6000;   // LAUNCH, LAUNCH_AGAIN
     public static double COLLECT_TIMEOUT_MS = 4000;  // COLLECT
+    public static double HIVE_CHECK_MS = 2000;       // CHECK_HIVE_TIP: let the HIVE settle this long, then look
     public static double PARK_TIMEOUT_MS = 4000;     // PARK
 
     // ---- Always PARK in time (rule 10.5, SWARM RP): whatever step is running, go to PARK at ----

@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.configurations.AutoConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.configurations.FieldConfig;
 import org.firstinspires.ftc.teamcode.biobuzz.drive.FieldPaths;
 import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
+import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchLogger;
 
 /**
  * STUDENTS: you will change this file.
@@ -15,7 +16,13 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * LaunchGardenCollectLaunchLoadingZoneParkRoutine.java  -  launch 4, collect the 4 POLLEN in our
  * GARDEN, launch again.                                                        ROLE: auto routine
  *
- *   GO_TO_LAUNCH_SPOT -> LAUNCH -> GO_TO_GARDEN -> COLLECT -> BACK_TO_LAUNCH_SPOT -> LAUNCH_AGAIN
+ *   GO_TO_LAUNCH_SPOT -> LAUNCH -> CHECK_HIVE_TIP -> GO_TO_GARDEN -> COLLECT
+ *       no TIP, or no camera: -> BACK_TO_LAUNCH_SPOT -> LAUNCH_AGAIN -> (the OpMode parks)
+ *       TIP, or can't tell:   -> keep the 4 POLLEN for TeleOp        -> (the OpMode parks)
+ *
+ * WHY THE CHECK: after a TIP the other CELL is up. It is much farther from our launch spot, and
+ * LAUNCH_RPM is not tuned for it. Only the HIVE camera can see a TIP. Camera off or not working:
+ * no check, the regular flow (launch again), as if there was no TIP.
  *
  * TWO WAYS INTO THE SAME GARDEN, so two names in AutoConfig.Routine use this file:
  *   alongNearWall = true    ..._NEAR_WALL_GARDEN_COLLECT_...       drives along the near wall
@@ -31,14 +38,16 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
     private enum Step {
         GO_TO_LAUNCH_SPOT,     // to our launch spot, facing the upward CELL (already there: only turn)
         LAUNCH,                // launch the 4 balls we started with
+        CHECK_HIVE_TIP,        // let the HIVE settle, then ask the camera which CELL is up
         GO_TO_GARDEN,          // to the line-up place in front of the GARDEN, facing the POLLEN
         COLLECT,               // intake on, drive straight into the GARDEN
-        BACK_TO_LAUNCH_SPOT,   // back out, facing the upward CELL again
+        BACK_TO_LAUNCH_SPOT,   // not after a TIP: back out, facing the upward CELL again
         LAUNCH_AGAIN           // intake off, launch what we collected
     }
 
     private final boolean alongNearWall;
     private Step step = Step.GO_TO_LAUNCH_SPOT;
+    private boolean canLaunchAgain = false;   // no TIP seen, or no camera to check with
 
     public LaunchGardenCollectLaunchLoadingZoneParkRoutine(Robot robot, boolean alongNearWall) {
         super(robot);
@@ -62,10 +71,15 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
 
     @Override
     public String getPlanText() {
+        String way = "down the alliance wall";
         if (alongNearWall) {
-            return "launch 4 > GARDEN along the near wall > launch > park in the LOADING ZONE";
+            way = "along the near wall";
         }
-        return "launch 4 > GARDEN down the alliance wall > launch > park in the LOADING ZONE";
+        String after = "launch again if no TIP";
+        if (!robot.vision.isHiveCameraWorking()) {
+            after = "launch again (HIVE camera off: no TIP check)";
+        }
+        return "launch 4 > GARDEN " + way + " > " + after + " > park in the LOADING ZONE";
     }
 
     @Override
@@ -123,10 +137,19 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
                     robot.shooter.launch();
                 }
                 if (!robot.shooter.isLaunching()) {
-                    goToStep(Step.GO_TO_GARDEN, "launched");
+                    goToStep(Step.CHECK_HIVE_TIP, "launched");
                 } else if (isTimedOut(AutoConfig.LAUNCH_TIMEOUT_MS)) {
                     stopLaunchOnTimeout();
-                    goToStep(Step.GO_TO_GARDEN, "TIMEOUT");
+                    goToStep(Step.CHECK_HIVE_TIP, "TIMEOUT");
+                }
+                break;
+
+            case CHECK_HIVE_TIP:
+                if (!robot.vision.isHiveCameraWorking()) {
+                    canLaunchAgain = true;                           // no camera: the regular flow
+                    goToStep(Step.GO_TO_GARDEN, "no HIVE camera: not checked");
+                } else if (isTimedOut(AutoConfig.HIVE_CHECK_MS)) {   // the HIVE has settled: look now
+                    goToStep(Step.GO_TO_GARDEN, checkHiveTip());
                 }
                 break;
 
@@ -148,10 +171,10 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
                     robot.drive.followPath(FieldPaths.collectGarden(here, alongNearWall, isRed));
                 }
                 if (robot.drive.isPathDone()) {
-                    goToStep(Step.BACK_TO_LAUNCH_SPOT, "GARDEN collected");
+                    leaveGarden("GARDEN collected");
                 } else if (isTimedOut(AutoConfig.COLLECT_TIMEOUT_MS)) {
                     stopDriveOnTimeout();
-                    goToStep(Step.BACK_TO_LAUNCH_SPOT, "TIMEOUT");
+                    leaveGarden("TIMEOUT");
                 }
                 break;
 
@@ -179,6 +202,31 @@ public class LaunchGardenCollectLaunchLoadingZoneParkRoutine extends AutoRoutine
                     finish("launch TIMEOUT");
                 }
                 break;
+        }
+    }
+
+    /** Which of our CELLS does the camera see? Sets canLaunchAgain. @return the answer, for the log. */
+    private String checkHiveTip() {
+        boolean seesSameCell = robot.vision.seesUpCell();
+        boolean seesOtherCell = robot.vision.seesOurOtherCell();
+        String answer = "can't tell";                  // sees no CELL, or both
+        if (seesSameCell && !seesOtherCell) {
+            canLaunchAgain = true;
+            answer = "no TIP";
+        } else if (seesOtherCell && !seesSameCell) {
+            MatchInfo.markHiveTipped();                // TeleOp aims at the right CELL
+            answer = "TIP";
+        }
+        MatchLogger.event("HIVE_CHECK", answer);
+        return answer;
+    }
+
+    /** After COLLECT: launch again, unless the camera saw a TIP or could not tell. */
+    private void leaveGarden(String reason) {
+        if (canLaunchAgain) {
+            goToStep(Step.BACK_TO_LAUNCH_SPOT, reason);
+        } else {
+            finish(reason + ", keep the POLLEN for TeleOp");
         }
     }
 
