@@ -31,4 +31,10 @@ public class DriveConfig {
     // Too slow to turn -> raise AIM_P. Wobbles around the target -> lower AIM_P or raise AIM_D.
     public static double AIM_P = 1.0;
     public static double AIM_D = 0.05;
+
+    // ALREADY THERE (Drive.driveTo): Pedro stops with an error on a line of zero length. Closer
+    // than MIN_PATH_IN to the target, the robot makes no path: it holds the target place and turns.
+    // TODO(BioBuzz): both numbers are first guesses, tune them on the robot.
+    public static double MIN_PATH_IN = 2;           // inches
+    public static double TURN_DONE_DEG = 2;         // that turn is done when the heading is this close
 }

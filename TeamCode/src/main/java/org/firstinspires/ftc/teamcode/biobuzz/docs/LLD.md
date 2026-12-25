@@ -197,7 +197,7 @@ Menu details: `launch(count)` = `launchStateMachine.start(count)` (feeding an em
 
 | Method | Does |
 | --- | --- |
-| `launchSpot()` / `loadingZone()` | S2 assists: refused (false, with a Drive warning) if `!drive.isPoseKnown()` or if the path fails `FieldPaths.avoidsHive`; else `drive.followPath(FieldPaths.toLaunchSpot(drive.getPose(), MatchInfo.isRed()))` and EVENT `ASSIST:<name>` |
+| `launchSpot()` / `loadingZone()` | S2 assists: refused (false, with a Drive warning) if `!drive.isPoseKnown()` or if the path fails `FieldPaths.avoidsHive`; else `drive.followPath(...)` and EVENT `ASSIST:<name>`. `launchSpot()` within `DriveConfig.MIN_PATH_IN` of the spot makes no path: `drive.driveTo(spot)` only turns |
 
 "Set pose here" (Q4) is not a drive-to-spot, so it lives in `Drive`: `robot.drive.setPoseAtResetCorner()` = `setPose(FieldPaths.resetCorner(isRed), "set pose here")`.
 
@@ -453,7 +453,7 @@ Optional (GR13): built only while `HardwareNames.USE_OBJECT_HUSKYLENS` is true.
 | --- | --- |
 | Setup | `Drive(hardwareMap)`, `setAlliance(isRed)`, `setStartingPose(pose)` (pose known), `setStartingPoseFacingAway()` (heading only, pose **not** known) |
 | Driver driving (S1) | `driveWithSticks(forward, right, clockwise)`: field-centric unless robot-centric is on; `driveWithSticksAimedAt(forward, right, targetHeadingDeg)`: field-centric powers, then Pedro's `ManualDrive.headingLock(follower, PIDController, powers, target)` replaces the turn (gains `DriveConfig.AIM_P`, `AIM_D`; in robot-centric mode it drives without turning); `resetHeading()`; `switchDriveMode()`; `useRobotCentric(reason)`, `useFieldCentric(reason)`; `isFieldCentric()` |
-| Path driving (S2, S3) | `followPath(path)`; `isDrivingItself()` (Pedro FOLLOW or HOLD); `isPathDone()`; `holdHere()`; `stopDrivingItself()` (back to manual, zero power) |
+| Path driving (S2, S3) | `followPath(path)`; `driveTo(pose)`: a straight line, or, closer than `DriveConfig.MIN_PATH_IN`, no path (Pedro 3.0.2 throws `Line cannot have zero length`) but `follower.hold(pose)`, which also turns; `isAtTarget()`: path done, or that turn within `TURN_DONE_DEG` (`isPathDone()` is already true during a hold); `isDrivingItself()` (Pedro FOLLOW or HOLD); `isPathDone()`; `holdHere()`; `stopDrivingItself()` (back to manual, zero power) |
 | Pose | `getPose()`, `getX()`, `getY()`, `getHeadingDegrees()` (−180 to 180), `setPose(pose, reason)` (logged), `correctPosition(xIn, yIn, reason)` (x and y only, the heading kept: the camera fix), `setPoseAtResetCorner()` ("set pose here", D-pad left), `isPoseKnown()` |
 | Health | `getPinpointStatus()` (the same Pinpoint object Pedro reads; status only), `getHeadingSetCount()` (+1 whenever our code sets the heading, so it is not taken for a jump), `forgetPose(reason)` |
 | Loop | `update()` (Pedro's `follower.update()`, every loop), `addTelemetry(t)`, `addLogData()` (pose, heading speed, Pinpoint status, Pedro mode, drive mode, pose known, sticks), `addDrawing()` |
@@ -523,10 +523,10 @@ Which of our two CELLS faces up, and how many TIPS we have, are match facts like
 | `startPose(start, isRed)` | `FieldConfig.START_NEAR_GARDEN_*` or `START_MIDDLE_*`, from `AutoConfig.Start` |
 | `upCellPose(isRed)` | `FieldConfig.CELL_A_*` or `CELL_B_*`, from `MatchInfo.isCellAUp()` |
 | `aimHeadingDeg(robot, isRed)` | For the aim button |
-| `toLaunchSpot(from, isRed)` | Straight line to `FieldConfig.LAUNCH_SPOT_*` |
+| `launchSpotAimed(isRed)` | A place: `FieldConfig.LAUNCH_SPOT_*`, but facing the upward CELL (Auto's LEAVE) |
+| `isAlreadyAt(here, target)` | true closer than `DriveConfig.MIN_PATH_IN`: make no line |
+| `lineTo(from, to)` | Straight line, turning on the way (launch spot: A button and LEAVE) |
 | `toLoadingZone(from, isRed)` | Curve through `LOADING_APPROACH` to `LOADING_PARK` |
-| `leaveWall(start, isRed)` | Line from the start to the launch spot, ending facing the upward CELL (LEAVE) |
-| `gardenToLaunchSpot(from, isRed)` | Back to the launch spot, facing the upward CELL (same as `leaveWall`) |
 | `straightAhead(from, in)`, `square(from, sideIn)` | Field Checks 08 and 09, from wherever the robot is, constant heading |
 | `isOnOwnSide(path, isRed)` | Samples 20 points: the centre stays `OWN_SIDE_MARGIN_IN` inside our half (G402) |
 | `avoidsHive(path)` | Samples 20 points: none inside `FieldConfig.HIVE_KEEP_OUT_*` (G409, G417) |
@@ -653,7 +653,7 @@ INIT: gamepad 1 D-pad left/right switches the alliance; the screen also shows `A
 | Step | First loop | Done when | Timeout (`AutoConfig`) |
 | --- | --- | --- | --- |
 | `WAIT_DELAY` | – | `AutoConfig.START_DELAY_S` passed | – |
-| `LEAVE` | `drive.followPath(FieldPaths.leaveWall(...))` | `drive.isPathDone()` | `DRIVE_TIMEOUT_MS` → `holdHere()`, go on |
+| `LEAVE` | `drive.driveTo(FieldPaths.launchSpotAimed(isRed))` (already there: only turns) | `drive.isAtTarget()` | `DRIVE_TIMEOUT_MS` → `holdHere()`, go on |
 | `LAUNCH_PRELOADS` | `robot.shooter.launch()` (from where the robot is: no launch zones) | `!robot.shooter.isLaunching()` | `LAUNCH_TIMEOUT_MS` → cancel, go on |
 | `PARK` | `robot.stopMechanisms()`, `followPath(toLoadingZone)` | path done | `PARK_TIMEOUT_MS` |
 | `DONE` | – | – | – |
@@ -725,7 +725,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | Class | Main values (starting values, TODO(BioBuzz) to tune) |
 | --- | --- |
 | `HardwareNames` | device names with hub and port; `ALL_DEVICES` array; motor and servo count (≤ 8 each); the camera switches `USE_HIVE_WEBCAM`, `USE_OBJECT_HUSKYLENS` (both false until fitted) and `isSwitchedOff(name)` |
-| `DriveConfig` | `STICK_DEADZONE` (0.05), `RED_DRIVER_HEADING_DEG` (0), `BLUE_DRIVER_HEADING_DEG` (180), `AIM_P` (1.0), `AIM_D` (0.05) |
+| `DriveConfig` | `STICK_DEADZONE` (0.05), `RED_DRIVER_HEADING_DEG` (0), `BLUE_DRIVER_HEADING_DEG` (180), `AIM_P` (1.0), `AIM_D` (0.05), `MIN_PATH_IN` (2), `TURN_DONE_DEG` (2) |
 | `FieldConfig` | `FIELD_CENTRE_IN`; `START_NEAR_GARDEN_*`, `START_MIDDLE_*`; `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
 | `AutoConfig` | `enum Start`; `START` (`WALL_NEAR_GARDEN`), `START_DELAY_S` (0) – decided before the match; `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |

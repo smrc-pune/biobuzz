@@ -357,7 +357,7 @@ Professional programmers have names for designs that work well. You don't need t
 | **State pattern** (enum + switch) | `LaunchStateMachine`, Auto's steps | The object behaves differently depending on its current state |
 | **Mediator** | A subsystem's menu methods cancel its state machine when they share a mechanism (`spinUp()` waits while launching) | Parts that could clash don't talk to each other; one coordinator does |
 | **Dependency injection** | `new LaunchStateMachine(feeder, launcher, drive)` | A class is given what it needs; it doesn't go and find it |
-| **Factory method** | `FieldPaths.toLaunchSpot(from, isRed)` | One method makes every path of one kind, so everyone gets the same one |
+| **Factory method** | `FieldPaths.toLoadingZone(from, isRed)` | One method makes every path of one kind, so everyone gets the same one |
 | **Third-party library** | Pedro Pathing, FTC SDK, FTC Dashboard | Use well-tested code as it comes, behind one or two of our own classes |
 
 **Not used, on purpose:** the Command pattern and command schedulers (FTCLib, NextFTC), interfaces and lambdas. They are powerful, but they hide what runs when, and our team is new to Java. Where several classes must look the same to the code that runs them, they extend one plain team base class instead (`Mechanism`, `Subsystem`, `StateMachine`).

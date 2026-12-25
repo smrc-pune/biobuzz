@@ -46,7 +46,7 @@ public class BioBuzzAuto extends OpMode {
     // ==================== 1. STEPS ====================
     private enum Step {
         WAIT_DELAY,        // wait AutoConfig.START_DELAY_S (to stay out of our partner's way)
-        LEAVE,             // drive off the wall to our launch spot, facing the upward CELL (LEAVE points)
+        LEAVE,             // go to our launch spot, facing the upward CELL (already there: only turn)
         LAUNCH_PRELOADS,   // launch the 4 balls we started with
         PARK,              // stop the mechanisms, drive into our LOADING ZONE (PARK points)
         DONE               // hold still until the end of AUTO
@@ -60,6 +60,7 @@ public class BioBuzzAuto extends OpMode {
     private final StateTimer stepTimer = new StateTimer();
     private final StateLog log = new StateLog("Auto");
     private String pathWarnings = "";               // INIT: paths that leave our side or hit the HIVE
+    private boolean startsAtLaunchSpot = false;     // INIT: LEAVE needs no path, the robot only turns
 
     // ==================== 2. THE OPMODE ====================
 
@@ -86,6 +87,9 @@ public class BioBuzzAuto extends OpMode {
             t.addLine("Paths: all on our side and clear of the HIVE");
         } else {
             t.addLine("!!! PATH WARNING: " + pathWarnings + " - check FieldConfig !!!");
+        }
+        if (startsAtLaunchSpot) {
+            t.addLine("Launch spot: already there, LEAVE only turns to the CELL");
         }
         t.addData("Battery", "%.1f V", robot.battery.getVoltage());
         FieldDrawing.send();
@@ -146,9 +150,9 @@ public class BioBuzzAuto extends OpMode {
 
             case LEAVE:
                 if (firstLoop) {
-                    robot.drive.followPath(FieldPaths.leaveWall(here, isRed));
+                    robot.drive.driveTo(FieldPaths.launchSpotAimed(isRed));
                 }
-                if (robot.drive.isPathDone()) {
+                if (robot.drive.isAtTarget()) {
                     goToStep(Step.LAUNCH_PRELOADS, "at launch spot");
                 } else if (isTimedOut(AutoConfig.DRIVE_TIMEOUT_MS)) {
                     driveTimedOut(Step.LAUNCH_PRELOADS);
@@ -218,10 +222,12 @@ public class BioBuzzAuto extends OpMode {
     private void checkPaths() {
         boolean isRed = MatchInfo.isRed();
         Pose start = FieldPaths.startPose(AutoConfig.START, isRed);
-        Path leave = FieldPaths.leaveWall(start, isRed);
-        Pose launchSpot = leave.endPose();
+        Pose launchSpot = FieldPaths.launchSpotAimed(isRed);
         pathWarnings = "";
-        checkOnePath("LEAVE", leave, isRed);
+        startsAtLaunchSpot = FieldPaths.isAlreadyAt(start, launchSpot);
+        if (!startsAtLaunchSpot) {
+            checkOnePath("LEAVE", FieldPaths.lineTo(start, launchSpot), isRed);
+        }
         checkOnePath("PARK", FieldPaths.toLoadingZone(launchSpot, isRed), isRed);
         FieldDrawing.drawRobot(start.x(), start.y(), Math.toDegrees(start.heading()));
     }

@@ -209,8 +209,10 @@ BioBuzzTeleOp.loop()
 2. It calls `robot.driveToSpot.launchSpot()` (in `drive/DriveToSpot.java`). It checks two things:
    - Is the robot's position known? If not: refused, a warning on screen, a short rumble.
    - Would the path hit the HIVE? If so: refused the same way.
-3. Otherwise `FieldPaths.toLaunchSpot(...)` makes a straight path from where the robot
+3. Otherwise `FieldPaths.lineTo(...)` makes a straight path from where the robot
    is, and `drive.followPath(...)` starts it. Pedro drives it, then holds the robot still.
+   Already at the spot (`DriveConfig.MIN_PATH_IN`)? No path: the robot only turns to face
+   the launch heading (Pedro stops with an error on a path of zero length).
 4. Each loop after that, the sticks are not used while the robot drives itself...
 5. ...until the driver moves **any** stick: then `driveWithSticks(...)` runs again and
    the driver has the robot back, in the same loop.
@@ -504,7 +506,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.14` | 2026-12-23 | Pedro Quickstart merged to `d06a187` (PR #161, logged in `UPSTREAM.md`): the Foresight tuner's braking steps run 10 trials (was 5), forward braking up to full power (0.35–1.0), strafe 0.4–1.0, and no longer stop on a trial that braked under 0.5 in. Only `pedro/procedures/ForesightTuner.java` changed; our `Constants.java`, `Tuning.java` and team code unchanged. Not run on the robot |
 | `v0.3.15` | 2026-12-24 | Numbers the team changed on 2026-12-22 and 2026-12-23. `LauncherConfig`: PIDF 1.162 / 0 / 0 / 11.62, `LAUNCH_RPM` 4400 (was 6000), `MIN_FEED_RPM` 4150, `IDLE_RPM` 4000, `FEED_TOTAL_MS` 4000 (was 2000). `FieldConfig` (RED): `START_NEAR_GARDEN` 58, 10, 90° (back on the **audience wall** now), launch spot 58, 11, 90°, LOADING ZONE approach 10, 48 and park 10, 106, 90°. `docs/AUTO_GUIDE.md` tables and field drawing match these numbers. Check on the robot: from `WALL_NEAR_GARDEN` the launch spot is only 1 in from the start, so make sure LEAVE finishes |
 | `v0.3.16` | 2026-12-24 | New guide **`docs/PEDRO_TUNING.md`**: drive tuning, split out of `TUNING.md`, with a table of the two odometry pods and three checks for "y looks flipped". The numbers in `LAUNCH_SEQUENCE_GUIDE.md` and `AUTO_GUIDE.md` are now marked as examples: the real ones are in the config files. Guides only: the robot runs the same (the "DRIVE NOT SET UP" message names the new guide) |
-| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Operator's X (hold) = **unjam**. Not run on the robot yet |
+| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Operator's X (hold) = **unjam**. Not run on the robot yet. **Fix:** Auto stopped with Pedro's error `Line cannot have zero length` when the start and the launch spot were the same place; now the robot only turns there (`Drive.driveTo`, `DriveConfig.MIN_PATH_IN`). The driver's A button has the same check. Not run on the robot yet |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",

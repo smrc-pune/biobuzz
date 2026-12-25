@@ -30,6 +30,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  *   driveWithSticks(...)          the driver drives               (S1)
  *   driveWithSticksAimedAt(...)   the driver drives, Pedro keeps it facing the upward CELL
  *   followPath(...)               the robot drives a path itself  (S2 assists, S3 Auto)
+ *   driveTo(...)                  the same, in a straight line to a place; already there = only turn
  * Moving a stick while a path runs simply calls driveWithSticks(), which takes the robot back.
  *
  * STICK SIGNS (so the OpMode never needs minus signs):
@@ -57,6 +58,7 @@ public class Drive {
     private boolean isRed = true;
     private boolean poseKnown = false;
     private Path currentPath = null;                  // kept so the Dashboard can draw it
+    private Pose turnTarget = null;                   // set while driveTo() only turns (already there)
     private int headingSetCount = 0;                  // +1 each time WE set the heading (not a "jump")
     private double stickForward = 0, stickRight = 0, stickClockwise = 0;   // for the match log
     private final PIDController aimController = new PIDController(DriveConfig.AIM_P, 0, DriveConfig.AIM_D);
@@ -112,6 +114,7 @@ public class Drive {
         }
         follower.manual(powers);
         currentPath = null;
+        turnTarget = null;
     }
 
     /**
@@ -137,6 +140,7 @@ public class Drive {
         powers = ManualDrive.headingLock(follower, aimController, powers, Math.toRadians(targetHeadingDeg));
         follower.manual(powers);
         currentPath = null;
+        turnTarget = null;
     }
 
     /** "The robot faces away from the drivers now." Fixes drift; turns field-centric back on. */
@@ -182,8 +186,34 @@ public class Drive {
 
     /** Drive this path by itself. Pedro holds the robot still at the end. */
     public void followPath(Path path) {
+        turnTarget = null;
         currentPath = path;
         follower.follow(path);
+    }
+
+    /**
+     * Drive in a straight line to this place. Already there (DriveConfig.MIN_PATH_IN)? Then make
+     * no path, because Pedro refuses a line of zero length: hold the place and turn to its heading.
+     * Ask isAtTarget() if it is done.
+     */
+    public void driveTo(Pose target) {
+        if (FieldPaths.isAlreadyAt(getPose(), target)) {
+            currentPath = null;
+            turnTarget = target;
+            follower.hold(target);
+        } else {
+            followPath(FieldPaths.lineTo(getPose(), target));
+        }
+    }
+
+    /** true once driveTo() is done: the path has ended, or the robot has turned far enough. */
+    public boolean isAtTarget() {
+        if (turnTarget == null) {
+            return isPathDone();
+        }
+        double errorDeg = AngleUnit.normalizeDegrees(
+                Math.toDegrees(turnTarget.heading()) - getHeadingDegrees());
+        return Math.abs(errorDeg) < DriveConfig.TURN_DONE_DEG;
     }
 
     /** true while Pedro is driving a path or holding the robot still at the end of one. */
@@ -198,6 +228,7 @@ public class Drive {
 
     /** Stop where we are and hold this spot (an Auto step that ran out of time). */
     public void holdHere() {
+        turnTarget = null;
         follower.hold(follower.pose());
     }
 
