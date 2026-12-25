@@ -675,9 +675,12 @@ private void rumbleForEvents() {
 | `LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, alongNearWall)` | `GO_TO_LAUNCH_SPOT`, `LAUNCH` | as above | as above | as above, go on |
 | | `CHECK_HIVE_TIP` | – | camera off or FAULTED: at once, `canLaunchAgain` = true (regular flow); else after `HIVE_CHECK_MS`: `vision.seesUpCell()` only = no TIP (`canLaunchAgain`), `vision.seesOurOtherCell()` only = `MatchInfo.markHiveTipped()`, none or both = can't tell. EVENT `HIVE_CHECK:<answer>` | – |
 | | `GO_TO_GARDEN` | `drive.driveTo(gardenLineup)` | `isAtTarget()` | `DRIVE_TIMEOUT_MS` → finish |
-| | `COLLECT` | `intake.collect()`, `followPath(collectGarden)` | path done: go on if `canLaunchAgain`, else finish (keep the POLLEN) | `COLLECT_TIMEOUT_MS` → the same |
+| | `COLLECT` | `intake.collect()`, `followPath(collectGarden)` | path done: `canLaunchAgain` → `BACK_TO_LAUNCH_SPOT`; a TIP and `LAUNCH_FROM_PARK_AFTER_TIP` → `GO_TO_PARK_SPOT`; else finish (keep the POLLEN) | `COLLECT_TIMEOUT_MS` → the same |
 | | `BACK_TO_LAUNCH_SPOT` | `followPath(gardenToLaunchSpot)` (intake still on) | path done | `DRIVE_TIMEOUT_MS` → finish |
 | | `LAUNCH_AGAIN` | `intake.stop()`, `shooter.launch()` | not launching | `LAUNCH_TIMEOUT_MS` → finish |
+| | `GO_TO_PARK_SPOT` | `followPath(gardenToLoadingZone)` | path done | `DRIVE_TIMEOUT_MS` → finish |
+| | `AIM_FROM_PARK` | `drive.driveTo(loadingParkAimed)` | `isAtTarget()` | `DRIVE_TIMEOUT_MS` → finish (keep the POLLEN) |
+| | `LAUNCH_FROM_PARK` | the same as `LAUNCH_AGAIN` | not launching | `LAUNCH_TIMEOUT_MS` → finish |
 | `WaitHiveTipLaunchLoadingZoneParkRoutine` | `WAIT_HIVE_TIP` | – | `HIVE_TIP_WAIT_S` after PLAY → `MatchInfo.markHiveTipped()` | – |
 | | `AIM` | `drive.driveTo(farWallAimed)` | `isAtTarget()` | `DRIVE_TIMEOUT_MS` → go on |
 | | `LAUNCH` | `shooter.launch()` | not launching | `LAUNCH_TIMEOUT_MS` → finish |
@@ -753,7 +756,7 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | `HardwareNames` | device names with hub and port; `ALL_DEVICES` array; motor and servo count (≤ 8 each); the camera switches `USE_HIVE_WEBCAM`, `USE_OBJECT_HUSKYLENS` (both false until fitted) and `isSwitchedOff(name)` |
 | `DriveConfig` | `STICK_DEADZONE` (0.05), `RED_DRIVER_HEADING_DEG` (0), `BLUE_DRIVER_HEADING_DEG` (180), `AIM_P` (1.0), `AIM_D` (0.05), `MIN_PATH_IN` (2), `TURN_DONE_DEG` (2) |
 | `FieldConfig` | `FIELD_CENTRE_IN`; `NEAR_WALL_START_*`, `ALLIANCE_WALL_START_*`, `FAR_WALL_START_*`; `GARDEN_*`; the locks `FAR_WALL_MEASURED`, `GARDEN_NEAR_WALL_MEASURED`, `GARDEN_ALLIANCE_WALL_MEASURED` (false); `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
-| `AutoConfig` | `enum Routine`; `ROUTINE` (`NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK`), `START_DELAY_S` (0), `HIVE_TIP_WAIT_S` (12, routine 5); `HIVE_CHECK_MS` 2000 (routines 3, 4), `COLLECT_TIMEOUT_MS` 4000, `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
+| `AutoConfig` | `enum Routine`; `ROUTINE` (`NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK`), `START_DELAY_S` (0), `HIVE_TIP_WAIT_S` (12, routine 5); `LAUNCH_FROM_PARK_AFTER_TIP` (false) and `HIVE_CHECK_MS` 2000 (routines 3, 4), `COLLECT_TIMEOUT_MS` 4000, `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
 | `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.145 / 0 / 0 / 11.45), `IDLE_RPM` (5500), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (6000), `MIN_FEED_RPM` (5750), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |

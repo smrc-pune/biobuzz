@@ -45,9 +45,14 @@ public class AutoConfig {
     public static double START_DELAY_S = 0;          // 0 to 10 s: wait this long after PLAY
     public static double HIVE_TIP_WAIT_S = 12;       // routine 5 only: launch this long after PLAY (partner's time + 3)
 
+    // Routines 3 and 4, after the camera saw a TIP: launch the GARDEN POLLEN at the other CELL from
+    // our park place. false = keep them for TeleOp. OFF until the shot is tested by hand
+    // (docs/AUTO_GUIDE.md, "Launching from the park place").
+    public static boolean LAUNCH_FROM_PARK_AFTER_TIP = false;
+
     // ---- Time limits, shared by every routine. Out of time = "TIMEOUT" in the log, and go on. ----
-    public static double DRIVE_TIMEOUT_MS = 4000;    // GO_TO_LAUNCH_SPOT, GO_TO_GARDEN, BACK_TO_LAUNCH_SPOT, AIM
-    public static double LAUNCH_TIMEOUT_MS = 6000;   // LAUNCH, LAUNCH_AGAIN
+    public static double DRIVE_TIMEOUT_MS = 4000;    // GO_TO_LAUNCH_SPOT, GO_TO_GARDEN, BACK_TO_LAUNCH_SPOT, GO_TO_PARK_SPOT, AIM...
+    public static double LAUNCH_TIMEOUT_MS = 6000;   // LAUNCH, LAUNCH_AGAIN, LAUNCH_FROM_PARK
     public static double COLLECT_TIMEOUT_MS = 4000;  // COLLECT
     public static double HIVE_CHECK_MS = 2000;       // CHECK_HIVE_TIP: let the HIVE settle this long, then look
     public static double PARK_TIMEOUT_MS = 4000;     // PARK
