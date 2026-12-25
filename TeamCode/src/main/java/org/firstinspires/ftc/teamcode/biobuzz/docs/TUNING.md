@@ -18,7 +18,7 @@ into its file and commit it (see "Mechanism tuning" below).
 | 4 | `LAUNCH_SPOT_X_IN`, `LAUNCH_SPOT_Y_IN` | `FieldConfig` | Pick a spot with a clear view of the HIVE and measure it (`AUTO_GUIDE.md`, "Measuring a pose") | You can put the robot back on it every time (mark it with tape) |
 | 5 | `LAUNCH_RPM`, then `FEED_TOTAL_MS` | `LauncherConfig` | **Test: Launch Sequence**, robot on the launch spot facing the CELL. Short: +100; long: −100 (move `MIN_FEED_RPM` with it). Then `FEED_TOTAL_MS`: just long enough to empty a full hopper. First a mentor makes the flywheel reach its speed (`SPEED_F`, `SPEED_P` in **Tuning: Flywheel PIDF**, `PIDF_TUNING.md`) | All 4 balls land in the CELL |
 | 6 | Only for the cameras you fit: the webcam's `WEBCAM_*` numbers and `WEBCAM_CALIBRATED`; the HuskyLens's `RED_NECTAR_ID`, `BLUE_NECTAR_ID`, `POLLEN_ID` | `CameraConfig` | `CAMERA_GUIDE.md`, then **Test: HIVE Camera** / **Test: Object Camera** | "On the field" within 2 in of the real spot; each ball colour seen as itself |
-| 7 | `AUDIENCE_WALL_START_*`, `DRIVER_WALL_START_*` | `FieldConfig` | Measure where the robot is placed for Auto | The robot is placed exactly there before every Auto |
+| 7 | `NEAR_WALL_START_*`, `ALLIANCE_WALL_START_*` | `FieldConfig` | Measure where the robot is placed for Auto | The robot is placed exactly there before every Auto |
 | 8 | `START`, `START_DELAY_S` | `AutoConfig` | **Every match**, agreed with our alliance partner | The INIT screen shows the plan you agreed |
 
 Move the launch spot (4)? Then tune `LAUNCH_RPM` (5) again.

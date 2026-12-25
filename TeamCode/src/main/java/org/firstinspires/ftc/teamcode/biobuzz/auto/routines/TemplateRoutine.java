@@ -36,10 +36,7 @@ public class TemplateRoutine extends AutoRoutine {
 
     @Override
     public String getPlaceText(boolean isRed) {
-        if (isRed) {
-            return "TODO: where to put the robot for RED";
-        }
-        return "TODO: the same place turned half a turn, for BLUE";
+        return nearWallText(isRed);   // or farWallText(isRed), allianceWallText()
     }
 
     @Override
@@ -49,7 +46,7 @@ public class TemplateRoutine extends AutoRoutine {
 
     @Override
     public Pose startPose(boolean isRed) {
-        return FieldPaths.audienceWallStart(isRed);
+        return FieldPaths.nearWallStart(isRed);
     }
 
     @Override

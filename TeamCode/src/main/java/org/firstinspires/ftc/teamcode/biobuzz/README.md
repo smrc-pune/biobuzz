@@ -146,6 +146,8 @@ teamcode/
         AutoRoutine.java                    what every routine has in common (base class)
         LaunchLoadingZoneParkRoutine.java   normal: launch 4, then park
         LoadingZoneParkRoutine.java         backup: no launch, only park
+        LaunchGardenCollectLaunchLoadingZoneParkRoutine.java   LOCKED: collect our GARDEN, launch again
+        WaitHiveTipLaunchLoadingZoneParkRoutine.java           LOCKED: launch after our partner's TIP
         TemplateRoutine.java                copy it to make a new routine
     testing/
       DriveTest.java          "Test: Drive" – drive only, to check the drivetrain
@@ -333,17 +335,27 @@ every match:
 WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
                   |
                   +-- the routine you picked: one file in auto/routines/
-                      1  AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK   normal
+                      1  NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK   normal
                            GO_TO_LAUNCH_SPOT -> LAUNCH
-                      2  DRIVER_WALL_START_LOADING_ZONE_PARK            backup, no launch
+                      2  ALLIANCE_WALL_START_LOADING_ZONE_PARK      backup, no launch
+                      3, 4, 5  LOCKED until their places are measured:
+                           collect our GARDEN (two ways in), launch after our partner's TIP
 ```
+
+**What the walls mean** (named from our side, so true for RED and BLUE):
+
+| Name | Which wall | RED | BLUE |
+| --- | --- | --- | --- |
+| `NEAR_WALL` | the wall our GARDEN runs along | audience side | opposite the audience |
+| `FAR_WALL` | the wall across from it | opposite the audience | audience side |
+| `ALLIANCE_WALL` | the wall our drivers stand behind | red wall (left) | blue wall (right) |
 
 Each step starts something on its first loop (a path, a launch), waits until it is done,
 and gives up after its time limit in `AutoConfig` (a `TIMEOUT` line in the match log).
 At `AutoConfig.PARK_BY_S` the robot goes to PARK whatever it is doing.
 
 **Before the match** ask our partner: "Can we have the side with our GARDEN?" Yes = routine 1,
-no = routine 2. **In INIT**, gamepad 1 picks the alliance (D-pad left/right) and the routine
+no = routine 2 (or 5, once it is unlocked). **In INIT**, gamepad 1 picks the alliance (D-pad left/right) and the routine
 (D-pad up/down). Then read the screen: `PLACE ROBOT` says which wall, and a **PATH WARNING**
 means a path would leave our side or hit the HIVE. The paths are drawn on the Dashboard field.
 Place the robot exactly at its start. The choice stays for the next match, so check it every time.
@@ -484,7 +496,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | 16 | The real robot (Requirements v2.15): the goBILDA StarterBot with mecanum wheels. goBILDA's device names; intake side wheels; the windmill feeder on a continuous servo, so `robot.shooter.launch(4)` becomes `robot.shooter.launch()`; Pinpoint + pods being added (`docs/DESIGN-REVIEW.md`, section 14) | In progress: design decided; `HardwareNames` has goBILDA's names and the 3 continuous servos; Test: Parts spins continuous servos (left stick); the intake runs its two side wheels with the roller (`IntakeConfig.SIDE_*`); the feeder is the windmill on a continuous servo, `robot.shooter.launch()` feeds while the flywheel is fast enough for `FEED_TOTAL_MS`, launcher numbers from goBILDA; Field Check 11 also runs a launch (the windmill turns); all guides updated. Next: on the robot (`NEW_ROBOT_CHECKLIST.md`) |
 | 19 | One test per camera: Test: Camera is split into **Test: HIVE Camera** (`testing/HiveCameraTest.java`, the webcam) and **Test: Object Camera** (`testing/ObjectCameraTest.java`, the HuskyLens), so each camera is checked on its own | Done |
 | 20 | Hold back: the windmill turns slowly backwards while the intake is on and while the flywheel speeds up for the first ball, so no POLLEN is thrown too early. Switch `FeederConfig.HOLD_BACK_ON` (on), power `HOLD_BACK_POWER`; try it with Test: Feeder (hold X). Operator's **X (hold) = unjam** in BioBuzz TeleOp | Done (not yet run on the robot) |
-| 21 | Autonomous routines (Requirements v2.18, `docs/DESIGN-REVIEW.md` section 16): one OpMode, one file per routine in `auto/routines/`, picked in INIT. Two routines: launch + park, and park only | Done (not yet run on the robot) |
+| 21 | Autonomous routines (Requirements v2.18, `docs/DESIGN-REVIEW.md` section 16): one OpMode, one file per routine in `auto/routines/`, picked in INIT. Two routines: launch + park, and park only. Three more are written but locked until measured (`docs/AUTO_GUIDE.md`, "Unlocking a routine") | Done (not yet run on the robot) |
 
 **Releases** (tags on `master`; how they are made: Requirements, "Branches and releases")
 
@@ -517,7 +529,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.14` | 2026-12-23 | Pedro Quickstart merged to `d06a187` (PR #161, logged in `UPSTREAM.md`): the Foresight tuner's braking steps run 10 trials (was 5), forward braking up to full power (0.35–1.0), strafe 0.4–1.0, and no longer stop on a trial that braked under 0.5 in. Only `pedro/procedures/ForesightTuner.java` changed; our `Constants.java`, `Tuning.java` and team code unchanged. Not run on the robot |
 | `v0.3.15` | 2026-12-24 | Numbers the team changed on 2026-12-22 and 2026-12-23. `LauncherConfig`: PIDF 1.162 / 0 / 0 / 11.62, `LAUNCH_RPM` 4400 (was 6000), `MIN_FEED_RPM` 4150, `IDLE_RPM` 4000, `FEED_TOTAL_MS` 4000 (was 2000). `FieldConfig` (RED): `START_NEAR_GARDEN` 58, 10, 90° (back on the **audience wall** now), launch spot 58, 11, 90°, LOADING ZONE approach 10, 48 and park 10, 106, 90°. `docs/AUTO_GUIDE.md` tables and field drawing match these numbers. Check on the robot: from `WALL_NEAR_GARDEN` the launch spot is only 1 in from the start, so make sure LEAVE finishes |
 | `v0.3.16` | 2026-12-24 | New guide **`docs/PEDRO_TUNING.md`**: drive tuning, split out of `TUNING.md`, with a table of the two odometry pods and three checks for "y looks flipped". The numbers in `LAUNCH_SEQUENCE_GUIDE.md` and `AUTO_GUIDE.md` are now marked as examples: the real ones are in the config files. Guides only: the robot runs the same (the "DRIVE NOT SET UP" message names the new guide) |
-| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Operator's X (hold) = **unjam**. Not run on the robot yet. **Fix:** Auto stopped with Pedro's error `Line cannot have zero length` when the start and the launch spot were the same place; now the robot only turns there (`Drive.driveTo`, `DriveConfig.MIN_PATH_IN`). The driver's A button has the same check. **PARK place** moved (`FieldConfig.LOADING_PARK`): a gap to the wall, so Auto keeps its LEAVE points, and room for our partner in the LOADING ZONE. **Autonomous routines** (step 21): pick one in INIT with gamepad 1 D-pad up/down; `AutoConfig.ROUTINE` replaces `AutoConfig.START`. The old choice "start on the drivers' wall, then launch" is gone. Not run on the robot yet |
+| (next) | | Windmill **hold back** (step 20): no POLLEN reaches the flywheel early. `FeederConfig.HOLD_BACK_ON` switches it off. Operator's X (hold) = **unjam**. Not run on the robot yet. **Fix:** Auto stopped with Pedro's error `Line cannot have zero length` when the start and the launch spot were the same place; now the robot only turns there (`Drive.driveTo`, `DriveConfig.MIN_PATH_IN`). The driver's A button has the same check. **PARK place** moved (`FieldConfig.LOADING_PARK`): a gap to the wall, so Auto keeps its LEAVE points, and room for our partner in the LOADING ZONE. **Autonomous routines** (step 21): pick one in INIT with gamepad 1 D-pad up/down (two are ready, three are locked until measured); `AutoConfig.ROUTINE` replaces `AutoConfig.START`. The old choice "start on the drivers' wall, then launch" is gone. Not run on the robot yet |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",

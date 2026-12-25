@@ -38,7 +38,7 @@ the same by hand.
 | D-pad left (hold 1 s) | Set pose here: robot backed into our reset corner (long buzz = S2 ready) |
 | Back / Share | MARK: "something odd just happened" (find it in the match log) |
 | D-pad left / right (INIT only) | Switch alliance |
-| D-pad up / down (INIT of BioBuzz Auto only) | Pick the Autonomous routine |
+| D-pad up / down (INIT of BioBuzz Auto only) | Pick the Autonomous routine (locked ones are skipped) |
 
 Moving **any** stick while the robot drives itself takes it back at once.
 

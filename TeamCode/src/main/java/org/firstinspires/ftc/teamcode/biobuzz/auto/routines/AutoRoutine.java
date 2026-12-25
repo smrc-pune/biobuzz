@@ -43,10 +43,12 @@ public class AutoRoutine {
 
     // ==================== FILL THESE IN: your routine overrides them with @Override ====================
 
-    /**
-     * INIT screen: where to put the robot. Names are written for RED. BLUE is turned half a turn,
-     * so RED's audience wall is the wall OPPOSITE the audience for BLUE: say the real wall here.
-     */
+    /** false = its places in FieldConfig are not measured yet: the picker skips this routine. */
+    public boolean isMeasured() {
+        return true;
+    }
+
+    /** INIT screen: where to put the robot. Return nearWallText(isRed), farWallText(isRed) or allianceWallText(). */
     public String getPlaceText(boolean isRed) {
         return "";
     }
@@ -58,10 +60,15 @@ public class AutoRoutine {
 
     /** Where the robot starts (a place from FieldPaths). */
     public Pose startPose(boolean isRed) {
-        return FieldPaths.audienceWallStart(isRed);
+        return FieldPaths.nearWallStart(isRed);
     }
 
-    /** The path from the end of the routine into our LOADING ZONE. The OpMode drives it. */
+    /** Where this routine parks. */
+    public Pose parkPlace(boolean isRed) {
+        return FieldPaths.loadingPark(isRed);
+    }
+
+    /** The path from the end of the routine to its parkPlace(). The OpMode drives it. */
     public Path parkPath(Pose from, boolean isRed) {
         return FieldPaths.curveToLoadingZone(from, isRed);
     }
@@ -82,6 +89,30 @@ public class AutoRoutine {
     }
 
     // ==================== FOR YOUR ROUTINE TO USE ====================
+
+    // The walls are named from OUR side, so a name is true for RED and BLUE. BLUE is RED turned
+    // half a turn, so the drive team also needs to read which real wall that is.
+
+    /** NEAR WALL: the wall our GARDEN runs along. */
+    protected final String nearWallText(boolean isRed) {
+        if (isRed) {
+            return "back on the NEAR WALL = AUDIENCE side";
+        }
+        return "back on the NEAR WALL = OPPOSITE the audience";
+    }
+
+    /** FAR WALL: the wall across from the near wall. */
+    protected final String farWallText(boolean isRed) {
+        if (isRed) {
+            return "back on the FAR WALL = OPPOSITE the audience";
+        }
+        return "back on the FAR WALL = AUDIENCE side";
+    }
+
+    /** ALLIANCE WALL: the wall our drivers stand behind. */
+    protected final String allianceWallText() {
+        return "back on the ALLIANCE WALL = where our DRIVERS stand";
+    }
 
     /** true only on the first loop of a step. Ask ONCE, at the top of update(). */
     protected final boolean isFirstLoop() {

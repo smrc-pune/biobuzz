@@ -10,9 +10,9 @@ import org.firstinspires.ftc.teamcode.biobuzz.drive.FieldPaths;
  * STUDENTS: you will change this file.
  *
  * LoadingZoneParkRoutine.java  -  the backup Autonomous: no launch, only park.  ROLE: auto routine
- * Picked with AutoConfig.Routine.DRIVER_WALL_START_LOADING_ZONE_PARK.
+ * Picked with AutoConfig.Routine.ALLIANCE_WALL_START_LOADING_ZONE_PARK.
  *
- * USE IT when our partner needs the audience side, or our launcher is broken. The robot keeps
+ * USE IT when our partner needs the near wall (our GARDEN side), or our launcher is broken. The robot keeps
  * its 4 balls for TeleOp. It has no steps of its own: the OpMode does the parking.
  */
 public class LoadingZoneParkRoutine extends AutoRoutine {
@@ -23,7 +23,7 @@ public class LoadingZoneParkRoutine extends AutoRoutine {
 
     @Override
     public String getPlaceText(boolean isRed) {
-        return "back on OUR DRIVERS' WALL";
+        return allianceWallText();
     }
 
     @Override
@@ -33,7 +33,7 @@ public class LoadingZoneParkRoutine extends AutoRoutine {
 
     @Override
     public Pose startPose(boolean isRed) {
-        return FieldPaths.driverWallStart(isRed);
+        return FieldPaths.allianceWallStart(isRed);
     }
 
     @Override

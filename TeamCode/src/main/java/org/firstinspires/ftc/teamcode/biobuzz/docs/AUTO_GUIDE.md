@@ -12,10 +12,30 @@ WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
 
 | # | Routine (`AutoConfig.Routine`) | File | Its steps | Use it when |
 | --- | --- | --- | --- | --- |
-| 1 | `AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK` | `LaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH | normal |
-| 2 | `DRIVER_WALL_START_LOADING_ZONE_PARK` | `LoadingZoneParkRoutine` | none: it only parks | our partner needs that side, or our launcher is broken |
+| 1 | `NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK` | `LaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH | normal |
+| 2 | `ALLIANCE_WALL_START_LOADING_ZONE_PARK` | `LoadingZoneParkRoutine` | none: it only parks | our partner needs that side, or our launcher is broken |
+| 3 | `NEAR_WALL_START_LAUNCH_NEAR_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK` | `LaunchGardenCollectLaunchLoadingZoneParkRoutine` | GO_TO_LAUNCH_SPOT, LAUNCH, GO_TO_GARDEN, COLLECT, BACK_TO_LAUNCH_SPOT, LAUNCH_AGAIN | **LOCKED.** 4 more POLLEN. Keep `START_DELAY_S` at 0 |
+| 4 | `NEAR_WALL_START_LAUNCH_ALLIANCE_WALL_GARDEN_COLLECT_LAUNCH_LOADING_ZONE_PARK` | the same file | the same | **LOCKED.** The same, if the intake collects better this way |
+| 5 | `FAR_WALL_START_WAIT_HIVE_TIP_LAUNCH_LOADING_ZONE_PARK` | `WaitHiveTipLaunchLoadingZoneParkRoutine` | WAIT_HIVE_TIP, AIM, LAUNCH | **LOCKED.** Our partner has the GARDEN side and will TIP the HIVE |
+
+**LOCKED** = its places are guesses, so the picker skips it ("Unlocking a routine" below).
 
 **The name is the whole plan:** `<wall>_START`, then every action in order.
+
+## What the walls mean
+
+The walls are named from **our** side, so a name is true for both alliances:
+
+| Name | Which wall | RED | BLUE |
+| --- | --- | --- | --- |
+| `NEAR_WALL` | the wall our GARDEN runs along | audience side | opposite the audience |
+| `FAR_WALL` | the wall across from it | opposite the audience | audience side |
+| `ALLIANCE_WALL` | the wall our drivers stand behind | red wall (left) | blue wall (right) |
+
+The drive team does not need to remember this table: in INIT, `PLACE ROBOT` names the real wall,
+for example `back on the NEAR WALL = AUDIENCE side`.
+
+## How a routine runs
 
 Each step starts something on its first loop, checks if it is done, and checks its own timeout
 from `AutoConfig`. A timeout writes `TIMEOUT:<step>` to the log and moves on. When the routine is
@@ -48,7 +68,7 @@ y → 144 − y, heading + 180°. You never write BLUE numbers.
 2. Measure from the **left wall** (x) and the **audience wall** (y) to the robot's **centre**,
    in inches. Tile seams are every 24 in: count tiles, then measure the rest.
 3. Heading: 0° = facing the blue wall, 90° = facing the far wall, 180° = facing our wall.
-4. Type the numbers into `FieldConfig` (for example `AUDIENCE_WALL_START_X_IN`). Or check
+4. Type the numbers into `FieldConfig` (for example `NEAR_WALL_START_X_IN`). Or check
    with the Dashboard: drive there in BioBuzz TeleOp after Auto and read the pose line.
 
 TODO(BioBuzz): every place in `FieldConfig` is a first guess from the field picture.
@@ -63,16 +83,16 @@ All of them are in `configurations/FieldConfig.java`, written for RED, in inches
 **Start positions** (Auto only). The robot's centre and heading when it is placed on the field
 before the match. Rule G304: touching our wall, on our side, not in the LOADING ZONE, touching
 the 4 preloaded POLLEN. Each routine uses one of them.
-**The names are for RED:** turned half a turn, BLUE's `AUDIENCE_WALL` is the wall **opposite** the audience.
+The distances are RED's ("What the walls mean" above).
 
 | Setting | Example | What it is |
 | --- | --- | --- |
-| `AUDIENCE_WALL_START_X_IN` | 58 | Routine 1: distance from the left wall to the robot's centre |
-| `AUDIENCE_WALL_START_Y_IN` | 10 | Routine 1: distance from the audience wall (about half the robot: its back touches this wall) |
-| `AUDIENCE_WALL_START_HEADING_DEG` | 90 | Routine 1: the way it faces (90 = toward the far wall) |
-| `DRIVER_WALL_START_X_IN` | 9 | Routine 2: distance from the left wall (half the robot: its back touches this wall) |
-| `DRIVER_WALL_START_Y_IN` | 84 | Routine 2: distance from the audience wall |
-| `DRIVER_WALL_START_HEADING_DEG` | 0 | Routine 2: the way it faces (0 = toward the blue wall) |
+| `NEAR_WALL_START_X_IN` | 58 | Routine 1: distance from the left wall to the robot's centre |
+| `NEAR_WALL_START_Y_IN` | 10 | Routine 1: distance from the audience wall (about half the robot: its back touches this wall) |
+| `NEAR_WALL_START_HEADING_DEG` | 90 | Routine 1: the way it faces (90 = toward the far wall) |
+| `ALLIANCE_WALL_START_X_IN` | 9 | Routine 2: distance from the left wall (half the robot: its back touches this wall) |
+| `ALLIANCE_WALL_START_Y_IN` | 84 | Routine 2: distance from the audience wall |
+| `ALLIANCE_WALL_START_HEADING_DEG` | 0 | Routine 2: the way it faces (0 = toward the blue wall) |
 
 These become the robot's pose at PLAY. The robot cannot see where it was put: it **believes**
 these numbers. If the robot is placed 3 in off, every path ends 3 in off.
@@ -93,6 +113,25 @@ closer than `DriveConfig.MIN_PATH_IN` (example: 2 in), it makes no path. The rob
 spot and only turns to face the CELL, until it is within `DriveConfig.TURN_DONE_DEG`. INIT then
 shows `GO_TO_LAUNCH_SPOT: already there, only turns`. In your own steps use `driveTo(...)` and `isAtTarget()` for a
 straight drive to a place, not your own `Paths.line(...)`.
+
+**Far wall** (routine 5 starts and launches here; it parks at the far end of the zone). Guesses.
+
+| Setting | Example | What it is |
+| --- | --- | --- |
+| `FAR_WALL_MEASURED` | false | true = measured and tested: unlocks routine 5 |
+| `FAR_WALL_START_X_IN`, `_Y_IN`, `_HEADING_DEG` | 62, 134, 270 | The robot's centre with its back on the far wall. A FLOWER is on that wall at x = 48: do not touch it |
+| `LOADING_PARK_FAR_END_Y_IN` | 120 | Its park place: the far end of the zone (X is `LOADING_PARK_X_IN`) |
+| `LOADING_FAR_APPROACH_X_IN`, `_Y_IN` | 62, 110 | The bend: straight away from the wall first, because of that FLOWER |
+
+**Our GARDEN** (routines 3 and 4). Guesses. `..._NEAR_WALL_...` is routine 3, `..._ALLIANCE_WALL_...` is routine 4.
+
+| Setting | Example | What it is |
+| --- | --- | --- |
+| `GARDEN_..._MEASURED` | false | true = measured and tested: unlocks that routine |
+| `GARDEN_..._LINEUP_X_IN`, `_Y_IN` | 36, 18 / 13, 33 | Where the robot stops first, facing the POLLEN. It needs room to turn here |
+| `GARDEN_..._STOP_X_IN`, `_Y_IN` | 12, 10.5 / 12, 11 | The robot's centre when it has the last POLLEN |
+| `GARDEN_..._HEADING_DEG` | 180 / 270 | The way it faces while it collects |
+| `GARDEN_PARK_APPROACH_X_IN`, `_Y_IN` | 37, 40 | The bend of the park path if time runs out in the GARDEN: around the FLOWER on the alliance wall |
 
 **LOADING ZONE park** (Auto PARK, and the driver's B button in TeleOp).
 
@@ -139,7 +178,7 @@ runs: fix the numbers). The TeleOp A/B buttons check only the HIVE box, and refu
 ## Choosing the routine
 
 **In the pits**, ask our alliance partner one question: *"Can we have the side with our GARDEN?"*
-(the audience side for RED, the opposite side for BLUE). **Yes: routine 1. No: routine 2.**
+(our near wall). **Yes: routine 1. No: routine 2** (or 5, once it is unlocked).
 Agree on `AutoConfig.START_DELAY_S` too: the robot waits this long after PLAY (0-10 s), for
 example to let our partner launch first. Set it in the file (then deploy) or in the Dashboard.
 
@@ -156,6 +195,36 @@ is the one in `AutoConfig.java`). So read the screen before EVERY match.
 A **PATH WARNING** means a path leaves our side (G402) or hits the HIVE (G409, G417). Auto still
 runs: fix the numbers. The paths are drawn on the Dashboard field. The check does not know about
 FLOWERS or our partner's robot: look at the drawing for those.
+
+## Unlocking a routine
+
+Routines 3, 4 and 5 are written but **LOCKED**: their places are guesses from the field picture.
+Unlock one at a time, and only when routine 1 works 3 times in a row.
+
+**First answer its question, by hand:**
+
+| Routine | Question | If not |
+| --- | --- | --- |
+| 3 | Pushed along the near wall with the intake on, does the robot pick up all 4 POLLEN? | try 4 |
+| 4 | Pushed down the alliance wall, does it? | do not use 3 or 4 |
+| 3 and 4 | Do our first 4 launches leave the HIVE **not** tipped (it starts with 3 NECTAR in the CELL)? | the second launch aims at the wrong CELL: do not use 3 or 4 yet |
+| 5 | Do our partner's 4 TIP the HIVE, also when one misses? | use routine 2 |
+| 5 | From the far wall, do our 4 land in the CELL that is up **after** the TIP? | use routine 2 |
+
+**Then:**
+1. Measure its places and type them into `FieldConfig`.
+2. In the Dashboard set its `..._MEASURED` to true. INIT: pick it, look at every drawn path, RED
+   and BLUE. No PATH WARNING, and clear of the FLOWERS and walls.
+3. Run it slowly, then at full speed ("Testing Autonomous" below).
+4. It works 3 times in a row? Set `..._MEASURED = true` in `FieldConfig.java` and deploy.
+
+**Routines 3 and 4: time is tight.** If every step used its whole time limit, it would be about
+28 s, so keep `START_DELAY_S` at 0. If it gets late, the park-by guard skips the last launch and parks.
+
+**Routine 5: the robot does not see the TIP.** It launches at `AutoConfig.HIVE_TIP_WAIT_S` seconds
+after PLAY and believes the HIVE has tipped. Ask our partner how many seconds they need, and add
+about 3. The robot has then already counted that TIP: the operator must **not** press left bumper for
+it in TeleOp. If the HIVE did NOT tip, the operator presses left bumper once to correct it.
 
 ## Adding a step
 
@@ -174,6 +243,7 @@ Make one only when the ones we have work 3 times in a row, and only one at a tim
 4. **Add a `case`** in `BioBuzzAuto.makeRoutine()`.
 
 New places go in `FieldConfig`, never in the routine: other routines and TeleOp share them.
+Not measured yet? Add a `..._MEASURED = false` there and return it from `isMeasured()`: that locks it.
 
 ## Adding or bending a path
 
@@ -189,27 +259,27 @@ Dashboard, and watch the drawing. The farther the approach point is from the str
 bigger the bend. The same numbers as the end point = no bend, a straight line. Type good numbers
 back into `FieldConfig.java`.
 
-**A new curve (a little code):** for example to our GARDEN. The numbers are examples, not measured.
+**A new curve (a little code):** for example to a place of your own. The numbers are examples.
 
 ```java
 // 1. FieldConfig: the bend and the end
-public static double GARDEN_APPROACH_X_IN = 40;
-public static double GARDEN_APPROACH_Y_IN = 20;
-public static double GARDEN_X_IN = 14;
-public static double GARDEN_Y_IN = 12;
-public static double GARDEN_HEADING_DEG = 180;
+public static double MY_PLACE_APPROACH_X_IN = 40;
+public static double MY_PLACE_APPROACH_Y_IN = 20;
+public static double MY_PLACE_X_IN = 20;
+public static double MY_PLACE_Y_IN = 30;
+public static double MY_PLACE_HEADING_DEG = 180;
 
 // 2. FieldPaths: copy curveToLoadingZone and change the names
-public static Path curveToGarden(Pose from, boolean isRed) {
-    Pose bend = place(FieldConfig.GARDEN_APPROACH_X_IN, FieldConfig.GARDEN_APPROACH_Y_IN,
-            FieldConfig.GARDEN_HEADING_DEG, isRed);
-    Pose to = place(FieldConfig.GARDEN_X_IN, FieldConfig.GARDEN_Y_IN,
-            FieldConfig.GARDEN_HEADING_DEG, isRed);
+public static Path curveToMyPlace(Pose from, boolean isRed) {
+    Pose bend = place(FieldConfig.MY_PLACE_APPROACH_X_IN, FieldConfig.MY_PLACE_APPROACH_Y_IN,
+            FieldConfig.MY_PLACE_HEADING_DEG, isRed);
+    Pose to = place(FieldConfig.MY_PLACE_X_IN, FieldConfig.MY_PLACE_Y_IN,
+            FieldConfig.MY_PLACE_HEADING_DEG, isRed);
     return Paths.curve(from, bend, to).linear(from, to);
 }
 
 // 3. The routine: in the step that uses it, and in checkMyPaths(...)
-robot.drive.followPath(FieldPaths.curveToGarden(robot.drive.getPose(), MatchInfo.isRed()));
+robot.drive.followPath(FieldPaths.curveToMyPlace(robot.drive.getPose(), MatchInfo.isRed()));
 ```
 
 ## Testing Autonomous

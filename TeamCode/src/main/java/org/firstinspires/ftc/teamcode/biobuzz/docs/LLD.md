@@ -521,13 +521,19 @@ Which of our two CELLS faces up, and how many TIPS we have, are match facts like
 | Method | Path |
 | --- | --- |
 | `place(xIn, yIn, headingDeg, isRed)` | RED: the pose as written. BLUE: turned 180° about (72, 72), `PoseFactory.degrees().mirrorX(72).mirrorY(72)`. (The Requirements call this `forAlliance`.) `launchSpot`, `loadingPark`, `loadingApproach`, `resetCorner` use it |
-| `audienceWallStart(isRed)`, `driverWallStart(isRed)` | `FieldConfig.AUDIENCE_WALL_START_*`, `DRIVER_WALL_START_*`: where Auto starts. The names are RED's: BLUE's audience wall start is on the opposite wall |
+| `nearWallStart(isRed)`, `allianceWallStart(isRed)` | `FieldConfig.NEAR_WALL_START_*`, `ALLIANCE_WALL_START_*`: where Auto starts. Near = our GARDEN's wall, far = across from it, alliance = our drivers' wall (true for RED and BLUE) |
+| `farWallStart(isRed)`, `farWallAimed(isRed)`, `loadingParkFarEnd(isRed)` | Routine 5's start (also its launch place, facing the upward CELL) and its park place |
+| `gardenLineup(alongNearWall, isRed)`, `gardenStop(...)` | `FieldConfig.GARDEN_*`, for routine 3 (true) or 4 (false) |
 | `upCellPose(isRed)` | `FieldConfig.CELL_A_*` or `CELL_B_*`, from `MatchInfo.isCellAUp()` |
 | `aimHeadingDeg(robot, isRed)` | For the aim button |
 | `launchSpotAimed(isRed)` | A place: `FieldConfig.LAUNCH_SPOT_*`, but facing the upward CELL (Auto's GO_TO_LAUNCH_SPOT) |
 | `isAlreadyAt(here, target)` | true closer than `DriveConfig.MIN_PATH_IN`: make no line |
 | `lineTo(from, to)` | Straight line, turning on the way (launch spot: A button and Auto) |
 | `curveToLoadingZone(from, isRed)` | Curve pulled toward `LOADING_APPROACH`, to `LOADING_PARK` |
+| `collectGarden(from, alongNearWall, isRed)` | Curve into the GARDEN, ending straight along the wall; constant heading |
+| `gardenToLaunchSpot(from, alongNearWall, isRed)` | Curve back, bent at the lineup place so the robot has room to turn |
+| `gardenToLoadingZone(from, isRed)` | Park from the GARDEN (park-by guard), around the FLOWER; constant heading |
+| `farWallToLoadingZone(from, isRed)` | Routine 5's park: away from the far wall first (a FLOWER); constant heading |
 | `lineToLoadingZone(from, isRed)` | Straight line to `LOADING_PARK`, constant heading (a turn so close to the wall would push a corner into it) |
 | `straightAhead(from, in)`, `square(from, sideIn)` | Field Checks 08 and 09, from wherever the robot is, constant heading |
 | `isOnOwnSide(path, isRed)` | Samples 20 points: the centre stays `OWN_SIDE_MARGIN_IN` inside our half (G402) |
@@ -659,13 +665,23 @@ private void rumbleForEvents() {
 | `PARK` | `robot.stopMechanisms()`, `followPath(routine.parkPath(here, isRed))`; already there: `holdHere()`; EVENT `PATH_WARNING` if the path from here hits the HIVE (it still drives) | path done | `PARK_TIMEOUT_MS` |
 | `DONE` | – | – | – |
 
-**AutoRoutine** (mentors, plain base class, Template Method). A routine fills in `getPlaceText(isRed)`, `getPlanText()`, `startPose(isRed)`, `parkPath(from, isRed)`, `checkMyPaths(isRed)`, `update()`, `getStepName()`, and keeps its own `enum Step` and `goToStep(...)`. The base gives it `isFirstLoop()`, `stepChanged(...)` (log + timer), `secondsInStep()`, `isTimedOut(ms)`, `stopDriveOnTimeout()`, `stopLaunchOnTimeout()`, `finish(reason)`, `checkDriveTo(...)`, `checkPath(...)`.
+**AutoRoutine** (mentors, plain base class, Template Method). A routine fills in `getPlaceText(isRed)`, `getPlanText()`, `isMeasured()`, `startPose(isRed)`, `parkPlace(isRed)`, `parkPath(from, isRed)`, `checkMyPaths(isRed)`, `update()`, `getStepName()`, and keeps its own `enum Step` and `goToStep(...)`. The base gives it `isFirstLoop()`, `stepChanged(...)` (log + timer), `secondsInStep()`, `isTimedOut(ms)`, `stopDriveOnTimeout()`, `stopLaunchOnTimeout()`, `finish(reason)`, `checkDriveTo(...)`, `checkPath(...)`.
 
 | Routine | Step | First loop | Done when | Timeout |
 | --- | --- | --- | --- | --- |
 | `LaunchLoadingZoneParkRoutine` | `GO_TO_LAUNCH_SPOT` | `drive.driveTo(FieldPaths.launchSpotAimed(isRed))` (already there: only turns) | `drive.isAtTarget()` | `DRIVE_TIMEOUT_MS` → `holdHere()`, go on |
 | | `LAUNCH` | `robot.shooter.launch()` | `!robot.shooter.isLaunching()` | `LAUNCH_TIMEOUT_MS` → cancel, finish |
 | `LoadingZoneParkRoutine` | (none) | – | at once | – |
+| `LaunchGardenCollectLaunchLoadingZoneParkRoutine(robot, alongNearWall)` | `GO_TO_LAUNCH_SPOT`, `LAUNCH` | as above | as above | as above, go on |
+| | `GO_TO_GARDEN` | `drive.driveTo(gardenLineup)` | `isAtTarget()` | `DRIVE_TIMEOUT_MS` → finish |
+| | `COLLECT` | `intake.collect()`, `followPath(collectGarden)` | path done | `COLLECT_TIMEOUT_MS` → go on |
+| | `BACK_TO_LAUNCH_SPOT` | `followPath(gardenToLaunchSpot)` (intake still on) | path done | `DRIVE_TIMEOUT_MS` → finish |
+| | `LAUNCH_AGAIN` | `intake.stop()`, `shooter.launch()` | not launching | `LAUNCH_TIMEOUT_MS` → finish |
+| `WaitHiveTipLaunchLoadingZoneParkRoutine` | `WAIT_HIVE_TIP` | – | `HIVE_TIP_WAIT_S` after PLAY → `MatchInfo.markHiveTipped()` | – |
+| | `AIM` | `drive.driveTo(farWallAimed)` | `isAtTarget()` | `DRIVE_TIMEOUT_MS` → go on |
+| | `LAUNCH` | `shooter.launch()` | not launching | `LAUNCH_TIMEOUT_MS` → finish |
+
+**Locked routines:** `isMeasured()` returns a `FieldConfig ..._MEASURED` switch; `BioBuzzAuto.pickRoutine()` skips a routine that returns false (the first one is never locked). **Known limit:** no routine sees a TIP. If the first launch of routine 3 or 4 tips the HIVE, `LAUNCH_AGAIN` aims at the CELL that is now down.
 
 Park-by guard: `if (robot.clock.secondsSinceStart() > AutoConfig.PARK_BY_S && step is before PARK) goToStep(PARK, "park-by time")`, with EVENT `PARK_BY:<step> <routine step>`. Every timeout writes EVENT `TIMEOUT:<step>`; every step change, of the OpMode and of the routine, is a `CHANGE:Auto` EVENT (`StateLog`).
 
@@ -735,8 +751,8 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | --- | --- |
 | `HardwareNames` | device names with hub and port; `ALL_DEVICES` array; motor and servo count (≤ 8 each); the camera switches `USE_HIVE_WEBCAM`, `USE_OBJECT_HUSKYLENS` (both false until fitted) and `isSwitchedOff(name)` |
 | `DriveConfig` | `STICK_DEADZONE` (0.05), `RED_DRIVER_HEADING_DEG` (0), `BLUE_DRIVER_HEADING_DEG` (180), `AIM_P` (1.0), `AIM_D` (0.05), `MIN_PATH_IN` (2), `TURN_DONE_DEG` (2) |
-| `FieldConfig` | `FIELD_CENTRE_IN`; `AUDIENCE_WALL_START_*`, `DRIVER_WALL_START_*`; `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
-| `AutoConfig` | `enum Routine`; `ROUTINE` (`AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK`), `START_DELAY_S` (0); `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
+| `FieldConfig` | `FIELD_CENTRE_IN`; `NEAR_WALL_START_*`, `ALLIANCE_WALL_START_*`, `FAR_WALL_START_*`; `GARDEN_*`; the locks `FAR_WALL_MEASURED`, `GARDEN_NEAR_WALL_MEASURED`, `GARDEN_ALLIANCE_WALL_MEASURED` (false); `OWN_SIDE_MARGIN_IN`; `LAUNCH_SPOT_*`; `LOADING_APPROACH_*`, `LOADING_PARK_*`; `RESET_CORNER_*`; `CELL_A_*`, `CELL_B_*` (from the field picture; `*_FACING_DEG` = which way the tag strip runs, for the HIVE camera), `START_CELL_A_UP`; `HIVE_KEEP_OUT_*` (all RED, inches/degrees; guesses) |
+| `AutoConfig` | `enum Routine`; `ROUTINE` (`NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK`), `START_DELAY_S` (0), `HIVE_TIP_WAIT_S` (12, routine 5); `COLLECT_TIMEOUT_MS` 4000, `DRIVE_TIMEOUT_MS` 4000, `LAUNCH_TIMEOUT_MS` 6000, `PARK_TIMEOUT_MS` 4000, `PARK_BY_S` 26 |
 | `IntakeConfig` | `COLLECT_POWER` (1.0), `REVERSE_POWER` (−0.6), `SIDE_COLLECT_POWER` (1.0), `SIDE_REVERSE_POWER` (−0.6) |
 | `FeederConfig` | `FEED_POWER` (1.0), `UNJAM_POWER` (−0.5), `HOLD_BACK_ON` (true), `HOLD_BACK_POWER` (−0.15) |
 | `LauncherConfig` | `TICKS_PER_REV` (28), `SPEED_P/I/D/F` (1.145 / 0 / 0 / 11.45), `IDLE_RPM` (5500), `SPEED_TOLERANCE_RPM` (100), `LAUNCH_RPM` (6000), `MIN_FEED_RPM` (5750), `SPIN_UP_TIMEOUT_MS` (2500), `FEED_TOTAL_MS` (2000), `TIP_PAUSE_MS` (1500), `AIM_OFFSET_DEG` (0) |
@@ -836,7 +852,6 @@ All are mentor zone and share `helpers/FieldCheckHelper` (grades, results, `FIEL
 | **Version line at INIT** | Anyone can see which code is on the robot ("BioBuzz v0.2 · adcdc3c"): one robot, many laptops | The release tag and commit written into `BuildConfig` by Gradle (a few lines in `TeamCode/build.gradle`, a Quickstart file: record it in `UPSTREAM.md`), shown in the telemetry header | Before students deploy from their own laptops |
 | Config snapshot in the log header | Know every tuned value of a run | One hand-written line per value (no reflection) | When tuning values change often between matches |
 | **Storage sensing** (a Storage mechanism) | Knowing how many balls are held and their colours: stop the intake at 4 (G407), push opponent NECTAR out automatically (G408), launch exactly what is held, pick a speed table per ball type | Sensors in the hopper (a colour sensor at the mouth, or one per slot); a `Storage` mechanism and a `CollectStateMachine` (intake until 4, reject opponent NECTAR) | When the robot's hopper gets sensors |
-| **Auto: collect and launch again** (a new routine) | 4 more balls in Autonomous | Steps `COLLECT_GARDEN` (intake on, a path through our GARDEN), `DRIVE_TO_LAUNCH` (back to the launch spot: the GARDEN path ends facing away from the CELL), `LAUNCH_AGAIN`; GARDEN places in `FieldConfig`; `COLLECT_TIMEOUT_MS`; a routine class in `auto/routines/` (section 9.2). Built and taken out in v2.12 (commit `295413f` has it) | When `LAUNCH_PARK` works every time and fits in 30 s with time to spare |
 | **Launch speed by distance** (a speed table) | Launch from anywhere, not only the launch spot | `LauncherConfig.DISTANCE_IN[]` / `RPM[]` measured from 4–5 distances; `Launcher.spinUpFor(distanceIn)` with straight-line in-between values; `FieldPaths.distanceToUpCellIn()`; a default distance when the pose is unknown (S1); `LaunchStateMachine` asks Drive where we are again. Built and then taken out in v2.11 (commit `054aa10` has it) | When the students tune `LAUNCH_RPM` easily and want more launch spots |
 | Launch while moving | Faster cycles | Needs velocity-aware aiming and the speed table | After consistent stationary launching |
 | FLOWER placer | Bottom NECTAR Bonus, FLOWER ownership | A new mechanism (checklist in section 11) | If the team builds one |

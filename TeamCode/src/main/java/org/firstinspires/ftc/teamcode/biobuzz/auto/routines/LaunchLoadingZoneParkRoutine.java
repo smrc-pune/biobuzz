@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.helpers.MatchInfo;
  * STUDENTS: you will change this file.
  *
  * LaunchLoadingZoneParkRoutine.java  -  our normal Autonomous.                 ROLE: auto routine
- * Picked with AutoConfig.Routine.AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK.
+ * Picked with AutoConfig.Routine.NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK.
  *
  *   GO_TO_LAUNCH_SPOT -> LAUNCH -> (the OpMode parks)
  *
@@ -37,10 +37,7 @@ public class LaunchLoadingZoneParkRoutine extends AutoRoutine {
 
     @Override
     public String getPlaceText(boolean isRed) {
-        if (isRed) {
-            return "back on the AUDIENCE WALL";
-        }
-        return "back on the wall OPPOSITE THE AUDIENCE";   // BLUE is turned half a turn
+        return nearWallText(isRed);
     }
 
     @Override
@@ -50,7 +47,7 @@ public class LaunchLoadingZoneParkRoutine extends AutoRoutine {
 
     @Override
     public Pose startPose(boolean isRed) {
-        return FieldPaths.audienceWallStart(isRed);
+        return FieldPaths.nearWallStart(isRed);
     }
 
     @Override

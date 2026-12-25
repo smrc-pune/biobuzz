@@ -270,9 +270,9 @@ The OpMode is the same for every routine:
 WAIT_DELAY -> RUN_ROUTINE -> PARK -> DONE
 ```
 
-Each routine is one class in `auto/routines/` with its own steps (it extends `AutoRoutine`). There are two: `AUDIENCE_WALL_START_LAUNCH_LOADING_ZONE_PARK` (go to the launch spot, launch 4) and `DRIVER_WALL_START_LOADING_ZONE_PARK` (no launch: the backup). Because the OpMode does the parking, no routine can forget it.
+Each routine is one class in `auto/routines/` with its own steps (it extends `AutoRoutine`). Two are ready: `NEAR_WALL_START_LAUNCH_LOADING_ZONE_PARK` (go to the launch spot, launch 4) and `ALLIANCE_WALL_START_LOADING_ZONE_PARK` (no launch: the backup). Three more are written but locked until their places are measured: launch, collect our GARDEN and launch again (two ways in), and launch from the far wall after our partner's TIP. Walls are named from our side: near = our GARDEN's wall, far = across from it, alliance = our drivers' wall. Because the OpMode does the parking, no routine can forget it.
 
-The robot launches from our launch spot, facing the upward CELL, where `LAUNCH_RPM` was tuned. Collecting our GARDEN and launching again is a future improvement. A step that runs out of time writes `TIMEOUT` to the match log and moves on. How to change poses and steps: `docs/AUTO_GUIDE.md`.
+The robot launches from our launch spot, facing the upward CELL, where `LAUNCH_RPM` was tuned. A step that runs out of time writes `TIMEOUT` to the match log and moves on. How to change poses and steps: `docs/AUTO_GUIDE.md`.
 
 Every position is written once, **for RED**, in `FieldConfig`. For BLUE, `FieldPaths` turns it 180° around the middle of the field (`mirrorX(72).mirrorY(72)`), because the field looks the same from both sides after a half turn. Every path is checked at INIT: it must stay on our side (G402) and away from the HIVE (G409, G417).
 
