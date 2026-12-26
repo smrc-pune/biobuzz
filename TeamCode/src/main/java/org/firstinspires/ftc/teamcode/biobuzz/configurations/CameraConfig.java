@@ -19,7 +19,8 @@ public class CameraConfig {
     // ==================== HIVE camera (USB webcam, looks UP at the CELL tags) ====================
     // Picture size. It MUST be a size the camera offers, or the camera stops with ERROR.
     // Smaller = faster (less work for the Control Hub), but tags must be closer to be read.
-    // TODO(BioBuzz): pick from the sizes the Arducam OV9281 lists (docs/CAMERA_GUIDE.md).
+    // The Arducam OV9281 offers 320 x 240, 640 x 480, 800 x 600, 1280 x 720 and 1280 x 800.
+    // Another size needs its own calibration (docs/CAMERA_GUIDE.md, step 5).
     public static int WEBCAM_WIDTH_PX = 640;
     public static int WEBCAM_HEIGHT_PX = 480;
     // Exposure: how long each picture collects light. Short = sharp tags while the robot moves
@@ -44,6 +45,7 @@ public class CameraConfig {
     // Has this webcam's lens been calibrated, with its entry added to
     // TeamCode/src/main/res/xml/teamwebcamcalibrations.xml? Without one, distances are only
     // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
+    // The Arducam's entry there is only a starting guess: keep false until it has measured numbers.
     // A Logitech C270, C310 or C920 is already calibrated by the SDK: true is fine for those.
     public static boolean WEBCAM_CALIBRATED = false;
 

@@ -43,14 +43,16 @@ Control Hub's USB devices, the webcam appears: name it `hiveCamera` (type Webcam
 
 **2. Check it sees the tags, before our code.** Run the SDK's sample OpMode **Concept: AprilTag**
 (copy it from `FtcRobotController/.../external/samples/ConceptAprilTag.java` into TeamCode, set
-its webcam name to `hiveCamera`, remove its `@Disabled`). Hold a printed CELL tag (or stand under
+its webcam name to `hiveCamera`, remove its `@Disabled`). For the Arducam also add
+`builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);` before `builder.build()`. Hold a printed CELL tag (or stand under
 a field CELL). *Worked when:* it lists tag ids 30–45.
 
 **3. Pick the picture size.** `CameraConfig.WEBCAM_WIDTH_PX` × `WEBCAM_HEIGHT_PX` MUST be a size
-the camera offers, or it stops with "camera ERROR" (FAULTED). The OV9281's sensor is 1280 × 800;
-start with 640 × 400 (faster for the Control Hub). If it says ERROR, look for the camera's error
-in the Robot Controller log (it may list the sizes it offers), or try 1280 × 800. Smaller is faster
-but sees tags from less far away.
+the camera offers, or it stops with "camera ERROR" (FAULTED). The Arducam offers 320 × 240,
+640 × 480, 800 × 600, 1280 × 720 and 1280 × 800 (its datasheet). Start with **640 × 480**.
+Smaller is faster for the Control Hub but sees tags from less far away. Our code asks for
+compressed pictures (MJPEG), because the Arducam sends 640 × 480 only that way. If it says ERROR,
+look for the camera's error in the Robot Controller log (it may list the sizes it offers).
 
 **4. Mount it, pointing straight up** at the underside of the HIVE, where nothing blocks its view
 when the robot is on the launch spot. Then **measure where it sits** and write it in `CameraConfig`:
@@ -61,13 +63,26 @@ when the robot is on the launch spot. Then **measure where it sits** and write i
 
 **5. Calibrate the lens.** The camera's lens bends the picture a little; the SDK needs the lens
 numbers to measure distances. The SDK already has them for the Logitech C270, C310 and C920, but
-**not for the Arducam**. Once per camera and per picture size:
+**not for the Arducam**.
+
+For the Arducam there is already a **starting guess** in `teamwebcamcalibrations.xml`, worked out
+from its datasheet, not measured. Use it to try the camera, and keep `WEBCAM_CALIBRATED = false`.
+Improve it with a tape measure: hold a full-size CELL tag sheet flat, square to the lens, 36 in away,
+and read "in away" in Test: HIVE Camera. **New focal length = the one in the file × real distance ÷
+distance shown** (example: 560 × 36 ÷ 40 = 504). Type it in twice, deploy, and check at 24 and 60 in.
+No change at all? The USB IDs in the file are not your camera's. This corrects only the distance:
+the position fix needs the full calibration.
+
+**The full calibration**, once per camera and per picture size:
+
 - First **lock the focus**: turn the lens until tags are sharp at 2–4 ft, then a drop of glue.
   If the lens turns later, calibrate again.
-- Take calibration pictures **at the picture size from step 3** and work out the numbers with a
+- Take calibration pictures **at the picture size from step 3**, with the SDK sample **Utility: Camera
+  Frame Capture** (`UtilityCameraFrameCapture.java`: copy it like in step 2, set `USING_WEBCAM = true`
+  and the webcam name, and add `.setStreamFormat(VisionPortal.StreamFormat.MJPEG)`). Then work out the numbers with a
   calibration program (the ones named at the top of `TeamCode/src/main/res/xml/teamwebcamcalibrations.xml`).
-- Add one entry to that file, with the camera's USB IDs (vid, pid) and the numbers, like the
-  commented-out examples there. Calibrate every picture size you use: once a camera has any
+- Put the numbers in the Arducam's entry in that file. Another camera: add an entry with its USB
+  IDs (vid, pid), like the commented-out examples there. Calibrate every picture size you use: once a camera has any
   calibration, the SDK only offers sizes of the same shape.
 - Set `CameraConfig.WEBCAM_CALIBRATED = true`.
 *Worked when:* Test: HIVE Camera no longer says "Not calibrated", and the range to a tag matches a tape

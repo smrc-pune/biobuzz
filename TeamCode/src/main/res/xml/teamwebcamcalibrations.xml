@@ -158,4 +158,20 @@
 
     <!-- ======================================================================================= -->
 
+    <!-- BioBuzz: Arducam OV9281 USB camera (B0332). NOT MEASURED YET: a STARTING GUESS worked out from
+         its datasheet (2.8 mm lens, 0.003 mm pixels = 933 at 1280 x 800; x 0.6 = 560 at 640 x 480, if
+         the camera shrinks the full-height picture). Check the USB IDs on our camera too.
+         Replace all three lines with real numbers: docs/CAMERA_GUIDE.md, step 5. Until then keep
+         CameraConfig.WEBCAM_CALIBRATED = false. -->
+    <Camera vid="0x0C45" pid="0x6366">
+        <Calibration
+            size="640 480"
+            focalLength="560, 560"
+            principalPoint="320, 240"
+            distortionCoefficients="0, 0, 0, 0, 0, 0, 0, 0"
+            />
+    </Camera>
+
+    <!-- ======================================================================================= -->
+
 </Calibrations>

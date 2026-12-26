@@ -103,6 +103,8 @@ public class HiveCamera extends Mechanism {
         portal = new VisionPortal.Builder()
                 .setCamera(webcam)
                 .setCameraResolution(new Size(CameraConfig.WEBCAM_WIDTH_PX, CameraConfig.WEBCAM_HEIGHT_PX))
+                // MJPEG = compressed pictures. The Arducam sends 640 x 480 only this way.
+                .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .enableLiveView(false)   // saves the Control Hub's CPU; FTC Dashboard can show it
                 .addProcessor(tagFinder)
                 .build();
