@@ -45,15 +45,15 @@ public class CameraConfig {
     // The LENS NUMBERS, in pixels: they turn the size of a tag in the picture into a distance.
     // They belong to ONE camera at ONE picture size: another camera or size needs new numbers.
     // Distances too long or too short? Change both FOCAL numbers (docs/CAMERA_GUIDE.md, step 5).
-    // Now: a STARTING GUESS for our Arducam at 640 x 480, worked out from its datasheet.
+    // Now: calibration numbers for the Arducam OV9281 at 640 x 480 (from the team, 2026-12-26).
     // A Logitech C270, C310 or C920: set all four to 0, and the SDK uses its own numbers.
-    // TODO(BioBuzz): replace with measured numbers.
-    public static double WEBCAM_FOCAL_X_PX = 560;
-    public static double WEBCAM_FOCAL_Y_PX = 560;
-    public static double WEBCAM_CENTRE_X_PX = 320;   // the middle of the picture
-    public static double WEBCAM_CENTRE_Y_PX = 240;
+    // TODO(BioBuzz): check them on OUR camera with a tape measure (docs/CAMERA_GUIDE.md, step 5).
+    public static double WEBCAM_FOCAL_X_PX = 539.02394;
+    public static double WEBCAM_FOCAL_Y_PX = 539.02394;
+    public static double WEBCAM_CENTRE_X_PX = 316.45028;   // the middle of the picture
+    public static double WEBCAM_CENTRE_Y_PX = 236.36479;
 
-    // Are the lens numbers above MEASURED for this webcam? With a guess, distances are only
+    // Are the lens numbers above CHECKED on this webcam? Until then distances may be only
     // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
     // A Logitech C270, C310 or C920 with all four at 0: true is fine.
     public static boolean WEBCAM_CALIBRATED = false;
