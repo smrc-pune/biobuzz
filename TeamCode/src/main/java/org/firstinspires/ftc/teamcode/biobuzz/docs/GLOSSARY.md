@@ -21,7 +21,7 @@
 | HIVE camera | Our optional USB webcam looking up at the CELL tags; it can tell where the robot is (`HiveCamera`) |
 | Object camera | Our optional HuskyLens that recognises NECTAR and POLLEN by colour (`ObjectCamera`) |
 | Cluster | The SDK's name for a group of AprilTags read as one thing: each CELL's four tags are one cluster |
-| Calibration (camera) | The lens numbers the SDK needs to measure distances; for our webcam they are in `teamwebcamcalibrations.xml` |
+| Calibration (camera) | The lens numbers the SDK needs to measure distances; for our webcam they are in `CameraConfig` (`WEBCAM_FOCAL_...`, `WEBCAM_CENTRE_...`) |
 | Global shutter | A camera that takes the whole picture at the same instant, so moving tags stay sharp (our Arducam has one) |
 | Heading | Which way the robot faces (0° = toward the blue wall, +x) |
 | Field-centric | Stick directions follow the field: away = away from the drivers |

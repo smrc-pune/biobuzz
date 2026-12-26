@@ -61,30 +61,35 @@ when the robot is on the launch spot. Then **measure where it sits** and write i
 **bottom** of its picture points to the robot's front; if you mount it turned, set
 `WEBCAM_YAW_DEG` (turned left = +). Press INIT again after changing these.
 
-**5. Calibrate the lens.** The camera's lens bends the picture a little; the SDK needs the lens
-numbers to measure distances. The SDK already has them for the Logitech C270, C310 and C920, but
-**not for the Arducam**.
+**5. Calibrate the lens.** To measure distances, the SDK needs four lens numbers. They are in
+`CameraConfig`, in pixels: `WEBCAM_FOCAL_X_PX`, `WEBCAM_FOCAL_Y_PX` (how strongly the lens magnifies)
+and `WEBCAM_CENTRE_X_PX`, `WEBCAM_CENTRE_Y_PX` (the middle of the picture). They belong to **one camera
+at one picture size**.
+- **A Logitech C270, C310 or C920:** set all four to 0. The SDK knows these cameras.
+- **Our Arducam:** the SDK does not know it. The numbers in the file are a **starting guess** from its
+  datasheet, not measured. Keep `WEBCAM_CALIBRATED = false` until they are.
 
-For the Arducam there is already a **starting guess** in `teamwebcamcalibrations.xml`, worked out
-from its datasheet, not measured. Use it to try the camera, and keep `WEBCAM_CALIBRATED = false`.
-Improve it with a tape measure: hold a full-size CELL tag sheet flat, square to the lens, 36 in away,
-and read "in away" in Test: HIVE Camera. **New focal length = the one in the file × real distance ÷
-distance shown** (example: 560 × 36 ÷ 40 = 504). Type it in twice, deploy, and check at 24 and 60 in.
-No change at all? The USB IDs in the file are not your camera's. This corrects only the distance:
-the position fix needs the full calibration.
+First **lock the focus**: turn the lens until tags are sharp at 2–4 ft, then a drop of glue. If the
+lens turns later, calibrate again.
 
-**The full calibration**, once per camera and per picture size:
+*Quick check with a tape measure* (corrects the distance):
+1. Hold a full-size CELL tag sheet flat, square to the lens, 36 in away. Read "in away" in
+   Test: HIVE Camera.
+2. **New focal length = the one now × real distance ÷ distance shown** (example: 560 × 36 ÷ 40 = 504).
+3. Type it into both `WEBCAM_FOCAL_...` numbers in the Dashboard (CameraConfig). **Press INIT again**:
+   the camera reads them only when it starts.
+4. Check at 24 and 60 in. Then type the good number into `CameraConfig.java`: the Dashboard forgets it.
 
-- First **lock the focus**: turn the lens until tags are sharp at 2–4 ft, then a drop of glue.
-  If the lens turns later, calibrate again.
-- Take calibration pictures **at the picture size from step 3**, with the SDK sample **Utility: Camera
-  Frame Capture** (`UtilityCameraFrameCapture.java`: copy it like in step 2, set `USING_WEBCAM = true`
-  and the webcam name, and add `.setStreamFormat(VisionPortal.StreamFormat.MJPEG)`). Then work out the numbers with a
-  calibration program (the ones named at the top of `TeamCode/src/main/res/xml/teamwebcamcalibrations.xml`).
-- Put the numbers in the Arducam's entry in that file. Another camera: add an entry with its USB
-  IDs (vid, pid), like the commented-out examples there. Calibrate every picture size you use: once a camera has any
-  calibration, the SDK only offers sizes of the same shape.
-- Set `CameraConfig.WEBCAM_CALIBRATED = true`.
+*Full calibration* (needed for the position fix; it also finds the real middle of the picture):
+1. Take 15–20 pictures of a printed calibration pattern, **at the picture size from step 3**, with the
+   SDK sample **Utility: Camera Frame Capture** (`UtilityCameraFrameCapture.java`: copy it like in
+   step 2, set `USING_WEBCAM = true` and the webcam name, and add
+   `.setStreamFormat(VisionPortal.StreamFormat.MJPEG)`).
+2. Give them to a calibration program (FTC's guide: https://ftc-docs.firstinspires.org/camera-calibration).
+3. Type its focal length (fx, fy) and principal point (cx, cy) into the four numbers. The SDK's tag
+   finder does not use the distortion numbers.
+4. Set `CameraConfig.WEBCAM_CALIBRATED = true`.
+
 *Worked when:* Test: HIVE Camera no longer says "Not calibrated", and the range to a tag matches a tape
 measure within an inch or two.
 

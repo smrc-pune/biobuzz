@@ -89,7 +89,10 @@ public class HiveCamera extends Mechanism {
             return;
         }
         // Where the camera sits on the robot, so the SDK answers for the robot's CENTRE.
+        // The lens numbers: if one of them is 0, the SDK looks for the camera in its own list.
         tagFinder = new AprilTagProcessor.Builder()
+                .setLensIntrinsics(CameraConfig.WEBCAM_FOCAL_X_PX, CameraConfig.WEBCAM_FOCAL_Y_PX,
+                        CameraConfig.WEBCAM_CENTRE_X_PX, CameraConfig.WEBCAM_CENTRE_Y_PX)
                 .setTagLibrary(AprilTagGameDatabase.getBioBuzzTagLibrary())
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
                 .setCameraPose(
@@ -99,7 +102,6 @@ public class HiveCamera extends Mechanism {
                                 CameraConfig.WEBCAM_PITCH_DEG, CameraConfig.WEBCAM_ROLL_DEG, 0))
                 .build();
         tagFinder.setDecimation((float) CameraConfig.WEBCAM_DECIMATION);
-        // The lens numbers come from the SDK: its own list, or our teamwebcamcalibrations.xml.
         portal = new VisionPortal.Builder()
                 .setCamera(webcam)
                 .setCameraResolution(new Size(CameraConfig.WEBCAM_WIDTH_PX, CameraConfig.WEBCAM_HEIGHT_PX))
