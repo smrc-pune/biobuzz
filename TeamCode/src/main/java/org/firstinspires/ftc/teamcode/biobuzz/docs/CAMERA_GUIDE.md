@@ -66,8 +66,9 @@ when the robot is on the launch spot. Then **measure where it sits** and write i
 and `WEBCAM_CENTRE_X_PX`, `WEBCAM_CENTRE_Y_PX` (the middle of the picture). They belong to **one camera
 at one picture size**.
 - **A Logitech C270, C310 or C920:** set all four to 0. The SDK knows these cameras.
-- **Our Arducam:** the SDK does not know it. The numbers in the file are a **starting guess** from its
-  datasheet, not measured. Keep `WEBCAM_CALIBRATED = false` until they are.
+- **Our Arducam:** the SDK does not know it. The numbers in the file are calibration
+  numbers for this camera at 640 × 480, but not yet checked on ours. Keep `WEBCAM_CALIBRATED = false`
+  until the tape measure agrees.
 
 First **lock the focus**: turn the lens until tags are sharp at 2–4 ft, then a drop of glue. If the
 lens turns later, calibrate again.
