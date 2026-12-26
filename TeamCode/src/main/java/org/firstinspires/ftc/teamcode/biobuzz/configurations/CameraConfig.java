@@ -11,7 +11,7 @@ import com.acmerobotics.dashboard.config.Config;
  * How to set them: docs/CAMERA_GUIDE.md. Check them with "Test: HIVE Camera", "Test: Object Camera" and Field Check 12.
  *
  * Live edits in FTC Dashboard are LOST when the app restarts; type good values back in here.
- * The webcam's size, mount position and decimation are read once, when it starts: after a
+ * The webcam's size, lens numbers, mount position and decimation are read once, when it starts: after a
  * change, press INIT again.
  */
 @Config
@@ -20,7 +20,7 @@ public class CameraConfig {
     // Picture size. It MUST be a size the camera offers, or the camera stops with ERROR.
     // Smaller = faster (less work for the Control Hub), but tags must be closer to be read.
     // The Arducam OV9281 offers 320 x 240, 640 x 480, 800 x 600, 1280 x 720 and 1280 x 800.
-    // Another size needs its own calibration (docs/CAMERA_GUIDE.md, step 5).
+    // Another size needs its own lens numbers (below).
     public static int WEBCAM_WIDTH_PX = 640;
     public static int WEBCAM_HEIGHT_PX = 480;
     // Exposure: how long each picture collects light. Short = sharp tags while the robot moves
@@ -42,11 +42,20 @@ public class CameraConfig {
     public static double WEBCAM_PITCH_DEG = 0;
     public static double WEBCAM_ROLL_DEG = 0;
 
-    // Has this webcam's lens been calibrated, with its entry added to
-    // TeamCode/src/main/res/xml/teamwebcamcalibrations.xml? Without one, distances are only
+    // The LENS NUMBERS, in pixels: they turn the size of a tag in the picture into a distance.
+    // They belong to ONE camera at ONE picture size: another camera or size needs new numbers.
+    // Distances too long or too short? Change both FOCAL numbers (docs/CAMERA_GUIDE.md, step 5).
+    // Now: a STARTING GUESS for our Arducam at 640 x 480, worked out from its datasheet.
+    // A Logitech C270, C310 or C920: set all four to 0, and the SDK uses its own numbers.
+    // TODO(BioBuzz): replace with measured numbers.
+    public static double WEBCAM_FOCAL_X_PX = 560;
+    public static double WEBCAM_FOCAL_Y_PX = 560;
+    public static double WEBCAM_CENTRE_X_PX = 320;   // the middle of the picture
+    public static double WEBCAM_CENTRE_Y_PX = 240;
+
+    // Are the lens numbers above MEASURED for this webcam? With a guess, distances are only
     // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
-    // The Arducam's entry there is only a starting guess: keep false until it has measured numbers.
-    // A Logitech C270, C310 or C920 is already calibrated by the SDK: true is fine for those.
+    // A Logitech C270, C310 or C920 with all four at 0: true is fine.
     public static boolean WEBCAM_CALIBRATED = false;
 
     // The CELL frame may come out mirrored (left and right swapped) from the way the tags face
