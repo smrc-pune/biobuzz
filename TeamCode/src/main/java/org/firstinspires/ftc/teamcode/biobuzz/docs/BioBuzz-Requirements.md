@@ -146,6 +146,7 @@ biobuzz/                                  repo root = Quickstart root
   TeamCode/src/main/assets/images/        team: BioBuzz field image (the Dashboard serves /images/)
   build.dependencies.gradle               Quickstart-owned; team additions in ONE marked block
   tools/plot_match.py                     team, laptop only
+  tools/calibrate_camera.py               team, laptop only
   UPSTREAM.md                             team: every change to a Quickstart file + merge log
 ```
 
@@ -227,6 +228,7 @@ teamcode/biobuzz/
   docs/                   HLD.md, LLD.md, DESIGN-REVIEW.md, guides (see Documentation deliverables)
 TeamCode/src/main/assets/images/field-biobuzz.png    BioBuzz field image for the Dashboard field view
 tools/plot_match.py       laptop only, mentor-side (repo root, not built into the app)
+tools/calibrate_camera.py laptop only: the webcam's lens numbers from pictures
 ```
 
 **Who owns which files.** Students change the student zone during the season. The mentor zone is written once, works quietly, and is changed by mentors only. Every file's header comment MUST start with its zone: `STUDENTS: you will change this file` or `MENTORS: you do not need to change this file`.

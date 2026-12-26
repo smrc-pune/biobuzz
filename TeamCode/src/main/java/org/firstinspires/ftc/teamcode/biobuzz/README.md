@@ -531,7 +531,7 @@ true only on the one loop when the button goes from up to down. Read each button
 | `v0.3.16` | 2026-12-24 | New guide **`docs/PEDRO_TUNING.md`**: drive tuning, split out of `TUNING.md`, with a table of the two odometry pods and three checks for "y looks flipped". The numbers in `LAUNCH_SEQUENCE_GUIDE.md` and `AUTO_GUIDE.md` are now marked as examples: the real ones are in the config files. Guides only: the robot runs the same (the "DRIVE NOT SET UP" message names the new guide) |
 | `v0.3.17` | 2026-12-26 | Operator's X (hold) = **unjam** (step 20): the windmill turns backwards to free a stuck POLLEN. **Fix:** Auto stopped with Pedro's error `Line cannot have zero length` when the start and the launch spot were the same place; now the robot only turns there (`Drive.driveTo`, `DriveConfig.MIN_PATH_IN`). The driver's A button has the same check. **PARK place** moved (`FieldConfig.LOADING_PARK`): a gap to the wall, so Auto keeps its LEAVE points, and room for our partner in the LOADING ZONE. **Autonomous routines** (step 21): pick one in INIT with gamepad 1 D-pad up/down (four to pick from; the GARDEN one asks the HIVE camera, if it is on, whether the first launch TIPPED the HIVE); every `FieldConfig` place worked out for our 18 x 18 in robot from the manual, starts now 9 in from the wall (check them on the field); `AutoConfig.ROUTINE` replaces `AutoConfig.START`. The old choice "start on the drivers' wall, then launch" is gone. Not run on the robot yet |
 | `v0.3.18` | 2026-12-26 | **HIVE camera:** asks for MJPEG pictures (the Arducam sends 640 x 480 only that way), and its lens numbers are in `CameraConfig` (`WEBCAM_FOCAL_...`, `WEBCAM_CENTRE_...`), tunable in the Dashboard. They are a starting guess for the Arducam, not measured, so `WEBCAM_CALIBRATED` stays false (`docs/CAMERA_GUIDE.md`, steps 3 and 5). Not run on the robot yet |
-| (next) | | **HIVE camera:** calibration numbers for the Arducam in `CameraConfig` (they were a guess), still to be checked with a tape measure. Not run on the robot yet |
+| (next) | | **HIVE camera:** calibration numbers for the Arducam in `CameraConfig` (they were a guess), still to be checked with a tape measure. Not run on the robot yet. New laptop script `tools/calibrate_camera.py`: the webcam's lens numbers from pictures (`docs/CAMERA_GUIDE.md`, step 5) |
 
 > **Important:** Pedro's `pedro/Constants.java` has the numbers from the first calibration
 > (2026-12-05). If an OpMode that drives ever stops at INIT with "DRIVE NOT SET UP",
@@ -645,7 +645,7 @@ each mechanism looks its numbers up again in `update()`, every loop (see section
 | `MATCH_LOGS.md` | copy and read match logs; use Log Viewer and `tools/plot_match.py` |
 | `DEBUGGING.md` | find out what is wrong: the 6 questions, every ALERT, a symptom table |
 | `TROUBLESHOOTING.md` | see the four troubleshooting stages on one page |
-| `CAMERA_GUIDE.md` | switch on, mount and check each camera: calibrate the webcam, train the HuskyLens |
+| `CAMERA_GUIDE.md` | switch on, mount and check each camera: calibrate the webcam (`tools/calibrate_camera.py`), train the HuskyLens |
 | `GLOSSARY.md` | look up a word (code words, design patterns, game words) |
 
 **For mentors** (the design, and keeping the project up to date)

@@ -65,6 +65,7 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
     testing/  fieldchecks/   test OpModes and the Field Checks
   pedro/            Pedro Pathing's Quickstart files: drive constants and tuners
 tools/plot_match.py graphs a match log on a laptop
+tools/calibrate_camera.py works out the webcam's lens numbers on a laptop
 UPSTREAM.md         every change we made to a file we did not write, and the merge log
 ```
 
