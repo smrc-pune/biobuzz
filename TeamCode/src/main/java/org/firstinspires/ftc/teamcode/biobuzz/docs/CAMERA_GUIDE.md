@@ -81,15 +81,30 @@ lens turns later, calibrate again.
    the camera reads them only when it starts.
 4. Check at 24 and 60 in. Then type the good number into `CameraConfig.java`: the Dashboard forgets it.
 
-*Full calibration* (needed for the position fix; it also finds the real middle of the picture):
-1. Take 15–20 pictures of a printed calibration pattern, **at the picture size from step 3**, with the
-   SDK sample **Utility: Camera Frame Capture** (`UtilityCameraFrameCapture.java`: copy it like in
-   step 2, set `USING_WEBCAM = true` and the webcam name, and add
-   `.setStreamFormat(VisionPortal.StreamFormat.MJPEG)`).
-2. Give them to a calibration program (FTC's guide: https://ftc-docs.firstinspires.org/camera-calibration).
-3. Type its focal length (fx, fy) and principal point (cx, cy) into the four numbers. The SDK's tag
-   finder does not use the distortion numbers.
-4. Set `CameraConfig.WEBCAM_CALIBRATED = true`.
+*Full calibration* (needed for the position fix; it also finds the real middle of the picture).
+**Watch first:** [FTC AprilTag Camera Calibration](https://www.youtube.com/watch?v=bTcCY3DZM0k) by FTC
+Team 7588 (6 minutes). It uses 3DF Zephyr, a Windows program. Our own script does the same job on any
+laptop. What is different for us:
+
+1. **The picture OpMode.** Copy the SDK sample `UtilityCameraFrameCapture.java` like in step 2. Set
+   `USING_WEBCAM = true`, the webcam name to `hiveCamera`, the size from step 3, and add
+   `.setStreamFormat(VisionPortal.StreamFormat.MJPEG)` after its `.setCameraResolution(...)`.
+2. **The pattern.** On the laptop, once: `pip install opencv-python numpy`. Then
+   `python tools/calibrate_camera.py --pattern pattern.png`. Print it and tape it to something flat, or
+   show it full screen on a laptop.
+3. **Take 15–20 pictures** (gamepad 1 X). Hold still for each one. The whole pattern must be in every
+   picture, large, with no glare. Tilt it left, right, up and down, and put it near each edge too.
+4. **Copy them to the laptop** before you run the OpMode again (it writes over them):
+   ```
+   mkdir pictures
+   adb shell "ls /sdcard/VisionPortal-CameraFrameCapture-*.png" | tr -d '\r' | xargs -I{} adb pull {} pictures/
+   ```
+   On Windows, the Control Hub shows up as a drive over USB: copy them from there.
+5. **Work out the numbers:** `python tools/calibrate_camera.py pictures`. It prints four lines for
+   `CameraConfig.java`. "DO NOT USE THESE YET" says what was wrong with the pictures: take a new set.
+   (With 3DF Zephyr: type its fx, fy, cx, cy into the four numbers.) The SDK's tag finder does not use
+   the distortion numbers.
+6. Deploy, and do the tape measure check above again. Good? Set `CameraConfig.WEBCAM_CALIBRATED = true`.
 
 *Worked when:* Test: HIVE Camera no longer says "Not calibrated", and the range to a tag matches a tape
 measure within an inch or two.
