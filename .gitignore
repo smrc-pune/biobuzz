@@ -85,3 +85,5 @@ lint/tmp/
 BIOBUZZ_Competition_Manual_*.pdf
 # goBILDA StarterBot assembly guide (25 MB): download it from goBILDA, do not commit it.
 3200-2627-0004_assembly-instructions*.pdf
+# Webcam calibration pictures copied from the Control Hub (docs/CAMERA_GUIDE.md, step 5).
+/pictures/

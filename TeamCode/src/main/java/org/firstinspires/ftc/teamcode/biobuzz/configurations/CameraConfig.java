@@ -35,11 +35,11 @@ public class CameraConfig {
     // Looking up with yaw 0, the BOTTOM of its picture points to the robot's front (worked
     // out from the SDK's axes; Test: HIVE Camera confirms it). Measure it: docs/CAMERA_GUIDE.md.
     // TODO(BioBuzz): measure on the robot once the webcam is mounted.
-    public static double WEBCAM_RIGHT_IN = 0;     // + = right of the centre, - = left
-    public static double WEBCAM_FORWARD_IN = 0;   // + = in front of the centre, - = behind
-    public static double WEBCAM_UP_IN = 10;       // height of the lens above the floor
+    public static double WEBCAM_RIGHT_IN = 6.5;     // + = right of the centre, - = left
+    public static double WEBCAM_FORWARD_IN = -4.0;   // + = in front of the centre, - = behind
+    public static double WEBCAM_UP_IN = 11.0;       // height of the lens above the floor
     public static double WEBCAM_YAW_DEG = 0;
-    public static double WEBCAM_PITCH_DEG = 0;
+    public static double WEBCAM_PITCH_DEG = -45;
     public static double WEBCAM_ROLL_DEG = 0;
 
     // The LENS NUMBERS, in pixels: they turn the size of a tag in the picture into a distance.
@@ -48,15 +48,15 @@ public class CameraConfig {
     // Now: calibration numbers for the Arducam OV9281 at 640 x 480 (from the team, 2026-12-26).
     // A Logitech C270, C310 or C920: set all four to 0, and the SDK uses its own numbers.
     // TODO(BioBuzz): check them on OUR camera with a tape measure (docs/CAMERA_GUIDE.md, step 5).
-    public static double WEBCAM_FOCAL_X_PX = 539.02394;
-    public static double WEBCAM_FOCAL_Y_PX = 539.02394;
-    public static double WEBCAM_CENTRE_X_PX = 316.45028;   // the middle of the picture
-    public static double WEBCAM_CENTRE_Y_PX = 236.36479;
+    public static double WEBCAM_FOCAL_X_PX = 321.28; //539.02394;
+    public static double WEBCAM_FOCAL_Y_PX = 321.28; //539.02394;
+    public static double WEBCAM_CENTRE_X_PX = 320.00; //316.45028;   // the middle of the picture
+    public static double WEBCAM_CENTRE_Y_PX = 240.00; //236.36479;
 
     // Are the lens numbers above CHECKED on this webcam? Until then distances may be only
     // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
     // A Logitech C270, C310 or C920 with all four at 0: true is fine.
-    public static boolean WEBCAM_CALIBRATED = false;
+    public static boolean WEBCAM_CALIBRATED = true;
 
     // The CELL frame may come out mirrored (left and right swapped) from the way the tags face
     // down. Test: HIVE Camera shows it: walk the robot to the right, and its x across the field

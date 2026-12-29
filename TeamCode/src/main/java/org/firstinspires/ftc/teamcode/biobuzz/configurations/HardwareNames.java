@@ -108,7 +108,7 @@ public class HardwareNames {
     // In the robot configuration it is a "Webcam" (it was a HuskyLens before 2026-12-07: change its type).
     public static final String WEBCAM_HIVE = "hiveCamera";             // Control Hub, USB port
     // TODO(BioBuzz): true once the webcam is mounted and in the robot configuration.
-    public static final boolean USE_HIVE_WEBCAM = false;
+    public static final boolean USE_HIVE_WEBCAM = true;
     // Object camera: the HuskyLens, recognising NECTAR and POLLEN by colour.
     // In the robot configuration it is a "HuskyLens" named "objectCamera" (it was "hiveCamera").
     public static final String HUSKYLENS_OBJECT = "objectCamera";      // Control Hub, I2C bus 2
