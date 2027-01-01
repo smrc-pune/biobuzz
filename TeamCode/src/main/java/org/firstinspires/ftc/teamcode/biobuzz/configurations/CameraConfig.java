@@ -56,7 +56,7 @@ public class CameraConfig {
     // Are the lens numbers above CHECKED on this webcam? Until then distances may be only
     // rough, so the position fix is never used (docs/CAMERA_GUIDE.md, "Calibrate the lens").
     // A Logitech C270, C310 or C920 with all four at 0: true is fine.
-    public static boolean WEBCAM_CALIBRATED = true;
+    public static boolean WEBCAM_CALIBRATED = false;
 
     // The CELL frame may come out mirrored (left and right swapped) from the way the tags face
     // down. Test: HIVE Camera shows it: walk the robot to the right, and its x across the field
